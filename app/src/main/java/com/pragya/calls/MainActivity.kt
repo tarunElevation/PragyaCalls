@@ -225,7 +225,7 @@ fun AppRoot(
         Box(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
                 0 -> KeypadTab(number, contacts, { number = it }, isDefault, onCall, onSetDefault)
-                1 -> RecentsTab(log, onCall) { number = it; tab = 0 }
+                1 -> RecentsTab(log, contacts, onCall) { number = it; tab = 0 }
                 2 -> ContactsTab(contacts, onCall)
                 else -> AboutTab(isDefault, onSetDefault)
             }
@@ -460,7 +460,7 @@ fun KeypadTab(
 }
 
 @Composable
-fun RecentsTab(log: List<LogEntry>, onCall: (String) -> Unit, onFill: (String) -> Unit) {
+fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) -> Unit, onFill: (String) -> Unit) {
     val s = MaterialTheme.colorScheme
     val fmt = remember { SimpleDateFormat("d MMM, h:mm a", Locale.getDefault()) }
     if (log.isEmpty()) {
@@ -475,7 +475,7 @@ fun RecentsTab(log: List<LogEntry>, onCall: (String) -> Unit, onFill: (String) -
     }
     LazyColumn(Modifier.fillMaxSize()) {
         items(log) { e ->
-            val title = if (e.name.isNotBlank()) e.name else if (e.number.isBlank()) "Unknown" else e.number
+            val title = Util.matchContactName(e.number, contacts) ?: e.name.takeIf { it.isNotBlank() } ?: e.number.takeIf { it.isNotBlank() } ?: "Unknown"
             val kind = when (e.type) {
                 CallLog.Calls.INCOMING_TYPE -> "↙" to "Incoming"
                 CallLog.Calls.OUTGOING_TYPE -> "↗" to "Outgoing"

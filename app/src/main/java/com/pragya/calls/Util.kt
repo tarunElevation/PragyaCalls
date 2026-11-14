@@ -51,6 +51,15 @@ object Util {
         return out.distinctBy { it.name + it.number.filter { ch -> ch.isDigit() } }
     }
 
+    fun matchContactName(number: String, contacts: List<Contact>): String? {
+        val digits = number.filter { it.isDigit() }
+        if (digits.isEmpty()) return null
+        return contacts.firstOrNull { c ->
+            val cDigits = c.number.filter { it.isDigit() }
+            cDigits.isNotEmpty() && (cDigits.endsWith(digits) || digits.endsWith(cDigits))
+        }?.name
+    }
+
     fun loadLog(ctx: Context): List<LogEntry> {
         if (!has(ctx, Manifest.permission.READ_CALL_LOG)) return emptyList()
         val out = ArrayList<LogEntry>()
@@ -65,10 +74,15 @@ object Util {
             )?.use { c ->
                 var n = 0
                 while (c.moveToNext() && n < 200) {
+                    val rawNumber = c.getString(0) ?: ""
+                    val cachedName = c.getString(1) ?: ""
                     out.add(
                         LogEntry(
-                            c.getString(0) ?: "", c.getString(1) ?: "",
-                            c.getInt(2), c.getLong(3), c.getLong(4)
+                            name = cachedName,
+                            number = rawNumber,
+                            type = c.getInt(2),
+                            date = c.getLong(3),
+                            duration = c.getLong(4)
                         )
                     )
                     n++
