@@ -1,5 +1,16 @@
 package com.pragya.calls
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+
 import android.Manifest
 import android.app.role.RoleManager
 import android.content.Intent
@@ -123,11 +134,37 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+object ThemePrefs {
+    var dark by mutableStateOf<Boolean?>(null)
+    private var loaded = false
+
+    fun load(ctx: android.content.Context) {
+        if (loaded) return
+        loaded = true
+        val p = ctx.getSharedPreferences("pragya", android.content.Context.MODE_PRIVATE)
+        if (p.contains("dark")) dark = p.getBoolean("dark", false)
+    }
+
+    fun set(ctx: android.content.Context, v: Boolean) {
+        dark = v
+        ctx.getSharedPreferences("pragya", android.content.Context.MODE_PRIVATE)
+            .edit().putBoolean("dark", v).apply()
+    }
+}
+
+@Composable
+fun isDarkNow(): Boolean = ThemePrefs.dark ?: isSystemInDarkTheme()
+
 @Composable
 fun PragyaTheme(content: @Composable () -> Unit) {
     val ctx = LocalContext.current
-    val scheme = if (Build.VERSION.SDK_INT >= 31) dynamicDarkColorScheme(ctx) else darkColorScheme()
-    MaterialTheme(colorScheme = scheme, content = content)
+    remember { ThemePrefs.load(ctx) }
+    val dark = isDarkNow()
+    MaterialTheme(
+        colorScheme = if (dark) darkColorScheme(primary = Color(0xFF5CCFA6))
+        else lightColorScheme(primary = Color(0xFF3DAA84)),
+        content = content
+    )
 }
 
 @Composable
@@ -169,6 +206,7 @@ fun AppRoot(
     }
 
     Scaffold(
+        topBar = { TopBar(isDarkNow()) { ThemePrefs.set(ctx, it) } },
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             NavigationBar {
@@ -223,6 +261,52 @@ fun KeyButton(main: String, sub: String, onClick: () -> Unit, onLong: (() -> Uni
     }
 }
 
+@Composable
+fun TopBar(dark: Boolean, onToggle: (Boolean) -> Unit) {
+    val s = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            "PragyaCalls",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = s.onBackground,
+            modifier = Modifier.weight(1f)
+        )
+        Text("☀", fontSize = 16.sp)
+        Switch(
+            checked = dark,
+            onCheckedChange = onToggle,
+            modifier = Modifier.scale(0.75f).padding(horizontal = 2.dp)
+        )
+        Text("🌙", fontSize = 16.sp)
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun DialKey(main: String, sub: String, onClick: () -> Unit, onLong: (() -> Unit)? = null) {
+    val s = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .size(width = 66.dp, height = 58.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .combinedClickable(onClick = onClick, onLongClick = onLong),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(main, fontSize = 28.sp, fontWeight = FontWeight.Light, color = s.onSurfaceVariant)
+            Text(
+                if (sub.isEmpty()) " " else sub,
+                fontSize = 8.sp,
+                color = s.onSurfaceVariant.copy(alpha = 0.55f)
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun KeypadTab(
@@ -234,86 +318,144 @@ fun KeypadTab(
     onSetDefault: () -> Unit
 ) {
     val s = MaterialTheme.colorScheme
-    val match = remember(number, contacts) {
-        val d = number.filter { it.isDigit() }
-        if (d.length < 3) null
-        else contacts.firstOrNull { it.number.filter { c -> c.isDigit() }.contains(d) }
+    val dark = isDarkNow()
+    val panel = if (dark) Color(0xFF2E5C52) else Color(0xFF7FC4B5)
+    val digits = number.filter { it.isDigit() }
+    val shown = remember(digits, contacts) {
+        if (digits.isEmpty()) contacts
+        else contacts.filter { it.number.filter { c -> c.isDigit() }.contains(digits) }
     }
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Spacer(Modifier.height(12.dp))
-        if (!isDefault) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(s.tertiaryContainer)
-                    .clickable { onSetDefault() }
-                    .padding(14.dp),
-                contentAlignment = Alignment.Center
+
+    Row(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxHeight()
+                .weight(0.42f)
+                .background(panel)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                Box(
+                    Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.3f)),
+                    contentAlignment = Alignment.Center
+                ) { Text("✆", fontSize = 14.sp, color = Color.White) }
+                Spacer(Modifier.width(10.dp))
                 Text(
-                    "⚠ Tap here to set PragyaCalls as default dialer",
-                    color = s.onTertiaryContainer,
-                    fontSize = 14.sp
+                    "Contacts",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    textDecoration = TextDecoration.Underline
                 )
             }
+            if (shown.isEmpty()) {
+                Text(
+                    if (contacts.isEmpty()) "No contacts.\nAllow Contacts permission." else "No match",
+                    color = Color.White,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(14.dp)
+                )
+            } else {
+                LazyColumn(Modifier.fillMaxSize()) {
+                    items(shown) { c ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { onChange(c.number.filter { it.isDigit() || it == '+' }) }
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.3f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    c.name.trim().firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "#",
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp
+                                )
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Column {
+                                Text(c.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+                                Text(c.number, color = Color.White.copy(alpha = 0.9f), fontSize = 11.sp, maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
         }
-        Spacer(Modifier.height(24.dp))
-        Text(
-            if (number.isEmpty()) "Enter number" else number,
-            fontSize = if (number.length > 12) 26.sp else 36.sp,
-            color = if (number.isEmpty()) s.onSurfaceVariant else s.onBackground,
-            maxLines = 1
-        )
-        Text(
-            match?.name ?: " ",
-            fontSize = 16.sp,
-            color = s.primary,
-            maxLines = 1
-        )
-        Spacer(Modifier.weight(1f))
-        KEYROWS.forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                row.forEach { k ->
-                    KeyButton(
-                        main = k.first,
-                        sub = k.second,
-                        onClick = { onChange(number + k.first) },
-                        onLong = if (k.first == "0") ({ onChange(number + "+") }) else null
-                    )
+
+        Column(
+            Modifier.fillMaxHeight().weight(0.58f).padding(horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (!isDefault) {
+                Spacer(Modifier.height(8.dp))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(s.tertiaryContainer)
+                        .clickable { onSetDefault() }
+                        .padding(8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("⚠ Set as default dialer", color = s.onTertiaryContainer, fontSize = 12.sp)
                 }
             }
             Spacer(Modifier.height(12.dp))
+            Text(
+                if (number.isEmpty()) "Enter number" else number,
+                fontSize = if (number.length > 11) 20.sp else 28.sp,
+                color = if (number.isEmpty()) s.onSurfaceVariant else s.onBackground,
+                maxLines = 1
+            )
+            Spacer(Modifier.weight(1f))
+            KEYROWS.forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    row.forEach { k ->
+                        DialKey(
+                            main = k.first,
+                            sub = k.second,
+                            onClick = { onChange(number + k.first) },
+                            onLong = if (k.first == "0") ({ onChange(number + "+") }) else null
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(Modifier.size(56.dp))
+                Box(
+                    Modifier
+                        .size(64.dp)
+                        .clip(CircleShape)
+                        .background(s.primary)
+                        .clickable { onCall(number) },
+                    contentAlignment = Alignment.Center
+                ) { Text("📞", fontSize = 26.sp) }
+                Box(
+                    Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .combinedClickable(
+                            onClick = { if (number.isNotEmpty()) onChange(number.dropLast(1)) },
+                            onLongClick = { onChange("") }
+                        ),
+                    contentAlignment = Alignment.Center
+                ) { Text("⌫", fontSize = 24.sp, color = s.onBackground) }
+            }
+            Spacer(Modifier.height(16.dp))
         }
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Spacer(Modifier.size(76.dp))
-            Box(
-                Modifier
-                    .size(76.dp)
-                    .clip(CircleShape)
-                    .background(s.primary)
-                    .clickable { onCall(number) },
-                contentAlignment = Alignment.Center
-            ) { Text("📞", fontSize = 30.sp) }
-            Box(
-                Modifier
-                    .size(76.dp)
-                    .clip(CircleShape)
-                    .combinedClickable(
-                        onClick = { if (number.isNotEmpty()) onChange(number.dropLast(1)) },
-                        onLongClick = { onChange("") }
-                    ),
-                contentAlignment = Alignment.Center
-            ) { Text("⌫", fontSize = 26.sp, color = s.onBackground) }
-        }
-        Spacer(Modifier.height(16.dp))
     }
 }
 
