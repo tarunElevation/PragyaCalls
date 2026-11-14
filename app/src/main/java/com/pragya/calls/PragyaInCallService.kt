@@ -2,6 +2,7 @@ package com.pragya.calls
 
 import android.content.Intent
 import android.telecom.Call
+import android.telecom.CallAudioState
 import android.telecom.InCallService
 
 class PragyaInCallService : InCallService() {
@@ -26,10 +27,20 @@ class PragyaInCallService : InCallService() {
         super.onDestroy()
     }
 
+    override fun onCallAudioStateChanged(audioState: CallAudioState?) {
+        if (audioState == null) return
+        CallState.muted.value = audioState.isMuted
+        CallState.speaker.value = audioState.route == CallAudioState.ROUTE_SPEAKER
+    }
+
     override fun onCallAdded(call: Call) {
         call.registerCallback(callback)
         CallState.call.value = call
         CallState.state.value = call.state
+        callAudioState?.let {
+            CallState.muted.value = it.isMuted
+            CallState.speaker.value = it.route == CallAudioState.ROUTE_SPEAKER
+        }
         val i = Intent(this, CallActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         startActivity(i)
@@ -37,7 +48,9 @@ class PragyaInCallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(callback)
-        CallState.call.value = null
-        CallState.state.value = Call.STATE_DISCONNECTED
+        if (CallState.call.value === call) {
+            CallState.call.value = null
+            CallState.state.value = Call.STATE_DISCONNECTED
+        }
     }
 }
