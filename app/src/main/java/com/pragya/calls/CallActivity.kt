@@ -7,26 +7,29 @@ import android.telecom.Call
 import android.telecom.CallAudioState
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
-private val Bg = Color(0xFF0E1621)
-private val Accent = Color(0xFF1E90FF)
-private val Red = Color(0xFFE5484D)
-private val Green = Color(0xFF2EB67D)
-private val Off = Color(0xFF17212F)
-
-private val padKeys = listOf(
+private val DTMF_ROWS = listOf(
     listOf("1", "2", "3"),
     listOf("4", "5", "6"),
     listOf("7", "8", "9"),
@@ -36,7 +39,7 @@ private val padKeys = listOf(
 class CallActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { CallScreen(onClose = { finish() }) }
+        setContent { PragyaTheme { CallScreen(onClose = { finish() }) } }
     }
 }
 
@@ -45,24 +48,41 @@ private fun sendDtmf(call: Call, c: Char) {
     Handler(Looper.getMainLooper()).postDelayed({ call.stopDtmfTone() }, 150)
 }
 
-private fun fmt(s: Long): String = "%02d:%02d".format(s / 60, s % 60)
+private fun fmtTime(s: Long): String = "%02d:%02d".format(s / 60, s % 60)
 
 @Composable
-fun Ctl(label: String, on: Boolean, color: Color = Accent, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.size(72.dp),
-        shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(containerColor = if (on) color else Off),
-        contentPadding = PaddingValues(0.dp)
-    ) {
-        Text(label, color = Color.White, fontSize = 12.sp)
+fun CallBtn(icon: String, label: String, on: Boolean, onClick: () -> Unit) {
+    val s = MaterialTheme.colorScheme
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier
+                .size(64.dp)
+                .clip(CircleShape)
+                .background(if (on) s.primary else s.surfaceVariant)
+                .clickable { onClick() },
+            contentAlignment = Alignment.Center
+        ) { Text(icon, fontSize = 24.sp) }
+        Spacer(Modifier.height(6.dp))
+        Text(label, fontSize = 12.sp, color = s.onBackground)
     }
 }
 
-@Suppress("DEPRECATION")
+@Composable
+fun BigBtn(label: String, color: Color, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(84.dp)
+            .clip(CircleShape)
+            .background(color)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) { Text(label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+}
+
 @Composable
 fun CallScreen(onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val s = MaterialTheme.colorScheme
     val call = CallState.call.value
     val state = CallState.state.value
     val muted = CallState.muted.value
@@ -70,7 +90,16 @@ fun CallScreen(onClose: () -> Unit) {
     var showPad by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
     var seconds by remember { mutableStateOf(0L) }
+    var contactName by remember { mutableStateOf<String?>(null) }
+    var lastNumber by remember { mutableStateOf("") }
+    val number = call?.details?.handle?.schemeSpecificPart ?: ""
 
+    LaunchedEffect(number) {
+        if (number.isNotEmpty()) {
+            lastNumber = number
+            contactName = withContext(Dispatchers.IO) { Util.lookupName(ctx, number) }
+        }
+    }
     LaunchedEffect(state) {
         if (state == Call.STATE_ACTIVE || state == Call.STATE_HOLDING) {
             while (true) {
@@ -87,65 +116,94 @@ fun CallScreen(onClose: () -> Unit) {
         }
     }
 
-    val number = call?.details?.handle?.schemeSpecificPart ?: ""
-    val name = call?.details?.callerDisplayName?.takeIf { it.isNotBlank() } ?: number
+    val ringing = state == Call.STATE_RINGING
+    val calling = ringing || state == Call.STATE_DIALING || state == Call.STATE_CONNECTING
+    val pulse = rememberInfiniteTransition(label = "pulse")
+    val scale by pulse.animateFloat(
+        initialValue = 1f,
+        targetValue = if (calling) 1.12f else 1f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "scale"
+    )
+    val title = contactName ?: lastNumber
     val status = when (state) {
         Call.STATE_RINGING -> "Incoming call"
         Call.STATE_DIALING, Call.STATE_CONNECTING -> "Calling..."
-        Call.STATE_ACTIVE -> fmt(seconds)
-        Call.STATE_HOLDING -> "On hold"
+        Call.STATE_ACTIVE -> fmtTime(seconds)
+        Call.STATE_HOLDING -> "On hold · " + fmtTime(seconds)
         Call.STATE_DISCONNECTED -> "Call ended"
         else -> ""
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize().background(Bg).padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(s.primaryContainer, s.background)))
     ) {
-        Spacer(Modifier.height(48.dp))
-        Text(name, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
-        Text(status, color = Color.Gray, fontSize = 18.sp)
-        Spacer(Modifier.weight(1f))
-
-        if (state == Call.STATE_RINGING) {
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
-                Ctl("Decline", true, Red) { call?.reject(false, null) }
-                Ctl("Answer", true, Green) { call?.answer(0) }
+        Column(
+            Modifier.fillMaxSize().padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(Modifier.height(40.dp))
+            Avatar(title, 120.dp, Modifier.scale(scale))
+            Spacer(Modifier.height(20.dp))
+            Text(title, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 1)
+            if (contactName != null) {
+                Text(lastNumber, fontSize = 14.sp, color = s.onSurfaceVariant)
             }
-        } else {
-            if (showPad) {
-                Text(typed, color = Color.White, fontSize = 26.sp)
-                padKeys.forEach { row ->
-                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
-                        row.forEach { k ->
-                            TextButton(
-                                onClick = {
-                                    typed += k
-                                    if (call != null) sendDtmf(call, k[0])
-                                },
-                                modifier = Modifier.size(72.dp)
-                            ) { Text(k, color = Color.White, fontSize = 26.sp) }
+            Spacer(Modifier.height(6.dp))
+            Text(status, fontSize = 18.sp, color = s.onSurfaceVariant)
+            Spacer(Modifier.weight(1f))
+
+            if (ringing) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    BigBtn("Decline", Color(0xFFE5484D)) { call?.reject(false, null) }
+                    BigBtn("Answer", Color(0xFF2EB67D)) { call?.answer(0) }
+                }
+            } else {
+                if (showPad) {
+                    Text(typed, fontSize = 26.sp, color = s.onBackground, maxLines = 1)
+                    DTMF_ROWS.forEach { row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                            row.forEach { k ->
+                                TextButton(
+                                    onClick = {
+                                        typed += k
+                                        if (call != null) sendDtmf(call, k[0])
+                                    },
+                                    modifier = Modifier.size(72.dp)
+                                ) { Text(k, fontSize = 26.sp, color = s.onBackground) }
+                            }
                         }
                     }
+                    Spacer(Modifier.height(12.dp))
                 }
-                Spacer(Modifier.height(12.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    CallBtn(if (muted) "🔇" else "🎤", "Mute", muted) {
+                        PragyaInCallService.instance?.setMuted(!muted)
+                    }
+                    CallBtn("⌨", "Keypad", showPad) { showPad = !showPad }
+                    CallBtn("🔊", "Speaker", speaker) {
+                        PragyaInCallService.instance?.setAudioRoute(
+                            if (speaker) CallAudioState.ROUTE_EARPIECE else CallAudioState.ROUTE_SPEAKER
+                        )
+                    }
+                    CallBtn("⏸", "Hold", state == Call.STATE_HOLDING) {
+                        if (state == Call.STATE_HOLDING) call?.unhold() else call?.hold()
+                    }
+                }
+                Spacer(Modifier.height(24.dp))
+                Box(
+                    Modifier
+                        .fillMaxWidth(0.7f)
+                        .height(60.dp)
+                        .clip(RoundedCornerShape(30.dp))
+                        .background(Color(0xFFE5484D))
+                        .clickable { call?.disconnect() },
+                    contentAlignment = Alignment.Center
+                ) { Text("End call", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
             }
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
-                Ctl("Mute", muted) { PragyaInCallService.instance?.setMuted(!muted) }
-                Ctl("Keypad", showPad) { showPad = !showPad }
-                Ctl("Speaker", speaker) {
-                    PragyaInCallService.instance?.setAudioRoute(
-                        if (speaker) CallAudioState.ROUTE_EARPIECE else CallAudioState.ROUTE_SPEAKER
-                    )
-                }
-                Ctl("Hold", state == Call.STATE_HOLDING) {
-                    if (state == Call.STATE_HOLDING) call?.unhold() else call?.hold()
-                }
-            }
-            Spacer(Modifier.height(20.dp))
-            Ctl("End", true, Red) { call?.disconnect() }
+            Spacer(Modifier.height(24.dp))
         }
-        Spacer(Modifier.height(24.dp))
     }
 }
