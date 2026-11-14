@@ -92,12 +92,14 @@ fun CallScreen(onClose: () -> Unit) {
     var seconds by remember { mutableStateOf(0L) }
     var contactName by remember { mutableStateOf<String?>(null) }
     var lastNumber by remember { mutableStateOf("") }
+    var photo by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     val number = call?.details?.handle?.schemeSpecificPart ?: ""
 
     LaunchedEffect(number) {
         if (number.isNotEmpty()) {
             lastNumber = number
             contactName = withContext(Dispatchers.IO) { Util.lookupName(ctx, number) }
+            photo = withContext(Dispatchers.IO) { loadPhoto(ctx, number) }
         }
     }
     LaunchedEffect(state) {
@@ -145,7 +147,7 @@ fun CallScreen(onClose: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(40.dp))
-            Avatar(title, 120.dp, Modifier.scale(scale))
+            ContactPhoto(photo, title, 120.dp, Modifier.scale(scale))
             Spacer(Modifier.height(20.dp))
             Text(title, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 1)
             if (contactName != null) {
@@ -153,6 +155,7 @@ fun CallScreen(onClose: () -> Unit) {
             }
             Spacer(Modifier.height(6.dp))
             Text(status, fontSize = 18.sp, color = s.onSurfaceVariant)
+            ChatRow(lastNumber)
             Spacer(Modifier.weight(1f))
 
             if (ringing) {
