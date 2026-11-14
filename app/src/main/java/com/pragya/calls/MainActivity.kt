@@ -322,12 +322,12 @@ fun KeypadTab(
     val panel = if (dark) Color(0xFF2E5C52) else Color(0xFF7FC4B5)
     val digits = number.filter { it.isDigit() }
     val shown = remember(digits, contacts) {
-        if (digits.isEmpty()) contacts
+        if (digits.length < 3) emptyList<Contact>()
         else contacts.filter { it.number.filter { c -> c.isDigit() }.contains(digits) }
     }
 
     Row(Modifier.fillMaxSize()) {
-        Column(
+        if (shown.isNotEmpty()) Column(
             Modifier
                 .fillMaxHeight()
                 .weight(0.42f)
@@ -390,7 +390,7 @@ fun KeypadTab(
         }
 
         Column(
-            Modifier.fillMaxHeight().weight(0.58f).padding(horizontal = 8.dp),
+            Modifier.fillMaxHeight().weight(if (shown.isNotEmpty()) 0.58f else 1f).padding(horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (!isDefault) {
