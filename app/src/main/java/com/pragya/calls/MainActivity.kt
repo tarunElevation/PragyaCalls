@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.app.role.RoleManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -47,18 +49,34 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val roleLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
+
+    private fun askDefaultDialer() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val rm = getSystemService(RoleManager::class.java)
+            if (rm.isRoleAvailable(RoleManager.ROLE_DIALER) && !rm.isRoleHeld(RoleManager.ROLE_DIALER)) {
+                roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_DIALER))
+            }
+        } else {
+            val i = Intent(android.telecom.TelecomManager.ACTION_CHANGE_DEFAULT_DIALER)
+                .putExtra(android.telecom.TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, packageName)
+            startActivity(i)
+        }
+    }
+
     private fun startCall(number: String) {
         startActivity(Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(number))))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { DialerScreen(onCall = { placeCall(it) }) }
+        setContent { DialerScreen(onCall = { placeCall(it) }, onSetDefault = { askDefaultDialer() }) }
     }
 }
 
 @Composable
-fun DialerScreen(onCall: (String) -> Unit) {
+fun DialerScreen(onCall: (String) -> Unit, onSetDefault: () -> Unit) {
     var number by remember { mutableStateOf("") }
     val keys = listOf(
         listOf("1", "2", "3"),
@@ -76,7 +94,10 @@ fun DialerScreen(onCall: (String) -> Unit) {
     ) {
         Spacer(Modifier.height(32.dp))
         Text("PragyaCalls", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(24.dp))
+        TextButton(onClick = onSetDefault) {
+            Text("Set as default dialer", color = Accent, fontSize = 14.sp)
+        }
+        Spacer(Modifier.height(8.dp))
 
         Box(
             modifier = Modifier
