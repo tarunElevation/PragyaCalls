@@ -12,8 +12,8 @@ android {
         applicationId = "com.pragya.calls"
         minSdk = 26
         targetSdk = 34
-        versionCode = 9
-        versionName = "0.9"
+        versionCode = 10
+        versionName = "0.10"
     }
 
     buildTypes {
