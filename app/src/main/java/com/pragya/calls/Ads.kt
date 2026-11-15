@@ -59,7 +59,7 @@ private fun buildAdView(c: Context): NativeAdView {
 
     val col = LinearLayout(c).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(c.dp(12), c.dp(10), c.dp(12), c.dp(12))
+        setPadding(c.dp(10), c.dp(6), c.dp(10), c.dp(8))
     }
 
     val top = LinearLayout(c).apply {
@@ -94,12 +94,12 @@ private fun buildAdView(c: Context): NativeAdView {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = c.dp(8) }
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        maxLines = 2
+        maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
     }
     val media = MediaView(c).apply {
         layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, c.dp(140)
+            ViewGroup.LayoutParams.MATCH_PARENT, c.dp(120)
         ).apply { topMargin = c.dp(8) }
     }
     val cta = Button(c).apply {
