@@ -26,6 +26,7 @@ import android.widget.Toast
 import android.provider.CallLog
 import android.telecom.TelecomManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -409,8 +410,11 @@ fun KeypadTab(
     val panel = if (dark) Color(0xFF2E5C52) else Color(0xFF7FC4B5)
     val digits = number.filter { it.isDigit() }
     val shown = remember(digits, contacts) {
-        if (digits.length < 3) emptyList<Contact>()
-        else contacts.filter { it.number.filter { c -> c.isDigit() }.contains(digits) }
+        if (digits.length < 2) emptyList<Contact>()
+        else contacts.filter {
+            (digits.length >= 3 && it.number.filter { c -> c.isDigit() }.contains(digits)) ||
+                Util.t9Match(it.name, digits)
+        }
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -608,7 +612,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
 }
 
 @Composable
-fun ContactsTab(contacts: List<Contact>, onCall: (String) -> Unit) {
+fun ContactsList(contacts: List<Contact>, onOpen: (Contact) -> Unit, onCall: (String) -> Unit) {
     val s = MaterialTheme.colorScheme
     var q by remember { mutableStateOf("") }
     val shown = remember(q, contacts) {
@@ -642,7 +646,7 @@ fun ContactsTab(contacts: List<Contact>, onCall: (String) -> Unit) {
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clickable { onCall(c.number) }
+                            .clickable { onOpen(c) }
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -652,7 +656,7 @@ fun ContactsTab(contacts: List<Contact>, onCall: (String) -> Unit) {
                             Text(c.name, fontSize = 16.sp, maxLines = 1, color = s.onBackground)
                             Text(c.number, fontSize = 13.sp, color = s.onSurfaceVariant)
                         }
-                        Text("📞", fontSize = 18.sp)
+                        Text("📞", fontSize = 20.sp, modifier = Modifier.clickable { onCall(c.number) }.padding(8.dp))
                     }
                 }
             }
@@ -706,5 +710,99 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         NativeAdCard()
         Spacer(Modifier.height(32.dp))
         Text("Created by T@run Chauhan", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = s.onBackground)
+    }
+}
+
+
+@Composable
+fun ContactsTab(contacts: List<Contact>, onCall: (String) -> Unit) {
+    var selected by remember { mutableStateOf<Contact?>(null) }
+    val sel = selected
+    if (sel == null) {
+        ContactsList(contacts, { selected = it }, onCall)
+    } else {
+        BackHandler { selected = null }
+        ContactDetail(sel, contacts, { selected = null }, onCall)
+    }
+}
+
+@Composable
+fun ContactDetail(c: Contact, all: List<Contact>, onBack: () -> Unit, onCall: (String) -> Unit) {
+    val s = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
+    var emails by remember(c.id) { mutableStateOf(emptyList<String>()) }
+    var photo by remember(c.id) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    val numbers = remember(c, all) {
+        val same = if (c.id != 0L) all.filter { it.id == c.id } else listOf(c)
+        same.map { it.number }.distinctBy { n -> n.filter { ch -> ch.isDigit() } }
+    }
+    LaunchedEffect(c.id) {
+        emails = withContext(Dispatchers.IO) { Util.loadEmails(ctx, c.id) }
+        photo = withContext(Dispatchers.IO) { loadPhoto(ctx, c.number) }
+    }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(Modifier.fillMaxWidth()) {
+            Text(
+                "\u2190 Back",
+                color = s.primary,
+                fontSize = 16.sp,
+                modifier = Modifier.clickable { onBack() }.padding(8.dp)
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        ContactPhoto(photo, c.name, 96.dp)
+        Spacer(Modifier.height(12.dp))
+        Text(c.name, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
+        Spacer(Modifier.height(20.dp))
+        numbers.forEach { n ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(s.surfaceVariant)
+                    .clickable { onCall(n) }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Phone", fontSize = 12.sp, color = s.onSurfaceVariant)
+                    Text(n, fontSize = 18.sp, color = s.onBackground)
+                }
+                Text("\uD83D\uDCDE", fontSize = 22.sp)
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+        ChatRow(numbers.first())
+        Spacer(Modifier.height(20.dp))
+        Text("Email", fontSize = 13.sp, color = s.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(6.dp))
+        if (emails.isEmpty()) {
+            Text(
+                "No email saved. Add it in Google Contacts and it will show here.",
+                fontSize = 14.sp,
+                color = s.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            )
+        } else {
+            emails.forEach { e ->
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(s.surfaceVariant)
+                        .clickable {
+                            try {
+                                ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + e)))
+                            } catch (ex: Exception) {
+                            }
+                        }
+                        .padding(16.dp)
+                ) { Text("\u2709  " + e, fontSize = 16.sp, color = s.onBackground) }
+                Spacer(Modifier.height(8.dp))
+            }
+        }
     }
 }

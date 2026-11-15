@@ -8,7 +8,7 @@ import android.provider.CallLog
 import android.provider.ContactsContract
 import androidx.core.content.ContextCompat
 
-data class Contact(val name: String, val number: String)
+data class Contact(val name: String, val number: String, val id: Long = 0L)
 data class LogEntry(val name: String, val number: String, val type: Int, val date: Long, val duration: Long)
 
 object Util {
@@ -37,18 +37,62 @@ object Util {
                 ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
                 arrayOf(
                     ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
-                    ContactsContract.CommonDataKinds.Phone.NUMBER
+                    ContactsContract.CommonDataKinds.Phone.NUMBER,
+                    ContactsContract.CommonDataKinds.Phone.CONTACT_ID
                 ),
                 null, null,
                 ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " COLLATE NOCASE ASC"
             )?.use { c ->
                 while (c.moveToNext()) {
-                    out.add(Contact(c.getString(0) ?: "", c.getString(1) ?: ""))
+                    out.add(Contact(c.getString(0) ?: "", c.getString(1) ?: "", c.getLong(2)))
                 }
             }
         } catch (e: Exception) {
         }
         return out.distinctBy { it.name + it.number.filter { ch -> ch.isDigit() } }
+    }
+
+    fun loadEmails(ctx: Context, contactId: Long): List<String> {
+        if (contactId == 0L || !has(ctx, Manifest.permission.READ_CONTACTS)) return emptyList()
+        val out = ArrayList<String>()
+        try {
+            ctx.contentResolver.query(
+                ContactsContract.CommonDataKinds.Email.CONTENT_URI,
+                arrayOf(ContactsContract.CommonDataKinds.Email.ADDRESS),
+                ContactsContract.CommonDataKinds.Email.CONTACT_ID + " = ?",
+                arrayOf(contactId.toString()),
+                null
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    c.getString(0)?.let { out.add(it) }
+                }
+            }
+        } catch (e: Exception) {
+        }
+        return out.distinct()
+    }
+
+    private fun t9Digit(ch: Char): Char? = when (ch.lowercaseChar()) {
+        'a', 'b', 'c' -> '2'
+        'd', 'e', 'f' -> '3'
+        'g', 'h', 'i' -> '4'
+        'j', 'k', 'l' -> '5'
+        'm', 'n', 'o' -> '6'
+        'p', 'q', 'r', 's' -> '7'
+        't', 'u', 'v' -> '8'
+        'w', 'x', 'y', 'z' -> '9'
+        in '0'..'9' -> ch
+        else -> null
+    }
+
+    // true if the typed digits spell the start of any word of the name (7-2-6 -> "Ram")
+    fun t9Match(name: String, digits: String): Boolean {
+        if (digits.isEmpty()) return false
+        val codes = name.split(' ', '.', '-', '_')
+            .filter { it.isNotEmpty() }
+            .map { w -> w.mapNotNull { t9Digit(it) }.joinToString("") }
+        if (codes.any { it.startsWith(digits) }) return true
+        return codes.joinToString("").startsWith(digits)
     }
 
     fun matchContactName(number: String, contacts: List<Contact>): String? {
