@@ -14,6 +14,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -137,7 +144,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
                 )
                 Spacer(Modifier.width(40.dp))
             }
-            NativeAdCard(Modifier.fillMaxWidth())
+            NameRing(c.name) { NativeAdCard(Modifier.fillMaxWidth()) }
         }
         Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             ContactPhoto(photo, c.name, 96.dp)
@@ -203,7 +210,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
                     Modifier.weight(1f).clickable { openUrl(ctx, "https://wa.me/" + full) },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Badge("W", Color(0xFF25D366))
+                    WaLogo()
                     Text("WhatsApp", fontSize = 12.sp, color = s.onBackground)
                 }
                 Box(Modifier.width(1.dp).height(44.dp).background(s.onSurfaceVariant))
@@ -214,7 +221,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
                     },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Badge("IG", Color(0xFFE1306C))
+                    IgLogo()
                     Text("Instagram", fontSize = 12.sp, color = s.onBackground)
                     Text(
                         if (ig.isBlank()) "Add ID" else "@" + ig + " \u270E",
@@ -228,7 +235,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
                     Modifier.weight(1f).clickable { openUrl(ctx, "https://t.me/+" + full) },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Badge("T", Color(0xFF229ED9))
+                    TgLogo()
                     Text("Telegram", fontSize = 12.sp, color = s.onBackground)
                 }
             }
@@ -272,5 +279,68 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
             },
             dismissButton = { TextButton(onClick = { showIg = false }) { Text("Cancel") } }
         )
+    }
+}
+
+
+@Composable
+private fun WaLogo() {
+    Canvas(Modifier.size(40.dp)) {
+        val w = size.width
+        drawCircle(Color(0xFF25D366))
+        drawCircle(Color.White, radius = w * 0.30f, center = Offset(w * 0.5f, w * 0.48f), style = Stroke(w * 0.07f))
+        val tail = Path().apply {
+            moveTo(w * 0.22f, w * 0.80f)
+            lineTo(w * 0.30f, w * 0.62f)
+            lineTo(w * 0.42f, w * 0.74f)
+            close()
+        }
+        drawPath(tail, Color.White)
+        val ph = Path().apply {
+            moveTo(w * 0.40f, w * 0.38f)
+            quadraticBezierTo(w * 0.42f, w * 0.58f, w * 0.62f, w * 0.60f)
+        }
+        drawPath(ph, Color.White, style = Stroke(w * 0.09f, cap = StrokeCap.Round))
+    }
+}
+
+@Composable
+private fun IgLogo() {
+    Canvas(Modifier.size(40.dp)) {
+        val w = size.width
+        drawRoundRect(
+            brush = Brush.linearGradient(
+                listOf(Color(0xFFFEDA75), Color(0xFFFA7E1E), Color(0xFFD62976), Color(0xFF962FBF), Color(0xFF4F5BD5)),
+                start = Offset(0f, w), end = Offset(w, 0f)
+            ),
+            cornerRadius = CornerRadius(w * 0.28f, w * 0.28f)
+        )
+        drawRoundRect(
+            Color.White,
+            topLeft = Offset(w * 0.22f, w * 0.22f),
+            size = Size(w * 0.56f, w * 0.56f),
+            cornerRadius = CornerRadius(w * 0.16f, w * 0.16f),
+            style = Stroke(w * 0.06f)
+        )
+        drawCircle(Color.White, radius = w * 0.14f, center = Offset(w * 0.5f, w * 0.5f), style = Stroke(w * 0.06f))
+        drawCircle(Color.White, radius = w * 0.035f, center = Offset(w * 0.68f, w * 0.32f))
+    }
+}
+
+@Composable
+private fun TgLogo() {
+    Canvas(Modifier.size(40.dp)) {
+        val w = size.width
+        drawCircle(Color(0xFF229ED9))
+        val plane = Path().apply {
+            moveTo(w * 0.23f, w * 0.49f)
+            lineTo(w * 0.77f, w * 0.28f)
+            lineTo(w * 0.64f, w * 0.74f)
+            lineTo(w * 0.48f, w * 0.60f)
+            lineTo(w * 0.40f, w * 0.70f)
+            lineTo(w * 0.40f, w * 0.57f)
+            close()
+        }
+        drawPath(plane, Color.White)
     }
 }
