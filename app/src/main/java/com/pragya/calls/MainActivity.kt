@@ -722,7 +722,7 @@ fun ContactsTab(contacts: List<Contact>, onCall: (String) -> Unit) {
         ContactsList(contacts, { selected = it }, onCall)
     } else {
         BackHandler { selected = null }
-        ContactDetail(sel, contacts, { selected = null }, onCall)
+        ContactDetailScreen(sel, contacts, { selected = null }, onCall)
     }
 }
 
