@@ -18,6 +18,11 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.telephony.TelephonyManager
+import android.widget.Toast
 import android.provider.CallLog
 import android.telecom.TelecomManager
 import androidx.activity.ComponentActivity
@@ -30,6 +35,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.google.android.gms.ads.MobileAds
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,11 +63,12 @@ class MainActivity : ComponentActivity() {
 
     private var pendingNumber: String? = null
     private val tick = mutableStateOf(0)
+    private val dialogMsg = mutableStateOf<Pair<String, String>?>(null)
 
     private val permLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
             tick.value++
-            if (res[Manifest.permission.CALL_PHONE] == true) pendingNumber?.let { startCall(it) }
+            if (res[Manifest.permission.CALL_PHONE] == true) pendingNumber?.let { placeCall(it) }
             pendingNumber = null
         }
 
@@ -70,13 +78,82 @@ class MainActivity : ComponentActivity() {
     private fun granted(p: String) =
         ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
 
-    private fun placeCall(number: String) {
+    private fun placeCall(raw: String) {
+        val number = raw.trim()
         if (number.isBlank()) return
-        if (granted(Manifest.permission.CALL_PHONE)) {
-            startCall(number)
-        } else {
+        if (!granted(Manifest.permission.CALL_PHONE)) {
             pendingNumber = number
             permLauncher.launch(arrayOf(Manifest.permission.CALL_PHONE))
+            return
+        }
+        val isCode = number.length >= 3 && (number.startsWith("*") || number.startsWith("#")) && number.endsWith("#")
+        when {
+            number == "*#06#" -> showImei()
+            number.startsWith("*#*#") && number.endsWith("#*#*") -> sendSecretCode(number)
+            isCode && (number.startsWith("*#") || number.startsWith("#") || number.startsWith("**")) -> startCall(number)
+            isCode -> runUssd(number)
+            else -> startCall(number)
+        }
+    }
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+
+    private fun runUssd(code: String) {
+        try {
+            val tm = getSystemService(TelephonyManager::class.java)
+            toast("Running $code ...")
+            tm.sendUssdRequest(
+                code,
+                object : TelephonyManager.UssdResponseCallback() {
+                    override fun onReceiveUssdResponse(
+                        telephonyManager: TelephonyManager, request: String, response: CharSequence
+                    ) {
+                        dialogMsg.value = request to response.toString()
+                    }
+
+                    override fun onReceiveUssdResponseFailed(
+                        telephonyManager: TelephonyManager, request: String, failureCode: Int
+                    ) {
+                        startCall(request)
+                    }
+                },
+                Handler(Looper.getMainLooper())
+            )
+        } catch (e: Exception) {
+            startCall(code)
+        }
+    }
+
+    private fun showImei() {
+        val sb = StringBuilder()
+        try {
+            val tm = getSystemService(TelephonyManager::class.java)
+            for (i in 0 until maxOf(1, tm.phoneCount)) {
+                val imei = tm.getImei(i)
+                if (!imei.isNullOrBlank()) sb.append("IMEI ").append(i + 1).append(": ").append(imei).append("\n")
+            }
+        } catch (e: Exception) {
+        }
+        if (sb.isNotEmpty()) {
+            dialogMsg.value = "IMEI" to sb.toString().trim()
+        } else {
+            toast("Android does not let apps read the IMEI. Opening About phone...")
+            try {
+                startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS))
+            } catch (e: Exception) {
+            }
+        }
+    }
+
+    private fun sendSecretCode(number: String) {
+        val code = number.removePrefix("*#*#").removeSuffix("#*#*")
+        try {
+            sendBroadcast(
+                Intent("android.provider.Telephony.SECRET_CODE", Uri.parse("android_secret_code://$code"))
+            )
+            toast("Secret code sent. It only works on some phones with a third-party dialer.")
+        } catch (e: Exception) {
+            toast("This secret code can only be run from the phone's own dialer.")
         }
     }
 
@@ -107,6 +184,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        MobileAds.initialize(this) {}
         val need = listOf(
             Manifest.permission.CALL_PHONE,
             Manifest.permission.READ_CONTACTS,
@@ -124,6 +202,15 @@ class MainActivity : ComponentActivity() {
                     onCall = { placeCall(it) },
                     onSetDefault = { askDefaultDialer() }
                 )
+                val msg = dialogMsg.value
+                if (msg != null) {
+                    AlertDialog(
+                        onDismissRequest = { dialogMsg.value = null },
+                        confirmButton = { TextButton(onClick = { dialogMsg.value = null }) { Text("OK") } },
+                        title = { Text(msg.first) },
+                        text = { Text(msg.second) }
+                    )
+                }
             }
         }
     }
@@ -326,15 +413,15 @@ fun KeypadTab(
         else contacts.filter { it.number.filter { c -> c.isDigit() }.contains(digits) }
     }
 
-    Row(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
         if (shown.isNotEmpty()) Column(
             Modifier
-                .fillMaxHeight()
-                .weight(0.42f)
+                .fillMaxWidth()
+                .heightIn(max = 168.dp)
                 .background(panel)
         ) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -390,7 +477,7 @@ fun KeypadTab(
         }
 
         Column(
-            Modifier.fillMaxHeight().weight(if (shown.isNotEmpty()) 0.58f else 1f).padding(horizontal = 8.dp),
+            Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (!isDefault) {
@@ -474,7 +561,8 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
         return
     }
     LazyColumn(Modifier.fillMaxSize()) {
-        items(log) { e ->
+        itemsIndexed(log) { idx, e ->
+          Column {
             val title = Util.matchContactName(e.number, contacts) ?: e.name.takeIf { it.isNotBlank() } ?: e.number.takeIf { it.isNotBlank() } ?: "Unknown"
             val kind = when (e.type) {
                 CallLog.Calls.INCOMING_TYPE -> "↙" to "Incoming"
@@ -513,6 +601,8 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                     modifier = Modifier.clickable { onFill(e.number) }.padding(10.dp)
                 )
             }
+            if ((idx + 1) % 8 == 0) NativeAdCard()
+          }
         }
     }
 }
@@ -612,6 +702,8 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
                 modifier = Modifier.clickable { onSetDefault() }.padding(8.dp)
             )
         }
+        Spacer(Modifier.height(16.dp))
+        NativeAdCard()
         Spacer(Modifier.height(32.dp))
         Text("Created by T@run Chauhan", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = s.onBackground)
     }
