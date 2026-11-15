@@ -29,7 +29,7 @@ fun NameRing(name: String, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val ringPx = with(density) { 22.dp.toPx() }
     val textPx = with(density) { 13.sp.toPx() }
-    val unit = remember(name) { "  " + name.trim().ifEmpty { "PragyaCalls" } + "  \u2022" }
+    val unit = remember(name) { "  " + name.trim().ifEmpty { "PragyaCalls" } + "  \uD83C\uDF39" }
     val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD } }
     val t = rememberInfiniteTransition(label = "ring")
     val phase by t.animateFloat(
