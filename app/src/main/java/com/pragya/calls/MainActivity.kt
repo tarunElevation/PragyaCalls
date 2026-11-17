@@ -288,8 +288,7 @@ fun AppRoot(
     var contacts by remember { mutableStateOf(emptyList<Contact>()) }
     var log by remember { mutableStateOf(emptyList<LogEntry>()) }
 
-    var reloadKey by remember { mutableStateOf(0) }
-    LaunchedEffect(tick, reloadKey) {
+    LaunchedEffect(tick) {
         contacts = withContext(Dispatchers.IO) { Util.loadContacts(ctx) }
         log = withContext(Dispatchers.IO) { Util.loadLog(ctx) }
     }
@@ -745,7 +744,7 @@ fun ContactsTab(contacts: List<Contact>, onCall: (String) -> Unit) {
         ContactsList(contacts, { selected = it }, onCall)
     } else {
         BackHandler { selected = null }
-        ContactDetailScreen(sel, contacts, { selected = null; reloadKey++ }, onCall)
+        ContactDetailScreen(sel, contacts, { selected = null }, onCall)
     }
 }
 
