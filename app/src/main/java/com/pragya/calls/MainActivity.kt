@@ -525,7 +525,13 @@ fun KeypadTab(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Spacer(Modifier.size(56.dp))
+                if (number.isNotEmpty()) {
+                    val ctx2 = LocalContext.current
+                    Box(
+                        Modifier.size(56.dp).clip(CircleShape).clickable { saveNumber(ctx2, number) },
+                        contentAlignment = Alignment.Center
+                    ) { Text("➕", fontSize = 24.sp) }
+                } else Spacer(Modifier.size(56.dp))
                 Box(
                     Modifier
                         .size(64.dp)

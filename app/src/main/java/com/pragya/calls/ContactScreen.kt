@@ -153,6 +153,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
         }
         Spacer(Modifier.height(12.dp))
 
+        ContactActionsRow(c, numbers, onBack)
         // numbers
         Card {
             numbers.forEach { n ->
