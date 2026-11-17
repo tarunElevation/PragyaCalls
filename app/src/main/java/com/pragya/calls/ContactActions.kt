@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.provider.ContactsContract
 import android.widget.Toast
+import android.content.ContentProviderOperation
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -58,6 +59,20 @@ private fun qrBitmap(text: String): Bitmap {
     return bmp
 }
 
+fun updateContact(ctx: Context, id: Long, name: String, number: String): Boolean = try {
+    val ops = ArrayList<ContentProviderOperation>()
+    ops.add(ContentProviderOperation.newUpdate(ContactsContract.Data.CONTENT_URI)
+        .withSelection(ContactsContract.Data.CONTACT_ID + "=? AND " + ContactsContract.Data.MIMETYPE + "=?",
+            arrayOf(id.toString(), ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE))
+        .withValue(ContactsContract.CommonDataKinds.StructuredName.DISPLAY_NAME, name).build())
+    ops.add(ContentProviderOperation.newUpdate(ContactsContract.Data.CONTENT_URI)
+        .withSelection(ContactsContract.Data.CONTACT_ID + "=? AND " + ContactsContract.Data.MIMETYPE + "=?",
+            arrayOf(id.toString(), ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE))
+        .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, number).build())
+    ctx.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+    true
+} catch (e: Exception) { false }
+
 @Composable
 fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit) {
     val ctx = LocalContext.current
@@ -65,6 +80,9 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit) {
     var starred by remember(c.id) { mutableStateOf(isStarred(ctx, c.id)) }
     var showQr by remember { mutableStateOf(false) }
     var showDel by remember { mutableStateOf(false) }
+    var showEdit by remember { mutableStateOf(false) }
+    var eName by remember { mutableStateOf(c.name) }
+    var eNum by remember { mutableStateOf(numbers.firstOrNull() ?: "") }
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
@@ -95,15 +113,7 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit) {
                 .putExtra(Intent.EXTRA_TEXT, c.name + "\n" + numbers.joinToString("\n"))
             ctx.startActivity(Intent.createChooser(send, "Share contact"))
         }
-        Item("✏", "Edit") {
-            try {
-                val uri = ContactsContract.Contacts.getLookupUri(ctx.contentResolver, contactUri(c.id)) ?: contactUri(c.id)
-                ctx.startActivity(
-                    Intent(Intent.ACTION_EDIT).setDataAndType(uri, ContactsContract.Contacts.CONTENT_ITEM_TYPE)
-                        .putExtra("finishActivityOnSaveCompleted", true)
-                )
-            } catch (e: Exception) { Toast.makeText(ctx, "Cannot edit", Toast.LENGTH_SHORT).show() }
-        }
+        Item("✏", "Edit") { eName = c.name; eNum = numbers.firstOrNull() ?: ""; showEdit = true }
         Item(if (starred) "⭐" else "☆", "Favorite") {
             withWrite {
                 val v = ContentValues().put(ContactsContract.Contacts.STARRED, if (starred) 0 else 1).let {
@@ -119,6 +129,30 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit) {
         Item("🗑", "Delete") { showDel = true }
     }
 
+    if (showEdit) {
+        AlertDialog(
+            onDismissRequest = { showEdit = false },
+            title = { Text("Edit contact") },
+            text = {
+                Column {
+                    OutlinedTextField(value = eName, onValueChange = { eName = it }, label = { Text("Name") }, singleLine = true)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(value = eNum, onValueChange = { eNum = it }, label = { Text("Number") }, singleLine = true)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showEdit = false
+                    withWrite {
+                        if (updateContact(ctx, c.id, eName.trim(), eNum.trim()))
+                            Toast.makeText(ctx, "Saved. Reopen contacts to see changes", Toast.LENGTH_LONG).show()
+                        else Toast.makeText(ctx, "Could not save", Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { showEdit = false }) { Text("Cancel") } }
+        )
+    }
     if (showQr) {
         AlertDialog(
             onDismissRequest = { showQr = false },
