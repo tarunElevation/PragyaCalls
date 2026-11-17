@@ -96,8 +96,13 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit) {
             ctx.startActivity(Intent.createChooser(send, "Share contact"))
         }
         Item("✏", "Edit") {
-            try { ctx.startActivity(Intent(Intent.ACTION_EDIT).setData(contactUri(c.id))) }
-            catch (e: Exception) { Toast.makeText(ctx, "Cannot edit", Toast.LENGTH_SHORT).show() }
+            try {
+                val uri = ContactsContract.Contacts.getLookupUri(ctx.contentResolver, contactUri(c.id)) ?: contactUri(c.id)
+                ctx.startActivity(
+                    Intent(Intent.ACTION_EDIT).setDataAndType(uri, ContactsContract.Contacts.CONTENT_ITEM_TYPE)
+                        .putExtra("finishActivityOnSaveCompleted", true)
+                )
+            } catch (e: Exception) { Toast.makeText(ctx, "Cannot edit", Toast.LENGTH_SHORT).show() }
         }
         Item(if (starred) "⭐" else "☆", "Favorite") {
             withWrite {
