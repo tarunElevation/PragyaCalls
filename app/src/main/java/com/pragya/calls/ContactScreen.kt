@@ -204,7 +204,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
         }
 
         // WhatsApp | Instagram | Telegram
-        val full = fullDigits(numbers.first())
+        val full = fullDigits(numbers.firstOrNull() ?: c.number)
         Card {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(
