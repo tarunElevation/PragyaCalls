@@ -4,3 +4,5 @@ local.properties
 *.apk
 taruroot/.buildozer/
 taruroot/bin/
+*.bak2
+tarunelevation.github.io/
