@@ -178,9 +178,15 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit) {
                     showDel = false
                     withWrite {
                         try {
-                            ctx.contentResolver.delete(contactUri(c.id), null, null)
-                            onBack()
-                        } catch (e: Exception) { Toast.makeText(ctx, "Failed", Toast.LENGTH_SHORT).show() }
+                            val rows = ctx.contentResolver.delete(contactUri(c.id), null, null)
+                            android.util.Log.d("PragyaDelete", "rows=" + rows + " id=" + c.id)
+                            if (rows > 0) {
+                                Toast.makeText(ctx, "Deleted", Toast.LENGTH_SHORT).show()
+                                onBack()
+                            } else {
+                                Toast.makeText(ctx, "Not deleted (rows=0)", Toast.LENGTH_LONG).show()
+                            }
+                        } catch (e: Exception) { Toast.makeText(ctx, "Failed: " + e.message, Toast.LENGTH_LONG).show() }
                     }
                 }) { Text("Delete") }
             },

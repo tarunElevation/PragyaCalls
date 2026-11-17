@@ -499,6 +499,22 @@ fun KeypadTab(
                 }
             }
             Spacer(Modifier.height(12.dp))
+            if (number.isNotEmpty()) {
+                val ctxSave = LocalContext.current
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(s.primaryContainer)
+                        .clickable { saveNumber(ctxSave, number) }
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("➕", fontSize = 16.sp)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Save contact", fontSize = 14.sp, color = s.onPrimaryContainer)
+                }
+                Spacer(Modifier.height(6.dp))
+            }
             Text(
                 if (number.isEmpty()) "Enter number" else number,
                 fontSize = if (number.length > 11) 20.sp else 28.sp,
