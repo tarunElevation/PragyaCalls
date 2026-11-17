@@ -288,7 +288,8 @@ fun AppRoot(
     var contacts by remember { mutableStateOf(emptyList<Contact>()) }
     var log by remember { mutableStateOf(emptyList<LogEntry>()) }
 
-    LaunchedEffect(tick) {
+    var reloadKey by remember { mutableStateOf(0) }
+    LaunchedEffect(tick, reloadKey) {
         contacts = withContext(Dispatchers.IO) { Util.loadContacts(ctx) }
         log = withContext(Dispatchers.IO) { Util.loadLog(ctx) }
     }
@@ -314,7 +315,7 @@ fun AppRoot(
             when (tab) {
                 0 -> KeypadTab(number, contacts, { number = it }, isDefault, onCall, onSetDefault)
                 1 -> RecentsTab(log, contacts, onCall) { number = it; tab = 0 }
-                2 -> ContactsTab(contacts, onCall)
+                2 -> ContactsTab(contacts, onCall, { reloadKey++ })
                 else -> AboutTab(isDefault, onSetDefault)
             }
         }
@@ -737,14 +738,14 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
 
 
 @Composable
-fun ContactsTab(contacts: List<Contact>, onCall: (String) -> Unit) {
+fun ContactsTab(contacts: List<Contact>, onCall: (String) -> Unit, onReload: () -> Unit) {
     var selected by remember { mutableStateOf<Contact?>(null) }
     val sel = selected
     if (sel == null) {
         ContactsList(contacts, { selected = it }, onCall)
     } else {
         BackHandler { selected = null }
-        ContactDetailScreen(sel, contacts, { selected = null }, onCall)
+        ContactDetailScreen(sel, contacts, { selected = null; onReload() }, onCall)
     }
 }
 
