@@ -611,10 +611,24 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
             labels.forEachIndexed { i, l ->
+                val cc = androidx.compose.ui.graphics.Color(
+                    listOf(0xFFE53935, 0xFF1E88E5, 0xFF7E57C2, 0xFF5E35B1)[i]
+                )
                 FilterChip(
                     selected = filter == i,
                     onClick = { filter = i; openIdx = -1 },
-                    label = { Text(l) }
+                    label = { Text(l) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = cc.copy(alpha = 0.10f),
+                        labelColor = cc,
+                        selectedContainerColor = cc,
+                        selectedLabelColor = androidx.compose.ui.graphics.Color.White
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true, selected = filter == i,
+                        borderColor = cc.copy(alpha = 0.5f),
+                        selectedBorderColor = cc
+                    )
                 )
                 Spacer(Modifier.width(8.dp))
             }
@@ -634,6 +648,14 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                         CallLog.Calls.REJECTED_TYPE -> "⛔" to "Declined"
                         else -> "•" to "Call"
                     }
+                    val kindColor = androidx.compose.ui.graphics.Color(
+                        when (e.type) {
+                            CallLog.Calls.MISSED_TYPE -> 0xFFE53935
+                            CallLog.Calls.INCOMING_TYPE -> 0xFF1E88E5
+                            CallLog.Calls.OUTGOING_TYPE -> 0xFF7E57C2
+                            else -> 0xFF757575
+                        }
+                    )
                     val dur = if (e.duration > 0) " · ${e.duration / 60}m ${e.duration % 60}s" else ""
                     val sim = if (e.sim > 0) " · SIM ${e.sim}" else ""
                     Row(
@@ -655,7 +677,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                             Text(
                                 "${kind.first} ${kind.second} · ${fmt.format(Date(e.date))}$dur$sim",
                                 fontSize = 12.sp,
-                                color = s.onSurfaceVariant
+                                color = kindColor
                             )
                         }
                         Text(
@@ -668,24 +690,48 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                     if (openIdx == idx && e.number.isNotBlank()) {
                         val digits = e.number.filter { it.isDigit() }
                         val wa = if (digits.length == 10) "91$digits" else digits
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                        val cCall = androidx.compose.ui.graphics.Color(0xFF43A047)
+                        val cWa = androidx.compose.ui.graphics.Color(0xFF25D366)
+                        val cMsg = androidx.compose.ui.graphics.Color(0xFF1E88E5)
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
                             OutlinedButton(
                                 onClick = { onCall(e.number) },
                                 modifier = Modifier.weight(1f),
-                                contentPadding = PaddingValues(horizontal = 4.dp)
-                            ) { Text("📞 Call", fontSize = 13.sp, maxLines = 1) }
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = cCall),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, cCall.copy(alpha = 0.6f))
+                            ) {
+                                androidx.compose.material3.Icon(
+                                    androidx.compose.material.icons.Icons.Default.Call,
+                                    contentDescription = "Call",
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                             Spacer(Modifier.width(8.dp))
                             OutlinedButton(
                                 onClick = { openRecentLink(ctx, Intent.ACTION_VIEW, "https://wa.me/$wa") },
                                 modifier = Modifier.weight(1f),
-                                contentPadding = PaddingValues(horizontal = 4.dp)
-                            ) { Text("💬 WhatsApp", fontSize = 13.sp, maxLines = 1) }
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = cWa),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, cWa.copy(alpha = 0.6f))
+                            ) {
+                                androidx.compose.material3.Icon(
+                                    androidx.compose.ui.res.painterResource(R.drawable.ic_whatsapp),
+                                    contentDescription = "WhatsApp",
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                             Spacer(Modifier.width(8.dp))
                             OutlinedButton(
                                 onClick = { openRecentLink(ctx, Intent.ACTION_SENDTO, "smsto:${e.number}") },
                                 modifier = Modifier.weight(1f),
-                                contentPadding = PaddingValues(horizontal = 4.dp)
-                            ) { Text("✉ Message", fontSize = 13.sp, maxLines = 1) }
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = cMsg),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, cMsg.copy(alpha = 0.6f))
+                            ) {
+                                androidx.compose.material3.Icon(
+                                    androidx.compose.material.icons.Icons.Default.Email,
+                                    contentDescription = "Message",
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                         }
                     }
                     if ((idx + 1) % 8 == 0) NativeAdCard()
