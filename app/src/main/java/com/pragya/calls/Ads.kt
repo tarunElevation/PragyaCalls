@@ -36,7 +36,7 @@ import com.google.android.gms.ads.nativead.NativeAdView
 
 object AdConfig {
     // Google's public TEST ad unit. Replace with your own AdMob native ad unit id before release.
-    const val NATIVE_UNIT_ID = "ca-app-pub-3940256099942544/2247696110"
+    const val NATIVE_UNIT_ID = "ca-app-pub-7043689996114697/6563876985"
 }
 
 private class AdViews(
