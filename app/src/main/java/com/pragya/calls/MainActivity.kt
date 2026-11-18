@@ -701,7 +701,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                                 border = androidx.compose.foundation.BorderStroke(1.dp, cCall.copy(alpha = 0.6f))
                             ) {
                                 androidx.compose.material3.Icon(
-                                    androidx.compose.material.icons.Icons.Default.Call,
+                                    androidx.compose.ui.res.painterResource(R.drawable.ic_call),
                                     contentDescription = "Call",
                                     modifier = Modifier.size(24.dp)
                                 )
@@ -727,7 +727,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                                 border = androidx.compose.foundation.BorderStroke(1.dp, cMsg.copy(alpha = 0.6f))
                             ) {
                                 androidx.compose.material3.Icon(
-                                    androidx.compose.material.icons.Icons.Default.Email,
+                                    androidx.compose.ui.res.painterResource(R.drawable.ic_message),
                                     contentDescription = "Message",
                                     modifier = Modifier.size(24.dp)
                                 )
