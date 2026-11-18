@@ -5,11 +5,12 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.CallLog
+import android.telephony.SubscriptionManager
 import android.provider.ContactsContract
 import androidx.core.content.ContextCompat
 
 data class Contact(val name: String, val number: String, val id: Long = 0L)
-data class LogEntry(val name: String, val number: String, val type: Int, val date: Long, val duration: Long)
+data class LogEntry(val name: String, val number: String, val type: Int, val date: Long, val duration: Long, val sim: Int = 0)
 
 object Util {
     private fun has(ctx: Context, p: String) =
@@ -104,15 +105,30 @@ object Util {
         }?.name
     }
 
+    private fun activeSubs(ctx: Context): List<android.telephony.SubscriptionInfo> = try {
+        if (!has(ctx, Manifest.permission.READ_PHONE_STATE)) emptyList()
+        else {
+            val sm = ctx.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
+            sm.activeSubscriptionInfoList ?: emptyList()
+        }
+    } catch (e: Exception) { emptyList() }
+
+    private fun slotOf(subs: List<android.telephony.SubscriptionInfo>, accountId: String?): Int {
+        if (accountId.isNullOrBlank()) return 0
+        val m = subs.firstOrNull { it.subscriptionId.toString() == accountId || it.iccId == accountId }
+        return if (m != null) m.simSlotIndex + 1 else 0
+    }
+
     fun loadLog(ctx: Context): List<LogEntry> {
         if (!has(ctx, Manifest.permission.READ_CALL_LOG)) return emptyList()
         val out = ArrayList<LogEntry>()
+        val subs = activeSubs(ctx)
         try {
             ctx.contentResolver.query(
                 CallLog.Calls.CONTENT_URI,
                 arrayOf(
                     CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE,
-                    CallLog.Calls.DATE, CallLog.Calls.DURATION
+                    CallLog.Calls.DATE, CallLog.Calls.DURATION, CallLog.Calls.PHONE_ACCOUNT_ID
                 ),
                 null, null, CallLog.Calls.DATE + " DESC"
             )?.use { c ->
@@ -126,7 +142,8 @@ object Util {
                             number = rawNumber,
                             type = c.getInt(2),
                             date = c.getLong(3),
-                            duration = c.getLong(4)
+                            duration = c.getLong(4),
+                            sim = slotOf(subs, c.getString(5))
                         )
                     )
                     n++

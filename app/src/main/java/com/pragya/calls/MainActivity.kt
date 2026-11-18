@@ -573,10 +573,31 @@ fun KeypadTab(
     }
 }
 
+private fun openRecentLink(ctx: android.content.Context, action: String, uri: String) {
+    try {
+        ctx.startActivity(Intent(action, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: Exception) {
+        android.widget.Toast.makeText(ctx, "App not found", android.widget.Toast.LENGTH_SHORT).show()
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) -> Unit, onFill: (String) -> Unit) {
     val s = MaterialTheme.colorScheme
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val fmt = remember { SimpleDateFormat("d MMM, h:mm a", Locale.getDefault()) }
+    var filter by remember { mutableStateOf(3) }
+    var openIdx by remember { mutableStateOf(-1) }
+    val labels = listOf("Missed", "Incoming", "Outgoing", "All")
+    val shown = remember(log, filter) {
+        when (filter) {
+            0 -> log.filter { it.type == CallLog.Calls.MISSED_TYPE }
+            1 -> log.filter { it.type == CallLog.Calls.INCOMING_TYPE }
+            2 -> log.filter { it.type == CallLog.Calls.OUTGOING_TYPE }
+            else -> log
+        }
+    }
     if (log.isEmpty()) {
         Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
             Text(
@@ -587,49 +608,89 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
         }
         return
     }
-    LazyColumn(Modifier.fillMaxSize()) {
-        itemsIndexed(log) { idx, e ->
-          Column {
-            val title = Util.matchContactName(e.number, contacts) ?: e.name.takeIf { it.isNotBlank() } ?: e.number.takeIf { it.isNotBlank() } ?: "Unknown"
-            val kind = when (e.type) {
-                CallLog.Calls.INCOMING_TYPE -> "↙" to "Incoming"
-                CallLog.Calls.OUTGOING_TYPE -> "↗" to "Outgoing"
-                CallLog.Calls.MISSED_TYPE -> "✖" to "Missed"
-                CallLog.Calls.REJECTED_TYPE -> "⛔" to "Declined"
-                else -> "•" to "Call"
-            }
-            val dur = if (e.duration > 0) " · ${e.duration / 60}m ${e.duration % 60}s" else ""
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { onCall(e.number) }
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Avatar(title, 44.dp)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        title,
-                        fontSize = 16.sp,
-                        maxLines = 1,
-                        color = if (e.type == CallLog.Calls.MISSED_TYPE) s.error else s.onBackground
-                    )
-                    Text(
-                        "${kind.first} ${kind.second} · ${fmt.format(Date(e.date))}$dur",
-                        fontSize = 12.sp,
-                        color = s.onSurfaceVariant
-                    )
-                }
-                Text(
-                    "✎",
-                    fontSize = 20.sp,
-                    color = s.onSurfaceVariant,
-                    modifier = Modifier.clickable { onFill(e.number) }.padding(10.dp)
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+            labels.forEachIndexed { i, l ->
+                FilterChip(
+                    selected = filter == i,
+                    onClick = { filter = i; openIdx = -1 },
+                    label = { Text(l) }
                 )
+                Spacer(Modifier.width(8.dp))
             }
-            if ((idx + 1) % 8 == 0) NativeAdCard()
-          }
+        }
+        if (shown.isEmpty()) {
+            Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                Text("No ${labels[filter].lowercase()} calls", color = s.onSurfaceVariant)
+            }
+        } else LazyColumn(Modifier.fillMaxSize()) {
+            itemsIndexed(shown) { idx, e ->
+                Column {
+                    val title = Util.matchContactName(e.number, contacts) ?: e.name.takeIf { it.isNotBlank() } ?: e.number.takeIf { it.isNotBlank() } ?: "Unknown"
+                    val kind = when (e.type) {
+                        CallLog.Calls.INCOMING_TYPE -> "↙" to "Incoming"
+                        CallLog.Calls.OUTGOING_TYPE -> "↗" to "Outgoing"
+                        CallLog.Calls.MISSED_TYPE -> "✖" to "Missed"
+                        CallLog.Calls.REJECTED_TYPE -> "⛔" to "Declined"
+                        else -> "•" to "Call"
+                    }
+                    val dur = if (e.duration > 0) " · ${e.duration / 60}m ${e.duration % 60}s" else ""
+                    val sim = if (e.sim > 0) " · SIM ${e.sim}" else ""
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { openIdx = if (openIdx == idx) -1 else idx }
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Avatar(title, 44.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                title,
+                                fontSize = 16.sp,
+                                maxLines = 1,
+                                color = if (e.type == CallLog.Calls.MISSED_TYPE) s.error else s.onBackground
+                            )
+                            Text(
+                                "${kind.first} ${kind.second} · ${fmt.format(Date(e.date))}$dur$sim",
+                                fontSize = 12.sp,
+                                color = s.onSurfaceVariant
+                            )
+                        }
+                        Text(
+                            "✎",
+                            fontSize = 20.sp,
+                            color = s.onSurfaceVariant,
+                            modifier = Modifier.clickable { onFill(e.number) }.padding(10.dp)
+                        )
+                    }
+                    if (openIdx == idx && e.number.isNotBlank()) {
+                        val digits = e.number.filter { it.isDigit() }
+                        val wa = if (digits.length == 10) "91$digits" else digits
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                            OutlinedButton(
+                                onClick = { onCall(e.number) },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 4.dp)
+                            ) { Text("📞 Call", fontSize = 13.sp, maxLines = 1) }
+                            Spacer(Modifier.width(8.dp))
+                            OutlinedButton(
+                                onClick = { openRecentLink(ctx, Intent.ACTION_VIEW, "https://wa.me/$wa") },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 4.dp)
+                            ) { Text("💬 WhatsApp", fontSize = 13.sp, maxLines = 1) }
+                            Spacer(Modifier.width(8.dp))
+                            OutlinedButton(
+                                onClick = { openRecentLink(ctx, Intent.ACTION_SENDTO, "smsto:${e.number}") },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 4.dp)
+                            ) { Text("✉ Message", fontSize = 13.sp, maxLines = 1) }
+                        }
+                    }
+                    if ((idx + 1) % 8 == 0) NativeAdCard()
+                }
+            }
         }
     }
 }
