@@ -97,11 +97,12 @@ private fun Card(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCall: (String) -> Unit) {
+fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCall: (String) -> Unit, onReload: () -> Unit = {}) {
     val s = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences("pragya_social", Context.MODE_PRIVATE) }
     val igKey = "ig_" + last10(c.number)
+    var shownName by remember(c.id) { mutableStateOf(c.name) }
     var emails by remember(c.id) { mutableStateOf(emptyList<String>()) }
     var info by remember(c.id) { mutableStateOf(emptyList<Pair<String, String>>()) }
     var log by remember(c.id) { mutableStateOf(emptyList<LogEntry>()) }
@@ -149,11 +150,11 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
         Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             ContactPhoto(photo, c.name, 96.dp)
             Spacer(Modifier.height(10.dp))
-            Text(c.name, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
+            Text(shownName, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
         }
         Spacer(Modifier.height(12.dp))
 
-        ContactActionsRow(c, numbers, onBack)
+        ContactActionsRow(c, numbers, onBack) { n -> shownName = n; onReload() }
         // numbers
         Card {
             numbers.forEach { n ->

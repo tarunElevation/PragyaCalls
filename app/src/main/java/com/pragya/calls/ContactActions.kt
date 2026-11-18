@@ -74,7 +74,7 @@ fun updateContact(ctx: Context, id: Long, name: String, number: String): Boolean
 } catch (e: Exception) { false }
 
 @Composable
-fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit) {
+fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit, onSaved: (String) -> Unit = {}) {
     val ctx = LocalContext.current
     val s = MaterialTheme.colorScheme
     var starred by remember(c.id) { mutableStateOf(isStarred(ctx, c.id)) }
@@ -82,6 +82,7 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit) {
     var showDel by remember { mutableStateOf(false) }
     var showEdit by remember { mutableStateOf(false) }
     var eName by remember { mutableStateOf(c.name) }
+    var savedName by remember(c.id) { mutableStateOf(c.name) }
     var eNum by remember { mutableStateOf(numbers.firstOrNull() ?: "") }
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
 
@@ -113,7 +114,7 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit) {
                 .putExtra(Intent.EXTRA_TEXT, c.name + "\n" + numbers.joinToString("\n"))
             ctx.startActivity(Intent.createChooser(send, "Share contact"))
         }
-        Item("✏", "Edit") { eName = c.name; eNum = numbers.firstOrNull() ?: ""; showEdit = true }
+        Item("✏", "Edit") { eName = savedName; eNum = numbers.firstOrNull() ?: ""; showEdit = true }
         Item(if (starred) "⭐" else "☆", "Favorite") {
             withWrite {
                 val v = ContentValues().put(ContactsContract.Contacts.STARRED, if (starred) 0 else 1).let {
@@ -145,7 +146,7 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit) {
                     showEdit = false
                     withWrite {
                         if (updateContact(ctx, c.id, eName.trim(), eNum.trim()))
-                            Toast.makeText(ctx, "Saved. Reopen contacts to see changes", Toast.LENGTH_LONG).show()
+                            run { savedName = eName.trim(); Toast.makeText(ctx, "Saved", Toast.LENGTH_SHORT).show(); onSaved(eName.trim()) }
                         else Toast.makeText(ctx, "Could not save", Toast.LENGTH_SHORT).show()
                     }
                 }) { Text("Save") }

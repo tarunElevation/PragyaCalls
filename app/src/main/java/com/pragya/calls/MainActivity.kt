@@ -852,7 +852,7 @@ fun ContactsTab(contacts: List<Contact>, onCall: (String) -> Unit, onReload: () 
         ContactsList(contacts, { selected = it }, onCall)
     } else {
         BackHandler { selected = null }
-        ContactDetailScreen(sel, contacts, { selected = null; onReload() }, onCall)
+        ContactDetailScreen(sel, contacts, { selected = null; onReload() }, onCall, onReload)
     }
 }
 
