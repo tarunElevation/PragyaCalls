@@ -776,15 +776,15 @@ fun ContactsList(contacts: List<Contact>, onOpen: (Contact) -> Unit, onCall: (St
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clickable { onOpen(c) }
+                            .padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(18.dp)).background(brush = androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(androidx.compose.ui.graphics.Color(0xFFFFD9E0), androidx.compose.ui.graphics.Color(0xFFF7B2C3)))).clickable { onOpen(c) }
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Avatar(c.name, 44.dp)
+                        HeartAvatar(c.name)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(c.name, fontSize = 16.sp, maxLines = 1, color = s.onBackground)
-                            Text(c.number, fontSize = 13.sp, color = s.onSurfaceVariant)
+                            Text(c.name, fontSize = 16.sp, maxLines = 1, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF1B1B1F))
+                            Text(c.number, fontSize = 13.sp, color = androidx.compose.ui.graphics.Color(0xFF3A3A3F))
                         }
                         Text("📞", fontSize = 20.sp, modifier = Modifier.clickable { onCall(c.number) }.padding(8.dp))
                     }
@@ -934,5 +934,21 @@ fun ContactDetail(c: Contact, all: List<Contact>, onBack: () -> Unit, onCall: (S
                 Spacer(Modifier.height(8.dp))
             }
         }
+    }
+}
+
+
+@Composable
+fun HeartAvatar(text: String) {
+    val ch = text.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "?"
+    Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+        Text("\u2665", fontSize = 50.sp, color = androidx.compose.ui.graphics.Color(0xFFFF8FAB))
+        Text(
+            ch,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+            color = androidx.compose.ui.graphics.Color(0xFF1B1B1F)
+        )
     }
 }
