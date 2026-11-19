@@ -736,6 +736,18 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
+                        Spacer(Modifier.width(8.dp))
+                        var showRec by remember { mutableStateOf(false) }
+                        val cRec = androidx.compose.ui.graphics.Color(0xFF7E57C2)
+                        OutlinedButton(
+                            onClick = { showRec = true },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = cRec),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, cRec.copy(alpha = 0.6f))
+                        ) {
+                            Text("🎙", fontSize = 18.sp)
+                        }
+                        if (showRec) RecordingsDialog(e.number) { showRec = false }
                         }
                     }
                     if ((idx + 1) % 8 == 0) NativeAdCard()
