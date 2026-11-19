@@ -1,6 +1,14 @@
 package com.pragya.calls
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
@@ -9,6 +17,15 @@ class PragyaInCallService : InCallService() {
 
     companion object {
         var instance: PragyaInCallService? = null
+        const val CH = "pragya_ongoing"
+        const val NID = 4242
+        const val ACT_HANG = "com.pragya.calls.HANGUP"
+    }
+
+    private val hangReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context?, i: Intent?) {
+            try { CallState.call.value?.disconnect() } catch (e: Exception) { }
+        }
     }
 
     private val callback = object : Call.Callback() {
@@ -18,16 +35,50 @@ class PragyaInCallService : InCallService() {
                 getSharedPreferences("pragya_settings", 0).getBoolean("auto_record", false)) {
                 toggleRecord(this@PragyaInCallService)
             }
+            updateNotif()
         }
+    }
+
+    private fun updateNotif() {
+        try {
+            val nm = getSystemService(NotificationManager::class.java)
+            val c = CallState.call.value
+            if (c == null || c.state == Call.STATE_DISCONNECTED) { nm.cancel(NID); return }
+            nm.createNotificationChannel(NotificationChannel(CH, "Ongoing call", NotificationManager.IMPORTANCE_LOW))
+            val fl = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            val open = PendingIntent.getActivity(
+                this, 0,
+                Intent(this, CallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                fl
+            )
+            val hang = PendingIntent.getBroadcast(this, 1, Intent(ACT_HANG).setPackage(packageName), fl)
+            val num = c.details.handle?.schemeSpecificPart ?: ""
+            val b = Notification.Builder(this, CH)
+                .setSmallIcon(android.R.drawable.sym_action_call)
+                .setContentTitle(if (num.isEmpty()) "Ongoing call" else num)
+                .setOngoing(true)
+                .setCategory(Notification.CATEGORY_CALL)
+                .setContentIntent(open)
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Hang up", hang)
+            val t = c.details.connectTimeMillis
+            if (t > 0) b.setUsesChronometer(true).setWhen(t).setShowWhen(true)
+            else b.setContentText("Calling...")
+            nm.notify(NID, b.build())
+        } catch (e: Exception) { }
     }
 
     override fun onCreate() {
         super.onCreate()
         instance = this
+        val f = IntentFilter(ACT_HANG)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(hangReceiver, f, Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(hangReceiver, f)
     }
 
     override fun onDestroy() {
         instance = null
+        try { unregisterReceiver(hangReceiver) } catch (e: Exception) { }
+        try { getSystemService(NotificationManager::class.java).cancel(NID) } catch (e: Exception) { }
         super.onDestroy()
     }
 
@@ -46,6 +97,7 @@ class PragyaInCallService : InCallService() {
             CallState.muted.value = it.isMuted
             CallState.speaker.value = it.route == CallAudioState.ROUTE_SPEAKER
         }
+        updateNotif()
         val i = Intent(this, CallActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         startActivity(i)
@@ -56,14 +108,15 @@ class PragyaInCallService : InCallService() {
         stopRecording()
         val rest = CallState.calls.value - call
         CallState.calls.value = rest
-        if (CallState.call.value === call && rest.isNotEmpty()) {
-            CallState.call.value = rest.last()
-            CallState.state.value = rest.last().state
-            return
-        }
         if (CallState.call.value === call) {
-            CallState.call.value = null
-            CallState.state.value = Call.STATE_DISCONNECTED
+            if (rest.isNotEmpty()) {
+                CallState.call.value = rest.last()
+                CallState.state.value = rest.last().state
+            } else {
+                CallState.call.value = null
+                CallState.state.value = Call.STATE_DISCONNECTED
+            }
         }
+        updateNotif()
     }
 }
