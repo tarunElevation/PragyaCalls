@@ -1,5 +1,7 @@
 package com.pragya.calls
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -201,14 +203,23 @@ fun CallScreen(onClose: () -> Unit) {
                     CallBtn("\u2795", "Add call", false) {
                         ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
-                    if (CallState.calls.value.size >= 2) {
+                    if (CallState.calls.value.size >= 2 && state == Call.STATE_ACTIVE && CallState.calls.value.any { it.state == Call.STATE_HOLDING }) {
                         CallBtn("\uD83D\uDD00", "Merge", false) {
                             val l = CallState.calls.value
                             try { l[l.size - 2].conference(l.last()) } catch (e: Exception) { }
                         }
                     }
-                    CallBtn(if (CallState.recording.value) "\u23F9" else "\u23FA", "Record", CallState.recording.value) { toggleRecord(ctx) }
-                    CallBtn("\uD83D\uDEAB", "Spam", spamTick >= 0 && isSpam(ctx, number)) { toggleSpam(ctx, number); spamTick++ }
+                    MoreMenu(buildList<Pair<String, () -> Unit>> {
+                        add(Pair<String, () -> Unit>(if (CallState.recording.value) "\u23F9  Stop recording" else "\u23FA  Record call", {
+                            toggleRecord(ctx)
+                            Unit
+                        }))
+                        add(Pair<String, () -> Unit>(if (spamTick >= 0 && isSpam(ctx, number)) "\u2705  Remove spam tag" else "\uD83D\uDEAB  Mark as spam", {
+                            toggleSpam(ctx, number)
+                            spamTick++
+                            Unit
+                        }))
+                    })
                 }
                 Spacer(Modifier.height(24.dp))
                 Box(
@@ -287,4 +298,39 @@ fun toggleSpam(ctx: android.content.Context, n: String) {
     val msg = if (set.contains(k)) { set.remove(k); "Spam tag removed" } else { set.add(k); "Marked as spam" }
     sp.edit().putStringSet("nums", set).apply()
     android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_SHORT).show()
+}
+
+
+@Composable
+fun MoreMenu(items: List<Pair<String, () -> Unit>>) {
+    val ctx = LocalContext.current
+    val sc = MaterialTheme.colorScheme
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFF7C4DFF), androidx.compose.ui.graphics.Color(0xFFFF6FA5))))
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onTap = { open = true },
+                            onLongPress = { android.widget.Toast.makeText(ctx, "More options", android.widget.Toast.LENGTH_SHORT).show() }
+                        )
+                    },
+                contentAlignment = Alignment.Center
+            ) { Text("\u2726", fontSize = 26.sp, color = androidx.compose.ui.graphics.Color.White) }
+            Spacer(Modifier.height(6.dp))
+            Text("More", fontSize = 12.sp, color = sc.onBackground)
+        }
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            items.forEach { (label, act) ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(label) },
+                    onClick = { open = false; act() }
+                )
+            }
+        }
+    }
 }

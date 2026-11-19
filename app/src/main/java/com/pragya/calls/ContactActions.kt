@@ -109,7 +109,7 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit, onS
     }
 
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-        Item("📤", "Share") {
+        val doShare: () -> Unit = {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, c.name + "\n" + numbers.joinToString("\n"))
             ctx.startActivity(Intent.createChooser(send, "Share contact"))
@@ -126,8 +126,8 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit, onS
                 } catch (e: Exception) { Toast.makeText(ctx, "Failed", Toast.LENGTH_SHORT).show() }
             }
         }
-        Item("▦", "QR") { showQr = true }
-        Item("🗑", "Delete") { showDel = true }
+        MoreMenu(listOf(Pair<String, () -> Unit>("Share", doShare), Pair<String, () -> Unit>("QR code", { showQr = true }), Pair<String, () -> Unit>("Delete", { showDel = true })))
+        
     }
 
     if (showEdit) {
