@@ -63,7 +63,7 @@ class PragyaInCallService : InCallService() {
             val t = c.details.connectTimeMillis
             if (t > 0) b.setUsesChronometer(true).setWhen(t).setShowWhen(true)
             else b.setContentText("Calling...")
-            nm.notify(NID, b.build())
+            if (Build.VERSION.SDK_INT >= 30) startForeground(NID, b.build(), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) else startForeground(NID, b.build())
         } catch (e: Exception) { }
     }
 
