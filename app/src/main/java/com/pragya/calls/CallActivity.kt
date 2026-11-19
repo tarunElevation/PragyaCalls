@@ -334,3 +334,31 @@ fun MoreMenu(items: List<Pair<String, () -> Unit>>) {
         }
     }
 }
+
+
+@Composable
+fun AutoRecordSwitch() {
+    val ctx = LocalContext.current
+    val sc = MaterialTheme.colorScheme
+    val prefs = remember { ctx.getSharedPreferences("pragya_settings", 0) }
+    var on by remember { mutableStateOf(prefs.getBoolean("auto_record", false)) }
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Auto record all calls", fontSize = 16.sp, color = sc.onBackground)
+            Text("Starts with a beep when a call connects", fontSize = 12.sp, color = sc.onSurfaceVariant)
+        }
+        androidx.compose.material3.Switch(
+            checked = on,
+            onCheckedChange = { v ->
+                on = v
+                prefs.edit().putBoolean("auto_record", v).apply()
+                if (v && ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    (ctx as? android.app.Activity)?.requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 78)
+                }
+            }
+        )
+    }
+}
