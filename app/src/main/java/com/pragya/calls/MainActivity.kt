@@ -747,7 +747,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                         ) {
                             Text("🎙", fontSize = 18.sp)
                         }
-                        if (showRec) RecordingsDialog(e.number) { showRec = false }
+                        if (showRec) RecordingsDialog(e.number, title) { showRec = false }
                         }
                     }
                     if ((idx + 1) % 8 == 0) NativeAdCard()
