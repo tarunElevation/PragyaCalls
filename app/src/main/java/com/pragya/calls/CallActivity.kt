@@ -88,6 +88,7 @@ fun CallScreen(onClose: () -> Unit) {
     val muted = CallState.muted.value
     val speaker = CallState.speaker.value
     var showPad by remember { mutableStateOf(false) }
+    var spamTick by remember { mutableStateOf(0) }
     var typed by remember { mutableStateOf("") }
     var seconds by remember { mutableStateOf(0L) }
     var contactName by remember { mutableStateOf<String?>(null) }
@@ -114,7 +115,7 @@ fun CallScreen(onClose: () -> Unit) {
     LaunchedEffect(state, call) {
         if (call == null || state == Call.STATE_DISCONNECTED) {
             delay(800)
-            onClose()
+            stopRecording(); onClose()
         }
     }
 
@@ -154,7 +155,7 @@ fun CallScreen(onClose: () -> Unit) {
                 Text(lastNumber, fontSize = 14.sp, color = s.onSurfaceVariant)
             }
             Spacer(Modifier.height(6.dp))
-            Text(status, fontSize = 18.sp, color = s.onSurfaceVariant)
+            Text(status + (if (spamTick >= 0 && isSpam(ctx, number)) "  \u26A0 Spam" else ""), fontSize = 18.sp, color = s.onSurfaceVariant)
             ChatRow(lastNumber)
             Spacer(Modifier.weight(1f))
 
@@ -195,6 +196,20 @@ fun CallScreen(onClose: () -> Unit) {
                         if (state == Call.STATE_HOLDING) call?.unhold() else call?.hold()
                     }
                 }
+                Spacer(Modifier.height(16.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    CallBtn("\u2795", "Add call", false) {
+                        ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                    if (CallState.calls.value.size >= 2) {
+                        CallBtn("\uD83D\uDD00", "Merge", false) {
+                            val l = CallState.calls.value
+                            try { l[l.size - 2].conference(l.last()) } catch (e: Exception) { }
+                        }
+                    }
+                    CallBtn(if (CallState.recording.value) "\u23F9" else "\u23FA", "Record", CallState.recording.value) { toggleRecord(ctx) }
+                    CallBtn("\uD83D\uDEAB", "Spam", spamTick >= 0 && isSpam(ctx, number)) { toggleSpam(ctx, number); spamTick++ }
+                }
                 Spacer(Modifier.height(24.dp))
                 Box(
                     Modifier
@@ -209,4 +224,67 @@ fun CallScreen(onClose: () -> Unit) {
             Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+
+private var recorder: android.media.MediaRecorder? = null
+
+fun stopRecording() {
+    try { recorder?.stop() } catch (e: Exception) { }
+    try { recorder?.release() } catch (e: Exception) { }
+    recorder = null
+    CallState.recording.value = false
+}
+
+fun toggleRecord(ctx: android.content.Context) {
+    if (CallState.recording.value) {
+        stopRecording()
+        android.widget.Toast.makeText(ctx, "Recording saved", android.widget.Toast.LENGTH_SHORT).show()
+        return
+    }
+    if (ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        (ctx as? android.app.Activity)?.requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 77)
+        android.widget.Toast.makeText(ctx, "Allow microphone, then tap Record again", android.widget.Toast.LENGTH_LONG).show()
+        return
+    }
+    try {
+        try {
+            android.media.ToneGenerator(android.media.AudioManager.STREAM_VOICE_CALL, 100)
+                .startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 300)
+        } catch (e: Exception) { }
+        val dir = java.io.File(ctx.getExternalFilesDir(null), "PragyaRecordings")
+        dir.mkdirs()
+        val f = java.io.File(dir, "rec_" + System.currentTimeMillis() + ".m4a")
+        val r = android.media.MediaRecorder()
+        r.setAudioSource(android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION)
+        r.setOutputFormat(android.media.MediaRecorder.OutputFormat.MPEG_4)
+        r.setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AAC)
+        r.setOutputFile(f.absolutePath)
+        r.prepare()
+        r.start()
+        recorder = r
+        CallState.recording.value = true
+        android.widget.Toast.makeText(ctx, "Recording started", android.widget.Toast.LENGTH_SHORT).show()
+    } catch (e: Exception) {
+        recorder = null
+        CallState.recording.value = false
+        android.widget.Toast.makeText(ctx, "Recording not supported on this phone", android.widget.Toast.LENGTH_LONG).show()
+    }
+}
+
+private fun spamKey(n: String): String = n.filter { it.isDigit() }.takeLast(10)
+
+fun isSpam(ctx: android.content.Context, n: String): Boolean {
+    val set = ctx.getSharedPreferences("pragya_spam", android.content.Context.MODE_PRIVATE).getStringSet("nums", emptySet()) ?: emptySet()
+    return spamKey(n).isNotEmpty() && set.contains(spamKey(n))
+}
+
+fun toggleSpam(ctx: android.content.Context, n: String) {
+    val k = spamKey(n)
+    if (k.isEmpty()) return
+    val sp = ctx.getSharedPreferences("pragya_spam", android.content.Context.MODE_PRIVATE)
+    val set = (sp.getStringSet("nums", emptySet()) ?: emptySet()).toMutableSet()
+    val msg = if (set.contains(k)) { set.remove(k); "Spam tag removed" } else { set.add(k); "Marked as spam" }
+    sp.edit().putStringSet("nums", set).apply()
+    android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_SHORT).show()
 }

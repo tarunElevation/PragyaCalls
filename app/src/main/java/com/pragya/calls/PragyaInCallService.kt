@@ -13,7 +13,7 @@ class PragyaInCallService : InCallService() {
 
     private val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
-            CallState.state.value = state
+            if (CallState.call.value === call) CallState.state.value = state
         }
     }
 
@@ -35,6 +35,7 @@ class PragyaInCallService : InCallService() {
 
     override fun onCallAdded(call: Call) {
         call.registerCallback(callback)
+        CallState.calls.value = CallState.calls.value + call
         CallState.call.value = call
         CallState.state.value = call.state
         callAudioState?.let {
@@ -48,6 +49,13 @@ class PragyaInCallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(callback)
+        val rest = CallState.calls.value - call
+        CallState.calls.value = rest
+        if (CallState.call.value === call && rest.isNotEmpty()) {
+            CallState.call.value = rest.last()
+            CallState.state.value = rest.last().state
+            return
+        }
         if (CallState.call.value === call) {
             CallState.call.value = null
             CallState.state.value = Call.STATE_DISCONNECTED

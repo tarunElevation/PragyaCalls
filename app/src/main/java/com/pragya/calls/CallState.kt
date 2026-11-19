@@ -8,4 +8,6 @@ object CallState {
     val state = mutableStateOf(Call.STATE_NEW)
     val muted = mutableStateOf(false)
     val speaker = mutableStateOf(false)
+    val calls = mutableStateOf<List<Call>>(emptyList())
+    val recording = mutableStateOf(false)
 }
