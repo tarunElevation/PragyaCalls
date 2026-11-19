@@ -294,6 +294,7 @@ fun AppRoot(
         log = withContext(Dispatchers.IO) { Util.loadLog(ctx) }
     }
 
+    UpdateGate()
     Scaffold(
         topBar = { TopBar(isDarkNow()) { ThemePrefs.set(ctx, it) } },
         containerColor = MaterialTheme.colorScheme.background,
@@ -311,12 +312,15 @@ fun AppRoot(
             }
         }
     ) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize()) {
+        Column(Modifier.padding(pad).fillMaxSize()) {
+            CallBanner()
+            Box(Modifier.weight(1f).fillMaxWidth()) {
             when (tab) {
                 0 -> KeypadTab(number, contacts, { number = it }, isDefault, onCall, onSetDefault)
                 1 -> RecentsTab(log, contacts, onCall) { number = it; tab = 0 }
                 2 -> ContactsTab(contacts, onCall, { reloadKey++ })
                 else -> AboutTab(isDefault, onSetDefault)
+            }
             }
         }
     }
