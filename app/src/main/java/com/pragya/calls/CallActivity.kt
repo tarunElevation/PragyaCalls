@@ -268,7 +268,7 @@ fun toggleRecord(ctx: android.content.Context) {
         dir.mkdirs()
         val f = java.io.File(dir, "rec_" + recNumber() + "_" + System.currentTimeMillis() + ".m4a")
         val r = android.media.MediaRecorder()
-        r.setAudioSource(android.media.MediaRecorder.AudioSource.MIC)
+        r.setAudioSource(android.media.MediaRecorder.AudioSource.VOICE_RECOGNITION)
         r.setOutputFormat(android.media.MediaRecorder.OutputFormat.MPEG_4)
         r.setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AAC)
         r.setAudioSamplingRate(44100)
