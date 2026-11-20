@@ -88,10 +88,10 @@ private fun Card(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .padding(horizontal = 18.dp, vertical = 10.dp)
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(16.dp),
+            .padding(20.dp),
         content = content
     )
 }
@@ -150,7 +150,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
         Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             ContactPhoto(photo, c.name, 96.dp)
             Spacer(Modifier.height(10.dp))
-            Text(shownName, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
+            Text(shownName, fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp, color = s.onBackground)
         }
         Spacer(Modifier.height(12.dp))
 
@@ -173,7 +173,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
 
         // More info
         Card {
-            Text("More info", fontSize = 13.sp, color = s.onSurfaceVariant)
+            Text("More info", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, color = s.onBackground)
             Spacer(Modifier.height(6.dp))
             if (info.isEmpty()) {
                 Text("No extra info saved in this contact.", fontSize = 14.sp, color = s.onSurfaceVariant)
@@ -188,7 +188,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
 
         // Email
         Card {
-            Text("Email", fontSize = 13.sp, color = s.onSurfaceVariant)
+            Text("Email", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, color = s.onBackground)
             Spacer(Modifier.height(6.dp))
             if (emails.isEmpty()) {
                 Text("No email saved.", fontSize = 14.sp, color = s.onSurfaceVariant)
@@ -245,7 +245,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
 
         // Call history
         Card {
-            Text("Call History", fontSize = 13.sp, color = s.onSurfaceVariant)
+            Text("Call History", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, color = s.onBackground)
             Spacer(Modifier.height(6.dp))
             if (log.isEmpty()) {
                 Text("No calls yet.", fontSize = 14.sp, color = s.onSurfaceVariant)

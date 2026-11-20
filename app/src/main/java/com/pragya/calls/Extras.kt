@@ -42,15 +42,24 @@ fun loadPhoto(ctx: Context, number: String): ImageBitmap? {
 
 @Composable
 fun ContactPhoto(photo: ImageBitmap?, name: String, size: Dp, modifier: Modifier = Modifier) {
-    if (photo != null) {
-        Image(
-            bitmap = photo,
-            contentDescription = name,
-            contentScale = ContentScale.Crop,
-            modifier = modifier.size(size).clip(CircleShape)
-        )
-    } else {
-        Avatar(name, size, modifier)
+    val ring = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+    Box(
+        modifier
+            .size(size + 6.dp)
+            .clip(CircleShape)
+            .background(ring)
+            .padding(3.dp)
+    ) {
+        if (photo != null) {
+            Image(
+                bitmap = photo,
+                contentDescription = name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().clip(CircleShape)
+            )
+        } else {
+            Avatar(name, size, Modifier.fillMaxSize())
+        }
     }
 }
 

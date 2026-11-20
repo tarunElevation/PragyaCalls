@@ -1,0 +1,225 @@
+package com.pragya.calls
+
+import android.Manifest
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.provider.ContactsContract
+import android.widget.Toast
+import android.content.ContentProviderOperation
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
+
+fun saveNumber(ctx: Context, number: String) {
+    val i = Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
+        .putExtra(ContactsContract.Intents.Insert.PHONE, number)
+    try { ctx.startActivity(i) } catch (e: Exception) {
+        Toast.makeText(ctx, "Contacts app not found", Toast.LENGTH_SHORT).show()
+    }
+}
+
+private fun contactUri(id: Long) =
+    ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, id)
+
+private fun isStarred(ctx: Context, id: Long): Boolean = try {
+    ctx.contentResolver.query(
+        contactUri(id), arrayOf(ContactsContract.Contacts.STARRED), null, null, null
+    )?.use { it.moveToFirst() && it.getInt(0) == 1 } ?: false
+} catch (e: Exception) { false }
+
+private fun vcard(name: String, numbers: List<String>): String {
+    val sb = StringBuilder("BEGIN:VCARD\nVERSION:3.0\nFN:").append(name).append("\n")
+    numbers.forEach { sb.append("TEL:").append(it.filter { c -> c.isDigit() || c == '+' }).append("\n") }
+    return sb.append("END:VCARD").toString()
+}
+
+private fun qrBitmap(text: String): Bitmap {
+    val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 600, 600)
+    val bmp = Bitmap.createBitmap(600, 600, Bitmap.Config.RGB_565)
+    for (x in 0 until 600) for (y in 0 until 600)
+        bmp.setPixel(x, y, if (m.get(x, y)) 0xFF000000.toInt() else 0xFFFFFFFF.toInt())
+    return bmp
+}
+
+fun updateContact(ctx: Context, id: Long, name: String, number: String): Boolean = try {
+    val ops = ArrayList<ContentProviderOperation>()
+    ops.add(ContentProviderOperation.newUpdate(ContactsContract.Data.CONTENT_URI)
+        .withSelection(ContactsContract.Data.CONTACT_ID + "=? AND " + ContactsContract.Data.MIMETYPE + "=?",
+            arrayOf(id.toString(), ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE))
+        .withValue(ContactsContract.CommonDataKinds.StructuredName.DISPLAY_NAME, name).build())
+    ops.add(ContentProviderOperation.newUpdate(ContactsContract.Data.CONTENT_URI)
+        .withSelection(ContactsContract.Data.CONTACT_ID + "=? AND " + ContactsContract.Data.MIMETYPE + "=?",
+            arrayOf(id.toString(), ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE))
+        .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, number).build())
+    ctx.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+    true
+} catch (e: Exception) { false }
+
+@Composable
+fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit, onSaved: (String) -> Unit = {}) {
+    val ctx = LocalContext.current
+    val s = MaterialTheme.colorScheme
+    var starred by remember(c.id) { mutableStateOf(isStarred(ctx, c.id)) }
+    var showQr by remember { mutableStateOf(false) }
+    var showDel by remember { mutableStateOf(false) }
+    var showEdit by remember { mutableStateOf(false) }
+    var eName by remember { mutableStateOf(c.name) }
+    var savedName by remember(c.id) { mutableStateOf(c.name) }
+    var eNum by remember { mutableStateOf(numbers.firstOrNull() ?: "") }
+    var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) pending?.invoke()
+        else Toast.makeText(ctx, "Contacts write permission needed", Toast.LENGTH_SHORT).show()
+        pending = null
+    }
+    fun withWrite(action: () -> Unit) {
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.WRITE_CONTACTS) ==
+            PackageManager.PERMISSION_GRANTED) action()
+        else { pending = action; permLauncher.launch(Manifest.permission.WRITE_CONTACTS) }
+    }
+
+    @Composable
+    fun Item(icon: String, label: String, tint: Color? = null, onClick: () -> Unit) {
+        Column(
+            Modifier.width(72.dp).clip(RoundedCornerShape(16.dp)).clickable { onClick() }.padding(vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                Modifier.size(52.dp).clip(RoundedCornerShape(16.dp))
+                    .background((tint ?: s.primary).copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center
+            ) { Text(icon, fontSize = 22.sp, color = tint ?: s.onBackground) }
+            Spacer(Modifier.height(4.dp))
+            Text(label, fontSize = 11.sp, color = tint ?: s.onBackground)
+        }
+    }
+
+    @Composable
+    fun ItemOld(icon: String, label: String, onClick: () -> Unit) {
+        Column(
+            Modifier.clickable { onClick() }.padding(horizontal = 6.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(icon, fontSize = 22.sp)
+            Text(label, fontSize = 11.sp, color = s.onBackground)
+        }
+    }
+
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        val doShare: () -> Unit = {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, c.name + "\n" + numbers.joinToString("\n"))
+            ctx.startActivity(Intent.createChooser(send, "Share contact"))
+        }
+        Item("✏", "Edit") { eName = savedName; eNum = numbers.firstOrNull() ?: ""; showEdit = true }
+        Item(if (starred) "⭐" else "☆", "Favorite") {
+            withWrite {
+                val v = ContentValues().put(ContactsContract.Contacts.STARRED, if (starred) 0 else 1).let {
+                    ContentValues().apply { put(ContactsContract.Contacts.STARRED, if (starred) 0 else 1) }
+                }
+                try {
+                    ctx.contentResolver.update(contactUri(c.id), v, null, null)
+                    starred = !starred
+                } catch (e: Exception) { Toast.makeText(ctx, "Failed", Toast.LENGTH_SHORT).show() }
+            }
+        }
+        Item("\uD83D\uDDD1", "Delete", Color(0xFFE53935)) { showDel = true }
+        var moreOpen by remember { mutableStateOf(false) }
+        Box {
+            Item("\u22EE", "More") { moreOpen = true }
+            DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                DropdownMenuItem(text = { Text("Share") }, onClick = { moreOpen = false; doShare() })
+                DropdownMenuItem(text = { Text("QR code") }, onClick = { moreOpen = false; showQr = true })
+            }
+        }
+        
+    }
+
+    if (showEdit) {
+        AlertDialog(
+            onDismissRequest = { showEdit = false },
+            title = { Text("Edit contact") },
+            text = {
+                Column {
+                    OutlinedTextField(value = eName, onValueChange = { eName = it }, label = { Text("Name") }, singleLine = true)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(value = eNum, onValueChange = { eNum = it }, label = { Text("Number") }, singleLine = true)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showEdit = false
+                    withWrite {
+                        if (updateContact(ctx, c.id, eName.trim(), eNum.trim()))
+                            run { savedName = eName.trim(); Toast.makeText(ctx, "Saved", Toast.LENGTH_SHORT).show(); onSaved(eName.trim()) }
+                        else Toast.makeText(ctx, "Could not save", Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { showEdit = false }) { Text("Cancel") } }
+        )
+    }
+    if (showQr) {
+        AlertDialog(
+            onDismissRequest = { showQr = false },
+            confirmButton = { TextButton(onClick = { showQr = false }) { Text("Close") } },
+            title = { Text(c.name) },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    val bmp = remember(c.id) { qrBitmap(vcard(c.name, numbers)) }
+                    Image(bmp.asImageBitmap(), "QR", Modifier.size(240.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Text("Scan with camera to save this contact", fontSize = 12.sp, textAlign = TextAlign.Center)
+                }
+            }
+        )
+    }
+    if (showDel) {
+        AlertDialog(
+            onDismissRequest = { showDel = false },
+            title = { Text("Delete contact?") },
+            text = { Text(c.name + " will be removed from your phone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDel = false
+                    withWrite {
+                        try {
+                            val rows = ctx.contentResolver.delete(contactUri(c.id), null, null)
+                            android.util.Log.d("PragyaDelete", "rows=" + rows + " id=" + c.id)
+                            if (rows > 0) {
+                                Toast.makeText(ctx, "Deleted", Toast.LENGTH_SHORT).show()
+                                onBack()
+                            } else {
+                                Toast.makeText(ctx, "Not deleted (rows=0)", Toast.LENGTH_LONG).show()
+                            }
+                        } catch (e: Exception) { Toast.makeText(ctx, "Failed: " + e.message, Toast.LENGTH_LONG).show() }
+                    }
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { showDel = false }) { Text("Cancel") } }
+        )
+    }
+}

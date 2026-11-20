@@ -108,7 +108,7 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit, onS
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
-                Modifier.size(52.dp).clip(RoundedCornerShape(16.dp))
+                Modifier.size(56.dp).clip(RoundedCornerShape(18.dp))
                     .background((tint ?: s.primary).copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) { Text(icon, fontSize = 22.sp, color = tint ?: s.onBackground) }

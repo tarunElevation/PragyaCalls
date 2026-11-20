@@ -924,7 +924,7 @@ fun ContactsTab(contacts: List<Contact>, onCall: (String) -> Unit, onReload: () 
     var selected by remember { mutableStateOf<Contact?>(null) }
     val sel = selected
     if (sel == null) {
-        ContactsList(contacts, { selected = it }, onCall)
+        ContactsListCards(contacts, { selected = it }, onCall)
     } else {
         BackHandler { selected = null }
         ContactDetailScreen(sel, contacts, { selected = null; onReload() }, onCall, onReload)
