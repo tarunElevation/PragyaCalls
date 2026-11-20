@@ -1072,6 +1072,75 @@ fun RecentGroupCard(
             }
             Text("✎", fontSize = 20.sp, color = s.onSurfaceVariant,
                 modifier = Modifier.clickable { onFill(top.number) }.padding(10.dp))
+            var confirmTop by remember { mutableStateOf(false) }
+            Text("\uD83D\uDDD1", fontSize = 20.sp, color = androidx.compose.ui.graphics.Color(0xFFE53935),
+                modifier = Modifier.clickable { confirmTop = true }.padding(10.dp))
+            if (confirmTop) {
+                AlertDialog(
+                    onDismissRequest = { confirmTop = false },
+                    title = { Text("Delete all " + g.size + " calls?") },
+                    text = { Text(title) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            confirmTop = false
+                            val perm = "android.permission.WRITE_CALL_LOG"
+                            if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                (ctx as? android.app.Activity)?.requestPermissions(arrayOf(perm), 79)
+                                android.widget.Toast.makeText(ctx, "Allow permission, then press Delete again", android.widget.Toast.LENGTH_LONG).show()
+                            } else {
+                                var count = 0
+                                g.toList().forEach { x ->
+                                    try {
+                                        val n = ctx.contentResolver.delete(
+                                            CallLog.Calls.CONTENT_URI, "date=? AND number=?",
+                                            arrayOf(x.date.toString(), x.number))
+                                        if (n > 0) { count++; onDeleted(x.date) }
+                                    } catch (ex: Exception) { }
+                                }
+                                android.widget.Toast.makeText(ctx,
+                                    if (count > 0) "Call log deleted \u2714 (" + count + ")" else "Not deleted",
+                                    android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        }) { Text("Delete all", color = androidx.compose.ui.graphics.Color(0xFFE53935)) }
+                    },
+                    dismissButton = { TextButton(onClick = { confirmTop = false }) { Text("Cancel") } }
+                )
+            }
+        }
+        if (top.number.isNotBlank()) {
+            val digits = top.number.filter { it.isDigit() }
+            val wa = if (digits.length == 10) "91" + digits else digits
+            val cCall = androidx.compose.ui.graphics.Color(0xFF43A047)
+            val cWa = androidx.compose.ui.graphics.Color(0xFF25D366)
+            val cMsg = androidx.compose.ui.graphics.Color(0xFF1E88E5)
+            val cRec = androidx.compose.ui.graphics.Color(0xFF7E57C2)
+            var showRec by remember { mutableStateOf(false) }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                OutlinedButton(onClick = { onCall(top.number) }, modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cCall),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, cCall.copy(alpha = 0.6f))) {
+                    androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_call), "Call", Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { openRecentLink(ctx, Intent.ACTION_VIEW, "https://wa.me/" + wa) }, modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cWa),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, cWa.copy(alpha = 0.6f))) {
+                    androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_whatsapp), "WhatsApp", Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { openRecentLink(ctx, Intent.ACTION_SENDTO, "smsto:" + top.number) }, modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cMsg),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, cMsg.copy(alpha = 0.6f))) {
+                    androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_message), "Message", Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { showRec = true }, modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cRec),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, cRec.copy(alpha = 0.6f))) {
+                    Text("🎙", fontSize = 18.sp)
+                }
+                if (showRec) RecordingsDialog(top.number, title) { showRec = false }
+            }
         }
         if (open && top.number.isNotBlank()) {
             g.forEach { e ->
@@ -1153,39 +1222,6 @@ fun RecentGroupCard(
                     },
                     dismissButton = { TextButton(onClick = { confirmAll = false }) { Text("Cancel") } }
                 )
-            }
-            val digits = top.number.filter { it.isDigit() }
-            val wa = if (digits.length == 10) "91" + digits else digits
-            val cCall = androidx.compose.ui.graphics.Color(0xFF43A047)
-            val cWa = androidx.compose.ui.graphics.Color(0xFF25D366)
-            val cMsg = androidx.compose.ui.graphics.Color(0xFF1E88E5)
-            val cRec = androidx.compose.ui.graphics.Color(0xFF7E57C2)
-            var showRec by remember { mutableStateOf(false) }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                OutlinedButton(onClick = { onCall(top.number) }, modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cCall),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, cCall.copy(alpha = 0.6f))) {
-                    androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_call), "Call", Modifier.size(24.dp))
-                }
-                Spacer(Modifier.width(8.dp))
-                OutlinedButton(onClick = { openRecentLink(ctx, Intent.ACTION_VIEW, "https://wa.me/" + wa) }, modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cWa),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, cWa.copy(alpha = 0.6f))) {
-                    androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_whatsapp), "WhatsApp", Modifier.size(24.dp))
-                }
-                Spacer(Modifier.width(8.dp))
-                OutlinedButton(onClick = { openRecentLink(ctx, Intent.ACTION_SENDTO, "smsto:" + top.number) }, modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cMsg),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, cMsg.copy(alpha = 0.6f))) {
-                    androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_message), "Message", Modifier.size(24.dp))
-                }
-                Spacer(Modifier.width(8.dp))
-                OutlinedButton(onClick = { showRec = true }, modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cRec),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, cRec.copy(alpha = 0.6f))) {
-                    Text("🎙", fontSize = 18.sp)
-                }
-                if (showRec) RecordingsDialog(top.number, title) { showRec = false }
             }
         }
     }
