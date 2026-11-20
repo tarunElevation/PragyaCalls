@@ -598,6 +598,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
     var filter by remember { mutableStateOf(3) }
     var openIdx by remember { mutableStateOf(-1) }
     var hidden by remember { mutableStateOf(setOf<Long>()) }
+    var openKey by remember { mutableStateOf("") }
     val labels = listOf("Missed", "Incoming", "Outgoing", "All")
     val shown = remember(log, filter) {
         when (filter) {
@@ -647,7 +648,21 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                 Text("No ${labels[filter].lowercase()} calls", color = s.onSurfaceVariant)
             }
         } else LazyColumn(Modifier.fillMaxSize()) {
-            itemsIndexed(shown.filter { it.date !in hidden }) { idx, e ->
+            itemsIndexed(
+                shown.filter { it.date !in hidden }
+                    .groupBy { if (it.number.isBlank()) it.date.toString() else it.number.filter { c -> c.isDigit() }.takeLast(10) }
+                    .entries.toList()
+            ) { gi, en ->
+                Column {
+                    RecentGroupCard(
+                        en.value, contacts, fmt, openKey == en.key,
+                        { openKey = if (openKey == en.key) "" else en.key },
+                        onCall, onFill, { d -> hidden = hidden + d }
+                    )
+                    if ((gi + 1) % 8 == 0) NativeAdCard()
+                }
+            }
+            itemsIndexed(emptyList<LogEntry>()) { idx, e ->
                 Column {
                     val title = Util.matchContactName(e.number, contacts) ?: e.name.takeIf { it.isNotBlank() } ?: e.number.takeIf { it.isNotBlank() } ?: "Unknown"
                     val kind = when (e.type) {
@@ -1009,5 +1024,128 @@ fun HeartAvatar(text: String) {
             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
             color = androidx.compose.ui.graphics.Color(0xFF1B1B1F)
         )
+    }
+}
+
+
+@Composable
+fun RecentGroupCard(
+    g: List<LogEntry>, contacts: List<Contact>, fmt: SimpleDateFormat, open: Boolean,
+    onToggle: () -> Unit, onCall: (String) -> Unit, onFill: (String) -> Unit, onDeleted: (Long) -> Unit
+) {
+    val s = MaterialTheme.colorScheme
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val top = g.first()
+    val title = Util.matchContactName(top.number, contacts) ?: top.name.takeIf { it.isNotBlank() } ?: top.number.takeIf { it.isNotBlank() } ?: "Unknown"
+    fun kindOf(t: Int) = when (t) {
+        CallLog.Calls.INCOMING_TYPE -> "↙ Incoming"
+        CallLog.Calls.OUTGOING_TYPE -> "↗ Outgoing"
+        CallLog.Calls.MISSED_TYPE -> "✖ Missed"
+        CallLog.Calls.REJECTED_TYPE -> "⛔ Declined"
+        else -> "• Call"
+    }
+    fun colorOf(t: Int) = androidx.compose.ui.graphics.Color(
+        when (t) {
+            CallLog.Calls.MISSED_TYPE -> 0xFFE53935
+            CallLog.Calls.INCOMING_TYPE -> 0xFF1E88E5
+            CallLog.Calls.OUTGOING_TYPE -> 0xFF7E57C2
+            else -> 0xFF757575
+        }
+    )
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)
+            .clip(RoundedCornerShape(18.dp)).background(s.surfaceVariant)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().clickable { onToggle() }.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Avatar(title, 44.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, fontSize = 16.sp, maxLines = 1,
+                    color = if (top.type == CallLog.Calls.MISSED_TYPE) s.error else s.onBackground)
+                Text(kindOf(top.type) + " · " + fmt.format(Date(top.date)) +
+                    (if (g.size > 1) " · " + g.size + " calls" else ""),
+                    fontSize = 12.sp, color = colorOf(top.type))
+            }
+            Text("✎", fontSize = 20.sp, color = s.onSurfaceVariant,
+                modifier = Modifier.clickable { onFill(top.number) }.padding(10.dp))
+        }
+        if (open && top.number.isNotBlank()) {
+            g.forEach { e ->
+                androidx.compose.runtime.key(e.date) {
+                    var menu by remember { mutableStateOf(false) }
+                    val dur = if (e.duration > 0) " · " + (e.duration / 60) + "m " + (e.duration % 60) + "s" else ""
+                    val sim = if (e.sim > 0) " · SIM " + e.sim else ""
+                    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(kindOf(e.type) + " · " + fmt.format(Date(e.date)) + dur + sim,
+                            fontSize = 12.sp, color = colorOf(e.type), modifier = Modifier.weight(1f))
+                        Box {
+                            Text("⋮", fontSize = 20.sp, color = s.onSurfaceVariant,
+                                modifier = Modifier.clickable { menu = true }.padding(horizontal = 14.dp, vertical = 8.dp))
+                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("Delete", color = androidx.compose.ui.graphics.Color(0xFFE53935)) },
+                                    onClick = {
+                                        menu = false
+                                        val perm = "android.permission.WRITE_CALL_LOG"
+                                        if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                            (ctx as? android.app.Activity)?.requestPermissions(arrayOf(perm), 79)
+                                            android.widget.Toast.makeText(ctx, "Allow permission, then press Delete again", android.widget.Toast.LENGTH_LONG).show()
+                                        } else {
+                                            try {
+                                                val n = ctx.contentResolver.delete(
+                                                    CallLog.Calls.CONTENT_URI, "date=? AND number=?",
+                                                    arrayOf(e.date.toString(), e.number))
+                                                if (n > 0) {
+                                                    onDeleted(e.date)
+                                                    android.widget.Toast.makeText(ctx, "Call log deleted ✔", android.widget.Toast.LENGTH_SHORT).show()
+                                                } else android.widget.Toast.makeText(ctx, "Not deleted", android.widget.Toast.LENGTH_SHORT).show()
+                                            } catch (ex: Exception) {
+                                                android.widget.Toast.makeText(ctx, "Failed: " + ex.message, android.widget.Toast.LENGTH_LONG).show()
+                                            }
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            val digits = top.number.filter { it.isDigit() }
+            val wa = if (digits.length == 10) "91" + digits else digits
+            val cCall = androidx.compose.ui.graphics.Color(0xFF43A047)
+            val cWa = androidx.compose.ui.graphics.Color(0xFF25D366)
+            val cMsg = androidx.compose.ui.graphics.Color(0xFF1E88E5)
+            val cRec = androidx.compose.ui.graphics.Color(0xFF7E57C2)
+            var showRec by remember { mutableStateOf(false) }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                OutlinedButton(onClick = { onCall(top.number) }, modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cCall),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, cCall.copy(alpha = 0.6f))) {
+                    androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_call), "Call", Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { openRecentLink(ctx, Intent.ACTION_VIEW, "https://wa.me/" + wa) }, modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cWa),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, cWa.copy(alpha = 0.6f))) {
+                    androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_whatsapp), "WhatsApp", Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { openRecentLink(ctx, Intent.ACTION_SENDTO, "smsto:" + top.number) }, modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cMsg),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, cMsg.copy(alpha = 0.6f))) {
+                    androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_message), "Message", Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = { showRec = true }, modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cRec),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, cRec.copy(alpha = 0.6f))) {
+                    Text("🎙", fontSize = 18.sp)
+                }
+                if (showRec) RecordingsDialog(top.number, title) { showRec = false }
+            }
+        }
     }
 }
