@@ -6,3 +6,5 @@ taruroot/.buildozer/
 taruroot/bin/
 *.bak2
 tarunelevation.github.io/
+*.bak
+*.bak2
