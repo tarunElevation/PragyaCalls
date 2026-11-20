@@ -522,6 +522,10 @@ fun KeypadTab(
             }
             Text(
                 if (number.isEmpty()) "Enter number" else number,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                    .clip(RoundedCornerShape(24.dp)).background(s.surfaceVariant)
+                    .padding(horizontal = 12.dp, vertical = 32.dp),
+                textAlign = TextAlign.Center,
                 fontSize = if (number.length > 11) 20.sp else 28.sp,
                 color = if (number.isEmpty()) s.onSurfaceVariant else s.onBackground,
                 maxLines = 1
@@ -593,6 +597,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
     val fmt = remember { SimpleDateFormat("d MMM, h:mm a", Locale.getDefault()) }
     var filter by remember { mutableStateOf(3) }
     var openIdx by remember { mutableStateOf(-1) }
+    var hidden by remember { mutableStateOf(setOf<Long>()) }
     val labels = listOf("Missed", "Incoming", "Outgoing", "All")
     val shown = remember(log, filter) {
         when (filter) {
@@ -642,7 +647,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                 Text("No ${labels[filter].lowercase()} calls", color = s.onSurfaceVariant)
             }
         } else LazyColumn(Modifier.fillMaxSize()) {
-            itemsIndexed(shown) { idx, e ->
+            itemsIndexed(shown.filter { it.date !in hidden }) { idx, e ->
                 Column {
                     val title = Util.matchContactName(e.number, contacts) ?: e.name.takeIf { it.isNotBlank() } ?: e.number.takeIf { it.isNotBlank() } ?: "Unknown"
                     val kind = when (e.type) {
@@ -748,6 +753,42 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                             Text("🎙", fontSize = 18.sp)
                         }
                         if (showRec) RecordingsDialog(e.number, title) { showRec = false }
+                        Spacer(Modifier.width(8.dp))
+                        var menuOpen by remember { mutableStateOf(false) }
+                        val cDel = androidx.compose.ui.graphics.Color(0xFFE53935)
+                        Box(Modifier.weight(1f)) {
+                            OutlinedButton(
+                                onClick = { menuOpen = true },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = s.onBackground),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, s.onSurfaceVariant.copy(alpha = 0.5f))
+                            ) { Text("\u22EE", fontSize = 18.sp) }
+                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("Delete", color = cDel) },
+                                    onClick = {
+                                        menuOpen = false
+                                        val perm = "android.permission.WRITE_CALL_LOG"
+                                        if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                            (ctx as? android.app.Activity)?.requestPermissions(arrayOf(perm), 79)
+                                            android.widget.Toast.makeText(ctx, "Allow permission, then press Delete again", android.widget.Toast.LENGTH_LONG).show()
+                                        } else {
+                                            try {
+                                                val n = ctx.contentResolver.delete(
+                                                    android.provider.CallLog.Calls.CONTENT_URI,
+                                                    "date=? AND number=?", arrayOf(e.date.toString(), e.number))
+                                                if (n > 0) {
+                                                    hidden = hidden + e.date
+                                                    android.widget.Toast.makeText(ctx, "Call log deleted \u2714", android.widget.Toast.LENGTH_SHORT).show()
+                                                } else android.widget.Toast.makeText(ctx, "Not deleted", android.widget.Toast.LENGTH_SHORT).show()
+                                            } catch (ex: Exception) {
+                                                android.widget.Toast.makeText(ctx, "Failed: " + ex.message, android.widget.Toast.LENGTH_LONG).show()
+                                            }
+                                        }
+                                    }
+                                )
+                            }
+                        }
                         }
                     }
                     if ((idx + 1) % 8 == 0) NativeAdCard()

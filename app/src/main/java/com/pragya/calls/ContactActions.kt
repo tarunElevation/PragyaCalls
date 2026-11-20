@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -98,7 +102,23 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit, onS
     }
 
     @Composable
-    fun Item(icon: String, label: String, onClick: () -> Unit) {
+    fun Item(icon: String, label: String, tint: Color? = null, onClick: () -> Unit) {
+        Column(
+            Modifier.width(72.dp).clip(RoundedCornerShape(16.dp)).clickable { onClick() }.padding(vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                Modifier.size(52.dp).clip(RoundedCornerShape(16.dp))
+                    .background((tint ?: s.primary).copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center
+            ) { Text(icon, fontSize = 22.sp, color = tint ?: s.onBackground) }
+            Spacer(Modifier.height(4.dp))
+            Text(label, fontSize = 11.sp, color = tint ?: s.onBackground)
+        }
+    }
+
+    @Composable
+    fun ItemOld(icon: String, label: String, onClick: () -> Unit) {
         Column(
             Modifier.clickable { onClick() }.padding(horizontal = 6.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -126,7 +146,15 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit, onS
                 } catch (e: Exception) { Toast.makeText(ctx, "Failed", Toast.LENGTH_SHORT).show() }
             }
         }
-        MoreMenu(listOf(Pair<String, () -> Unit>("Share", doShare), Pair<String, () -> Unit>("QR code", { showQr = true }), Pair<String, () -> Unit>("Delete", { showDel = true })))
+        Item("\uD83D\uDDD1", "Delete", Color(0xFFE53935)) { showDel = true }
+        var moreOpen by remember { mutableStateOf(false) }
+        Box {
+            Item("\u22EE", "More") { moreOpen = true }
+            DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                DropdownMenuItem(text = { Text("Share") }, onClick = { moreOpen = false; doShare() })
+                DropdownMenuItem(text = { Text("QR code") }, onClick = { moreOpen = false; showQr = true })
+            }
+        }
         
     }
 
