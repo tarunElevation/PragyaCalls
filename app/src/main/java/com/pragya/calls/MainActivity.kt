@@ -1114,6 +1114,46 @@ fun RecentGroupCard(
                     }
                 }
             }
+            var confirmAll by remember { mutableStateOf(false) }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+                OutlinedButton(
+                    onClick = { confirmAll = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = androidx.compose.ui.graphics.Color(0xFFE53935)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFE53935).copy(alpha = 0.6f))
+                ) { Text("Delete all " + g.size + " calls", fontSize = 14.sp) }
+            }
+            if (confirmAll) {
+                AlertDialog(
+                    onDismissRequest = { confirmAll = false },
+                    title = { Text("Delete all " + g.size + " calls?") },
+                    text = { Text(title) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            confirmAll = false
+                            val perm = "android.permission.WRITE_CALL_LOG"
+                            if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                (ctx as? android.app.Activity)?.requestPermissions(arrayOf(perm), 79)
+                                android.widget.Toast.makeText(ctx, "Allow permission, then press Delete again", android.widget.Toast.LENGTH_LONG).show()
+                            } else {
+                                var count = 0
+                                g.toList().forEach { x ->
+                                    try {
+                                        val n = ctx.contentResolver.delete(
+                                            CallLog.Calls.CONTENT_URI, "date=? AND number=?",
+                                            arrayOf(x.date.toString(), x.number))
+                                        if (n > 0) { count++; onDeleted(x.date) }
+                                    } catch (ex: Exception) { }
+                                }
+                                android.widget.Toast.makeText(ctx,
+                                    if (count > 0) "Call log deleted \u2714 (" + count + ")" else "Not deleted",
+                                    android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        }) { Text("Delete all", color = androidx.compose.ui.graphics.Color(0xFFE53935)) }
+                    },
+                    dismissButton = { TextButton(onClick = { confirmAll = false }) { Text("Cancel") } }
+                )
+            }
             val digits = top.number.filter { it.isDigit() }
             val wa = if (digits.length == 10) "91" + digits else digits
             val cCall = androidx.compose.ui.graphics.Color(0xFF43A047)
