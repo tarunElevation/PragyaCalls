@@ -189,7 +189,8 @@ class MainActivity : ComponentActivity() {
         val need = listOf(
             Manifest.permission.CALL_PHONE,
             Manifest.permission.READ_CONTACTS,
-            Manifest.permission.READ_CALL_LOG
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.WRITE_CALL_LOG
         ).filter { !granted(it) }
         if (need.isNotEmpty()) permLauncher.launch(need.toTypedArray())
 
