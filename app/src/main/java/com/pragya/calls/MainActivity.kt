@@ -868,7 +868,7 @@ fun ContactsList(contacts: List<Contact>, onOpen: (Contact) -> Unit, onCall: (St
 }
 
 @Composable
-fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
+fun AboutTabOld(isDefault: Boolean, onSetDefault: () -> Unit) {
     val s = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     val ver = remember {
