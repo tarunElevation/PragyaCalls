@@ -109,10 +109,10 @@ private fun loadCcInfo(ctx: Context, id: Long): CcInfo {
 @Composable
 private fun CcIcon(label: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(34.dp).clip(CircleShape).background(Color(0x40FFFFFF)).clickable { onClick() },
+        Modifier.size(38.dp).clip(CircleShape).background(Color.Transparent).clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        BrandIcon(label)
     }
 }
 
@@ -129,27 +129,27 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit) {
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
             .background(Color(0xFF7B4FD6))
-            .padding(vertical = 14.dp, horizontal = 12.dp),
+            .padding(vertical = 8.dp, horizontal = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            Modifier.size(84.dp).clip(CircleShape).background(Color(0xFFD94F6B)).clickable { onOpen() },
+            Modifier.size(60.dp).clip(CircleShape).background(Color(0xFFD94F6B)).clickable { onOpen() },
             contentAlignment = Alignment.Center
         ) {
             val p = photo
             if (p != null) {
                 Image(p.asImageBitmap(), c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             } else {
-                Avatar(c.name, 84.dp)
+                Avatar(c.name, 60.dp)
             }
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            c.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White,
+            c.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White,
             maxLines = 1, textAlign = TextAlign.Center
         )
         Text(
-            c.number, fontSize = 15.sp, color = Color.White,
+            c.number, fontSize = 14.sp, color = Color.White,
             modifier = Modifier.clickable { onCall() }.padding(vertical = 3.dp)
         )
         Text("Connect Via", fontSize = 12.sp, color = Color(0xCCFFFFFF))
@@ -203,10 +203,11 @@ fun ContactsListCards(
         OutlinedTextField(
             value = q,
             onValueChange = { q = it },
-            placeholder = { Text("Search contacts") },
+            placeholder = { Text("Search contacts", fontSize = 14.sp) },
             singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp),
             shape = RoundedCornerShape(28.dp),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp).height(48.dp)
         )
         if (shown.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
