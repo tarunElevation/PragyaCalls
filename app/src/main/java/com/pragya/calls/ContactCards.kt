@@ -120,7 +120,7 @@ private fun CcIcon(label: String, onClick: () -> Unit) {
 private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit) {
     val ctx = LocalContext.current
     val photo by produceState<Bitmap?>(null, c.id) {
-        value = withContext(Dispatchers.IO) { loadCcPhoto(ctx, c.id) }
+        value = withContext(Dispatchers.IO) { loadCcPhoto(ctx, c.id) ?: loadWaPhoto(ctx, c.id) }
     }
     val info by produceState(CcInfo(), c.id) {
         value = withContext(Dispatchers.IO) { loadCcInfo(ctx, c.id) }
@@ -195,6 +195,7 @@ fun ContactsListCards(
             listState.layoutInfo.visibleItemsInfo.minByOrNull { abs(it.offset) }?.index ?: 0
         }
     }
+    WaAccessPrompt()
     Column(Modifier.fillMaxSize()) {
         Text(
             "Contacts", fontSize = 26.sp, fontWeight = FontWeight.Bold,
