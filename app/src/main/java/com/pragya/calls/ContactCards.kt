@@ -7,9 +7,11 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.ContactsContract
+import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.*
@@ -18,15 +20,18 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -61,7 +66,26 @@ private fun ccSend(ctx: Context, uri: String) {
     }
 }
 
+private fun ccAddContact(ctx: Context) {
+    try {
+        val i = Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ctx.startActivity(i)
+    } catch (e: Exception) {
+    }
+}
+
 private fun ccLink(v: String): String = if (v.startsWith("http")) v else "https://" + v
+
+private fun ccGetId(ctx: Context, kind: String, id: Long): String =
+    ctx.getSharedPreferences("pragya_social", Context.MODE_PRIVATE).getString(kind + "_" + id, "") ?: ""
+
+private fun ccSocialUrl(kind: String, v: String): String {
+    val x = v.trim()
+    if (x.startsWith("http")) return x
+    val u = x.removePrefix("@")
+    return if (kind == "ig") "https://www.instagram.com/" + u else "https://www.facebook.com/" + u
+}
 
 private fun loadCcPhoto(ctx: Context, id: Long): Bitmap? {
     if (id == 0L) return null
@@ -105,14 +129,35 @@ private fun loadCcInfo(ctx: Context, id: Long): CcInfo {
     }
     return CcInfo(email, insta, fb)
 }
+// END1
 
 @Composable
 private fun CcIcon(label: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(38.dp).clip(CircleShape).background(Color.Transparent).clickable { onClick() },
+        Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        BrandIcon(label)
+        Box(Modifier.size(32.dp)) { BrandIcon(label) }
+    }
+}
+
+@Composable
+private fun CcSearch(q: String, onChange: (String) -> Unit) {
+    val s = MaterialTheme.colorScheme
+    Box(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp).height(44.dp)
+            .border(1.dp, s.outline, RoundedCornerShape(22.dp)).padding(horizontal = 16.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        if (q.isEmpty()) Text("Search contacts", fontSize = 14.sp, color = s.onSurfaceVariant)
+        BasicTextField(
+            value = q,
+            onValueChange = onChange,
+            singleLine = true,
+            textStyle = TextStyle(fontSize = 14.sp, color = s.onSurface),
+            cursorBrush = SolidColor(s.primary),
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
@@ -143,31 +188,42 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit) {
                 Avatar(c.name, 60.dp)
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         Text(
             c.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White,
             maxLines = 1, textAlign = TextAlign.Center
         )
         Text(
             c.number, fontSize = 14.sp, color = Color.White,
-            modifier = Modifier.clickable { onCall() }.padding(vertical = 3.dp)
+            modifier = Modifier.clickable { onCall() }.padding(vertical = 2.dp)
         )
         Text("Connect Via", fontSize = 12.sp, color = Color(0xCCFFFFFF))
         Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             CcIcon("💬") { ccSend(ctx, "sms:" + c.number) }
             val em = info.email
             if (em != null) CcIcon("✉") { ccSend(ctx, "mailto:" + em) }
             CcIcon("W") { ccOpen(ctx, "https://wa.me/" + ccDigits(c.number)) }
             CcIcon("IG") {
-                ccOpen(ctx, info.insta ?: ("https://www.google.com/search?q=instagram+" + Uri.encode(c.name)))
+                val saved = ccGetId(ctx, "ig", c.id).ifBlank { info.insta ?: "" }
+                if (saved.isBlank()) {
+                    Toast.makeText(ctx, "Instagram ID नहीं है — Edit में जोड़ें", Toast.LENGTH_LONG).show()
+                } else {
+                    ccOpen(ctx, ccSocialUrl("ig", saved))
+                }
             }
             CcIcon("f") {
-                ccOpen(ctx, info.fb ?: ("https://www.facebook.com/search/top?q=" + Uri.encode(c.name)))
+                val saved = ccGetId(ctx, "fb", c.id).ifBlank { info.fb ?: "" }
+                if (saved.isBlank()) {
+                    Toast.makeText(ctx, "Facebook ID नहीं है — Edit में जोड़ें", Toast.LENGTH_LONG).show()
+                } else {
+                    ccOpen(ctx, ccSocialUrl("fb", saved))
+                }
             }
         }
     }
 }
+// END2
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -178,6 +234,8 @@ fun ContactsListCards(
     onReload: () -> Unit = {}
 ) {
     val s = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
+    WaAccessPrompt()
     var q by remember { mutableStateOf("") }
     val shown = remember(q, contacts) {
         val digits = q.filter { it.isDigit() }
@@ -195,21 +253,22 @@ fun ContactsListCards(
             listState.layoutInfo.visibleItemsInfo.minByOrNull { abs(it.offset) }?.index ?: 0
         }
     }
-    WaAccessPrompt()
     Column(Modifier.fillMaxSize()) {
-        Text(
-            "Contacts", fontSize = 26.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp), textAlign = TextAlign.Center
-        )
-        OutlinedTextField(
-            value = q,
-            onValueChange = { q = it },
-            placeholder = { Text("Search contacts", fontSize = 14.sp) },
-            singleLine = true,
-            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp),
-            shape = RoundedCornerShape(28.dp),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp).height(48.dp)
-        )
+        Box(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp)) {
+            Text(
+                "Contacts", fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.Center)
+            )
+            Box(
+                Modifier.align(Alignment.CenterEnd).size(40.dp).clip(CircleShape)
+                    .background(Color(0xFF7B4FD6)).clickable { ccAddContact(ctx) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text("+", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        CcSearch(q) { q = it }
         if (shown.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                 Text(
@@ -264,3 +323,4 @@ fun ContactsListCards(
         }
     }
 }
+// END3
