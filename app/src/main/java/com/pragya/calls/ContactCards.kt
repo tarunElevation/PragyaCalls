@@ -319,7 +319,7 @@ fun ContactsListCards(
                         )
                     }
                 }
-                item { Spacer(Modifier.height(300.dp)) }
+                item { Spacer(Modifier.fillParentMaxHeight(1f)) }
             }
         }
     }
