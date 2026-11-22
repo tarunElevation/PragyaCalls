@@ -134,10 +134,10 @@ private fun loadCcInfo(ctx: Context, id: Long): CcInfo {
 @Composable
 private fun CcIcon(label: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).clickable { onClick() },
+        Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Box(Modifier.size(32.dp)) { BrandIcon(label) }
+        Box(Modifier.size(28.dp)) { BrandIcon(label) }
     }
 }
 
@@ -162,7 +162,7 @@ private fun CcSearch(q: String, onChange: (String) -> Unit) {
 }
 
 @Composable
-private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit) {
+private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Composable () -> Unit = {}, right: @Composable () -> Unit = {}) {
     val ctx = LocalContext.current
     val photo by produceState<Bitmap?>(null, c.id) {
         value = withContext(Dispatchers.IO) { loadCcPhoto(ctx, c.id) ?: loadWaPhoto(ctx, c.id) }
@@ -178,21 +178,22 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            Modifier.size(60.dp).clip(CircleShape).background(Color(0xFFD94F6B)).clickable { onOpen() },
+            Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFD94F6B)).clickable { onOpen() },
             contentAlignment = Alignment.Center
         ) {
             val p = photo
             if (p != null) {
                 Image(p.asImageBitmap(), c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             } else {
-                Avatar(c.name, 60.dp)
+                Avatar(c.name, 48.dp)
             }
         }
         Spacer(Modifier.height(4.dp))
-        Text(
-            c.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White,
-            maxLines = 1, textAlign = TextAlign.Center
-        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            left()
+            Text(c.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+            right()
+        }
         Text(
             c.number, fontSize = 14.sp, color = Color.White,
             modifier = Modifier.clickable { onCall() }.padding(vertical = 2.dp)
@@ -284,11 +285,11 @@ fun ContactsListCards(
                 if (l.isEmpty()) listOf(c.number) else l
             }
             Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                CcCard(c, { onOpen(c) }, { onCall(c.number) })
+                CcCard(c, { onOpen(c) }, { onCall(c.number) },
+                    left = { key(c.id) { ContactActionsRow(c, numbers, { onReload() }, { onReload() }, 1) } },
+                    right = { key(c.id) { ContactActionsRow(c, numbers, { onReload() }, { onReload() }, 2) } })
             }
-            key(c.id) {
-                ContactActionsRow(c, numbers, { onReload() }, { onReload() })
-            }
+            
             Spacer(Modifier.height(6.dp))
             LazyColumn(
                 state = listState,

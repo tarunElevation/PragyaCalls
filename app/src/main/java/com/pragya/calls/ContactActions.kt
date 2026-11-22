@@ -78,7 +78,7 @@ fun updateContact(ctx: Context, id: Long, name: String, number: String): Boolean
 } catch (e: Exception) { false }
 
 @Composable
-fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit, onSaved: (String) -> Unit = {}) {
+fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit, onSaved: (String) -> Unit = {}, part: Int = 0) {
     val ctx = LocalContext.current
     val s = MaterialTheme.colorScheme
     var starred by remember(c.id) { mutableStateOf(isStarred(ctx, c.id)) }
@@ -131,14 +131,24 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
         }
     }
 
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+    @Composable
+    fun CItem(icon: String, tint: Color?, onClick: () -> Unit) {
+        Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.22f)).clickable { onClick() }, contentAlignment = Alignment.Center) {
+            Text(icon, fontSize = 18.sp, color = tint ?: Color.White)
+        }
+    }
+    @Composable
+    fun Item2(icon: String, label: String, tint: Color? = null, onClick: () -> Unit) {
+        if (part == 0) Item(icon, label, tint, onClick) else CItem(icon, if (tint != null) Color(0xFFFFCDD2) else null, onClick)
+    }
+    Row(if (part == 0) Modifier.fillMaxWidth().padding(vertical = 8.dp) else Modifier, horizontalArrangement = if (part == 0) Arrangement.SpaceEvenly else Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
         val doShare: () -> Unit = {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, c.name + "\n" + numbers.joinToString("\n"))
             ctx.startActivity(Intent.createChooser(send, "Share contact"))
         }
-        Item("✏", "Edit") { eName = savedName; eNum = numbers.firstOrNull() ?: ""; eIg = ctxS.getSharedPreferences("pragya_social", 0).getString("ig_" + c.id, "") ?: ""; eFb = ctxS.getSharedPreferences("pragya_social", 0).getString("fb_" + c.id, "") ?: ""; showEdit = true }
-        Item(if (starred) "⭐" else "☆", "Favorite") {
+        if (part != 2) Item2("✏", "Edit") { eName = savedName; eNum = numbers.firstOrNull() ?: ""; eIg = ctxS.getSharedPreferences("pragya_social", 0).getString("ig_" + c.id, "") ?: ""; eFb = ctxS.getSharedPreferences("pragya_social", 0).getString("fb_" + c.id, "") ?: ""; showEdit = true }
+        if (part != 2) Item2(if (starred) "⭐" else "☆", "Favorite") {
             withWrite {
                 val v = ContentValues().put(ContactsContract.Contacts.STARRED, if (starred) 0 else 1).let {
                     ContentValues().apply { put(ContactsContract.Contacts.STARRED, if (starred) 0 else 1) }
@@ -149,10 +159,10 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
                 } catch (e: Exception) { Toast.makeText(ctx, "Failed", Toast.LENGTH_SHORT).show() }
             }
         }
-        Item("\uD83D\uDDD1", "Delete", Color(0xFFE53935)) { showDel = true }
+        if (part != 1) Item2("\uD83D\uDDD1", "Delete", Color(0xFFE53935)) { showDel = true }
         var moreOpen by remember { mutableStateOf(false) }
-        Box {
-            Item("\u22EE", "More") { moreOpen = true }
+        if (part != 1) Box {
+            Item2("\u22EE", "More") { moreOpen = true }
             DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
                 DropdownMenuItem(text = { Text("Share") }, onClick = { moreOpen = false; doShare() })
                 DropdownMenuItem(text = { Text("QR code") }, onClick = { moreOpen = false; showQr = true })
