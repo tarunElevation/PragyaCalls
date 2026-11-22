@@ -3,7 +3,8 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
-
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,8 +18,21 @@ jobs:
         with:
           gradle-version: 8.9
       - name: Build debug APK
+        env:
+          VC: ${{ github.run_number }}
         run: gradle assembleDebug --no-daemon
+      - name: Make update.json
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk PragyaCalls.apk
+          jq -n --arg n "$(git log -1 --pretty=%s)" --argjson vc ${{ github.run_number }} '{versionCode:$vc, versionName:("0."+($vc|tostring)), apk:"https://github.com/tarunElevation/PragyaCalls/releases/download/latest/PragyaCalls.apk", notes:$n}' > update.json
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest
+          files: |
+            PragyaCalls.apk
+            update.json
       - uses: actions/upload-artifact@v4
         with:
           name: PragyaCalls-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: PragyaCalls.apk

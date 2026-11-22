@@ -424,13 +424,10 @@ fun KeypadTab(
     }
 
     Column(Modifier.fillMaxSize()) {
-        if (shown.isNotEmpty()) Column(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(max = 168.dp)
-                .background(panel)
+        Column(
+            Modifier.fillMaxWidth().height(110.dp).background(if (shown.isNotEmpty()) panel else Color.Transparent)
         ) {
-            Row(
+            if (shown.isNotEmpty()) Row(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -447,7 +444,7 @@ fun KeypadTab(
                     textDecoration = TextDecoration.Underline
                 )
             }
-            if (shown.isEmpty()) {
+            if (false) {
                 Text(
                     if (contacts.isEmpty()) "No contacts.\nAllow Contacts permission." else "No match",
                     color = Color.White,
@@ -527,7 +524,7 @@ fun KeypadTab(
                     .clip(RoundedCornerShape(24.dp)).background(s.surfaceVariant)
                     .padding(horizontal = 12.dp, vertical = 32.dp),
                 textAlign = TextAlign.Center,
-                fontSize = if (number.length > 11) 20.sp else 28.sp,
+                fontSize = 28.sp,
                 color = if (number.isEmpty()) s.onSurfaceVariant else s.onBackground,
                 maxLines = 1
             )
@@ -773,7 +770,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                             androidx.compose.material3.Button(
                                 onClick = { openRecentLink(ctx, Intent.ACTION_VIEW, "https://wa.me/$wa") },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = cWa, contentColor = androidx.compose.ui.graphics.Color.White)
+                                colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.White, contentColor = androidx.compose.ui.graphics.Color.Black)
                             ) {
                                 androidx.compose.material3.Icon(
                                     androidx.compose.ui.res.painterResource(R.drawable.ic_whatsapp),
@@ -1162,7 +1159,7 @@ fun RecentGroupCard(
                 OutlinedButton(onClick = { openRecentLink(ctx, Intent.ACTION_VIEW, "https://wa.me/" + wa) }, modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = cWa),
                     border = androidx.compose.foundation.BorderStroke(1.dp, cWa.copy(alpha = 0.6f))) {
-                    androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_whatsapp), "WhatsApp", Modifier.size(24.dp))
+                    Box(Modifier.size(26.dp)) { BrandIcon("W") }
                 }
                 Spacer(Modifier.width(8.dp))
                 OutlinedButton(onClick = { openRecentLink(ctx, Intent.ACTION_SENDTO, "smsto:" + top.number) }, modifier = Modifier.weight(1f),

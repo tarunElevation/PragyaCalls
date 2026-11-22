@@ -12,8 +12,8 @@ android {
         applicationId = "com.pragya.calls"
         minSdk = 26
         targetSdk = 34
-        versionCode = 12
-        versionName = "0.12"
+        versionCode = (System.getenv("VC") ?: "12").toInt()
+        versionName = "0." + (System.getenv("VC") ?: "12")
     }
 
     signingConfigs {
