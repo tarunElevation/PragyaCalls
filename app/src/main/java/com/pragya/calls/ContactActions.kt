@@ -1,5 +1,13 @@
 package com.pragya.calls
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
 import android.Manifest
 import android.content.ContentUris
 import android.content.ContentValues
@@ -134,15 +142,26 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
 
     @Composable
     fun CItem(icon: String, tint: Color?, onClick: () -> Unit) {
-        Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Color.White.copy(alpha = 0.22f)).clickable { onClick() }, contentAlignment = Alignment.Center) {
-            Text(icon, fontSize = 18.sp, color = tint ?: Color.White)
+        val small = part == 3
+        val bg = if (tint != null) Color(0xFF3A1414) else Color(0xFF333338)
+        val mod = if (small) Modifier.size(30.dp) else Modifier.width(LocalCcTile.current).height(40.dp)
+        Box(mod.clip(RoundedCornerShape(if (small) 9.dp else 10.dp)).background(bg).clickable { onClick() }, contentAlignment = Alignment.Center) {
+            val isz = if (small) 16.dp else 20.dp
+            when (icon) {
+                "\uD83D\uDDD1" -> Icon(Icons.Default.Delete, null, tint = Color(0xFFFF8A80), modifier = Modifier.size(isz))
+                "📤" -> Icon(Icons.Default.Share, null, tint = Color.White, modifier = Modifier.size(isz))
+                "✏" -> Icon(Icons.Default.Edit, null, tint = Color.White, modifier = Modifier.size(isz))
+                "⭐" -> Icon(Icons.Default.Star, null, tint = Color(0xFFFFC107), modifier = Modifier.size(isz))
+                "☆" -> Icon(Icons.Default.Star, null, tint = Color(0xFF9E9E9E), modifier = Modifier.size(isz))
+                else -> Text(if (icon == "▦") "QR" else icon, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            }
         }
     }
     @Composable
     fun Item2(icon: String, label: String, tint: Color? = null, onClick: () -> Unit) {
         if (part == 0) Item(icon, label, tint, onClick) else CItem(icon, if (tint != null) Color(0xFFFFCDD2) else null, onClick)
     }
-    Row(if (part == 0) Modifier.fillMaxWidth().padding(vertical = 8.dp) else Modifier, horizontalArrangement = if (part == 0) Arrangement.SpaceEvenly else Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(if (part == 0) Modifier.fillMaxWidth().padding(vertical = 8.dp) else Modifier, horizontalArrangement = if (part == 0) Arrangement.SpaceEvenly else Arrangement.spacedBy(if (part == 3) 5.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
         val doShare: () -> Unit = {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, c.name + "\n" + numbers.joinToString("\n"))
