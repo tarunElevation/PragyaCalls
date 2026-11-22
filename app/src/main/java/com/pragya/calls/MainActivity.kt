@@ -391,7 +391,7 @@ fun DialKey(main: String, sub: String, onClick: () -> Unit, onLong: (() -> Unit)
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(main, fontSize = 28.sp, fontWeight = FontWeight.Light, color = s.onSurfaceVariant)
+            Text(main, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
             Text(
                 if (sub.isEmpty()) " " else sub,
                 fontSize = 8.sp,
@@ -525,6 +525,7 @@ fun KeypadTab(
                     .padding(horizontal = 12.dp, vertical = 32.dp),
                 textAlign = TextAlign.Center,
                 fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
                 color = if (number.isEmpty()) s.onSurfaceVariant else s.onBackground,
                 maxLines = 1
             )
@@ -1098,11 +1099,11 @@ fun RecentGroupCard(
             Avatar(title, 44.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, fontSize = 16.sp, maxLines = 1,
+                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                     color = if (top.type == CallLog.Calls.MISSED_TYPE) s.error else s.onBackground)
                 Text(kindOf(top.type) + " · " + fmt.format(Date(top.date)) +
                     (if (g.size > 1) " · " + g.size + " calls" else ""),
-                    fontSize = 12.sp, color = colorOf(top.type))
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colorOf(top.type))
             }
             Text("✎", fontSize = 20.sp, color = s.onSurfaceVariant,
                 modifier = Modifier.clickable { onFill(top.number) }.padding(10.dp))
