@@ -134,10 +134,10 @@ private fun loadCcInfo(ctx: Context, id: Long): CcInfo {
 @Composable
 private fun CcIcon(label: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).clickable { onClick() },
+        Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Box(Modifier.size(28.dp)) { BrandIcon(label) }
+        Box(Modifier.size(24.dp)) { BrandIcon(label) }
     }
 }
 
@@ -174,31 +174,31 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
             .background(Color(0xFF7B4FD6))
-            .padding(vertical = 8.dp, horizontal = 12.dp),
+            .padding(vertical = 6.dp, horizontal = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            left()
+            Spacer(Modifier.weight(1f))
         Box(
-            Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFD94F6B)).clickable { onOpen() },
+            Modifier.size(42.dp).clip(CircleShape).background(Color(0xFFD94F6B)).clickable { onOpen() },
             contentAlignment = Alignment.Center
         ) {
             val p = photo
             if (p != null) {
                 Image(p.asImageBitmap(), c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             } else {
-                Avatar(c.name, 48.dp)
+                Avatar(c.name, 42.dp)
             }
         }
-        Spacer(Modifier.height(4.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            left()
-            Text(c.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+            Spacer(Modifier.weight(1f))
             right()
         }
+        Text(c.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, textAlign = TextAlign.Center)
         Text(
             c.number, fontSize = 14.sp, color = Color.White,
             modifier = Modifier.clickable { onCall() }.padding(vertical = 2.dp)
         )
-        Text("Connect Via", fontSize = 12.sp, color = Color(0xCCFFFFFF))
         Spacer(Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             CcIcon("💬") { ccSend(ctx, "sms:" + c.number) }
@@ -304,10 +304,10 @@ fun ContactsListCards(
                             .clip(RoundedCornerShape(16.dp))
                             .background(if (sel) Color(0xFF7B4FD6) else Color.Transparent)
                             .clickable { scope.launch { listState.animateScrollToItem(i) } }
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(horizontal = 14.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Avatar(item.name, 40.dp)
+                        Avatar(item.name, 34.dp)
                         Text(
                             item.name,
                             modifier = Modifier.weight(1f).padding(end = 40.dp),

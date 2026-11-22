@@ -105,10 +105,11 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
             )
         }
         Spacer(Modifier.height(16.dp))
-        OutlinedButton(
+        Button(
             onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/+ZTPKdvtRXy44MzNl")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
-            modifier = Modifier.fillMaxWidth().height(48.dp)
-        ) { Text("📢 Telegram चैनल जॉइन करें") }
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF229ED9), contentColor = androidx.compose.ui.graphics.Color.White)
+        ) { Text("✈ JOIN TELEGRAM", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(16.dp))
         NativeAdCard()
         Spacer(Modifier.height(24.dp))

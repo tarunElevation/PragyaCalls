@@ -133,7 +133,7 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
 
     @Composable
     fun CItem(icon: String, tint: Color?, onClick: () -> Unit) {
-        Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.22f)).clickable { onClick() }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Color.White.copy(alpha = 0.22f)).clickable { onClick() }, contentAlignment = Alignment.Center) {
             Text(icon, fontSize = 18.sp, color = tint ?: Color.White)
         }
     }
