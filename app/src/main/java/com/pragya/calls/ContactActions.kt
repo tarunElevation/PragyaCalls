@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
 import android.Manifest
 import android.content.ContentUris
@@ -154,6 +155,7 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
                 "✏" -> Icon(Icons.Default.Edit, null, tint = Color.White, modifier = Modifier.size(isz))
                 "⭐" -> Icon(Icons.Default.Star, null, tint = Color(0xFFFFC107), modifier = Modifier.size(isz))
                 "☆" -> Icon(Icons.Default.Star, null, tint = Color(0xFF9E9E9E), modifier = Modifier.size(isz))
+                "\u22EE" -> Icon(Icons.Default.MoreVert, null, tint = Color.White, modifier = Modifier.size(isz))
                 else -> Text(if (icon == "▦") "QR" else icon, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
@@ -182,7 +184,12 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
         }
         if (part == 0 || part == 2 || part == 4) Item2("\uD83D\uDDD1", "Delete", Color(0xFFE53935)) { showDel = true }
         var moreOpen by remember { mutableStateOf(false) }
-        if (part == 4) { Item2("📤", "Share") { doShare() }; Item2("▦", "QR") { showQr = true } } else if (part == 0 || part == 2) Box {
+        if (part == 4) { Item2("📤", "Share") { doShare() } } else if (part == 3) Box {
+            Item2("\u22EE", "More") { moreOpen = true }
+            DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                DropdownMenuItem(text = { Text("QR code") }, onClick = { moreOpen = false; showQr = true })
+            }
+        } else if (part == 0 || part == 2) Box {
             Item2("\u22EE", "More") { moreOpen = true }
             DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
                 DropdownMenuItem(text = { Text("Share") }, onClick = { moreOpen = false; doShare() })

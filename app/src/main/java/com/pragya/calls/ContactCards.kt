@@ -215,82 +215,25 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
         )
     }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val w = (maxWidth - 80.dp) / 4
+        val w = (maxWidth - 92.dp) / 4.5f
+        val pw = w * 1.5f
         androidx.compose.runtime.CompositionLocalProvider(LocalCcTile provides w) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                     .background(Color(0xFF232327)).padding(8.dp)
             ) {
-                Column {
-                    Row {
-                        Column(Modifier.width(w * 3 + 12.dp)) {
-                            Row(Modifier.height(40.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    c.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White,
-                                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, false)
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                left()
-                            }
-                            Spacer(Modifier.height(6.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Box {
-                                    CcIcon("💬") { msgOpen.value = true }
-                                    androidx.compose.material3.DropdownMenu(
-                                        expanded = msgOpen.value,
-                                        onDismissRequest = { msgOpen.value = false },
-                                        modifier = Modifier.width(170.dp).background(Color(0xFF1E1E22), RoundedCornerShape(12.dp))
-                                    ) {
-                                        androidx.compose.material3.DropdownMenuItem(
-                                            text = {
-                                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    Box(Modifier.size(22.dp)) { BrandIcon("💬") }
-                                                    Spacer(Modifier.width(12.dp))
-                                                    Text("SMS", color = Color.White, fontSize = 15.sp)
-                                                }
-                                            },
-                                            onClick = { msgOpen.value = false; ccSend(ctx, "sms:" + c.number) }
-                                        )
-                                        androidx.compose.material3.DropdownMenuItem(
-                                            text = {
-                                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Email, null, tint = Color(0xFFFFB300), modifier = Modifier.size(22.dp))
-                                                    Spacer(Modifier.width(12.dp))
-                                                    Text("Email", color = Color.White, fontSize = 15.sp)
-                                                }
-                                            },
-                                            onClick = { msgOpen.value = false; sendEmail() }
-                                        )
-                                    }
-                                }
-                                CcIcon("W") { ccOpen(ctx, "https://wa.me/" + ccDigits(c.number)) }
-                                CcIcon("IG") {
-                                    val saved = ccGetId(ctx, "ig", c.id).ifBlank { info.insta ?: "" }
-                                    if (saved.isBlank()) {
-                                        Toast.makeText(ctx, "Instagram ID नहीं है — Edit में जोड़ें", Toast.LENGTH_LONG).show()
-                                    } else {
-                                        ccOpen(ctx, ccSocialUrl("ig", saved))
-                                    }
-                                }
-                            }
-                        }
+                Column(Modifier.width(w * 3 + 12.dp)) {
+                    Row(Modifier.height(40.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            c.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, false)
+                        )
                         Spacer(Modifier.width(6.dp))
-                        Box(
-                            Modifier.width(w).height(86.dp).clip(RoundedCornerShape(14.dp))
-                                .background(Color(0xFF333338)).clickable { onOpen() },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val p = photo
-                            if (p != null) {
-                                Image(p.asImageBitmap(), c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                            } else {
-                                Avatar(c.name, w)
-                            }
-                        }
+                        left()
                     }
                     Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         CcIcon("f") {
                             val saved = ccGetId(ctx, "fb", c.id).ifBlank { info.fb ?: "" }
                             if (saved.isBlank()) {
@@ -299,16 +242,70 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                                 ccOpen(ctx, ccSocialUrl("fb", saved))
                             }
                         }
+                        CcIcon("W") { ccOpen(ctx, "https://wa.me/" + ccDigits(c.number)) }
+                        CcIcon("IG") {
+                            val saved = ccGetId(ctx, "ig", c.id).ifBlank { info.insta ?: "" }
+                            if (saved.isBlank()) {
+                                Toast.makeText(ctx, "Instagram ID नहीं है — Edit में जोड़ें", Toast.LENGTH_LONG).show()
+                            } else {
+                                ccOpen(ctx, ccSocialUrl("ig", saved))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box {
+                            CcIcon("💬") { msgOpen.value = true }
+                            androidx.compose.material3.DropdownMenu(
+                                expanded = msgOpen.value,
+                                onDismissRequest = { msgOpen.value = false },
+                                modifier = Modifier.width(170.dp).background(Color(0xFF1E1E22), RoundedCornerShape(12.dp))
+                            ) {
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Box(Modifier.size(22.dp)) { BrandIcon("💬") }
+                                            Spacer(Modifier.width(12.dp))
+                                            Text("SMS", color = Color.White, fontSize = 15.sp)
+                                        }
+                                    },
+                                    onClick = { msgOpen.value = false; ccSend(ctx, "sms:" + c.number) }
+                                )
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Email, null, tint = Color(0xFFFFB300), modifier = Modifier.size(22.dp))
+                                            Spacer(Modifier.width(12.dp))
+                                            Text("Email", color = Color.White, fontSize = 15.sp)
+                                        }
+                                    },
+                                    onClick = { msgOpen.value = false; sendEmail() }
+                                )
+                            }
+                        }
                         right()
                     }
                 }
                 Spacer(Modifier.width(6.dp))
                 Box(
-                    Modifier.width(40.dp).height(132.dp).clip(RoundedCornerShape(12.dp))
+                    Modifier.width(pw).height(132.dp).clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFF333338)).clickable { onOpen() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    val p = photo
+                    if (p != null) {
+                        Image(p.asImageBitmap(), c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    } else {
+                        Avatar(c.name, pw)
+                    }
+                }
+                Spacer(Modifier.width(6.dp))
+                Box(
+                    Modifier.width(52.dp).height(132.dp).clip(RoundedCornerShape(12.dp))
                         .background(Color(0xFF123018)).clickable { onCall() },
                     contentAlignment = Alignment.Center
                 ) {
-                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Call, null, tint = Color(0xFF3DDC84))
+                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Call, null, tint = Color(0xFF3DDC84), modifier = Modifier.size(28.dp))
                 }
             }
         }
@@ -342,9 +339,9 @@ fun ContactsListCards(
     LaunchedEffect(q) { selIdx = 0; listState.scrollToItem(0) }
     LaunchedEffect(listState) {
         androidx.compose.runtime.snapshotFlow { listState.isScrollInProgress }.collect { moving ->
-            if (!moving && listState.canScrollForward) {
+            if (!moving) {
                 val n = listState.layoutInfo.visibleItemsInfo.minByOrNull { abs(it.offset) }?.index
-                if (n != null) selIdx = n
+                if (n != null) selIdx = n.coerceIn(0, (shown.size - 1).coerceAtLeast(0))
             }
         }
     }
@@ -388,6 +385,7 @@ fun ContactsListCards(
             Spacer(Modifier.height(6.dp))
             LazyColumn(
                 state = listState,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.40f).dp),
                 flingBehavior = rememberSnapFlingBehavior(listState),
                 modifier = Modifier.fillMaxSize()
             ) {
@@ -414,7 +412,7 @@ fun ContactsListCards(
                         )
                     }
                 }
-                item { Spacer(Modifier.fillParentMaxHeight(0.3f)) }
+                item { Spacer(Modifier.height(1.dp)) }
             }
         }
     }
