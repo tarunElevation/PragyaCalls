@@ -170,36 +170,88 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
     val info by produceState(CcInfo(), c.id) {
         value = withContext(Dispatchers.IO) { loadCcInfo(ctx, c.id) }
     }
+    val msgOpen = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val emAsk = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val emText = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    val emPrefs = ctx.getSharedPreferences("pragya_social", Context.MODE_PRIVATE)
+    val sendEmail: () -> Unit = {
+        val em = emPrefs.getString("em_" + c.id, "") ?: ""
+        if (em.isBlank()) { emText.value = ""; emAsk.value = true } else ccSend(ctx, "mailto:" + em)
+    }
+    if (emAsk.value) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { emAsk.value = false },
+            title = { Text("Email जोड़ें") },
+            text = {
+                androidx.compose.material3.OutlinedTextField(
+                    value = emText.value, onValueChange = { emText.value = it },
+                    singleLine = true, placeholder = { Text("name@gmail.com") }
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    val e = emText.value.trim()
+                    if (e.contains("@")) {
+                        emPrefs.edit().putString("em_" + c.id, e).apply()
+                        emAsk.value = false
+                        ccSend(ctx, "mailto:" + e)
+                    } else {
+                        Toast.makeText(ctx, "सही ईमेल डालें", Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { emAsk.value = false }) { Text("Cancel") }
+            }
+        )
+    }
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min)
             .clip(RoundedCornerShape(20.dp))
             .background(Color(0xFF7B4FD6))
-            .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(8.dp)
     ) {
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    c.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White,
-                    maxLines = 1, modifier = Modifier.weight(1f, false)
-                )
-                Spacer(Modifier.width(6.dp))
-                left()
-            }
-            Text(
-                c.number, fontSize = 12.sp, color = Color.White,
-                modifier = Modifier.clickable { onCall() }.padding(vertical = 2.dp)
-            )
-            Spacer(Modifier.height(4.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CcIcon("💬") { ccSend(ctx, "sms:" + c.number) }
-                CcIcon("W") { ccOpen(ctx, "https://wa.me/" + ccDigits(c.number)) }
-                CcIcon("IG") {
-                    val saved = ccGetId(ctx, "ig", c.id).ifBlank { info.insta ?: "" }
-                    if (saved.isBlank()) {
-                        Toast.makeText(ctx, "Instagram ID नहीं है — Edit में जोड़ें", Toast.LENGTH_LONG).show()
+            Row(verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            c.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                            maxLines = 1, modifier = Modifier.weight(1f, false)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        left()
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box {
+                            CcIcon("💬") { msgOpen.value = true }
+                            androidx.compose.material3.DropdownMenu(expanded = msgOpen.value, onDismissRequest = { msgOpen.value = false }) {
+                                androidx.compose.material3.DropdownMenuItem(text = { Text("SMS") }, onClick = { msgOpen.value = false; ccSend(ctx, "sms:" + c.number) })
+                                androidx.compose.material3.DropdownMenuItem(text = { Text("Email") }, onClick = { msgOpen.value = false; sendEmail() })
+                            }
+                        }
+                        CcIcon("W") { ccOpen(ctx, "https://wa.me/" + ccDigits(c.number)) }
+                        CcIcon("IG") {
+                            val saved = ccGetId(ctx, "ig", c.id).ifBlank { info.insta ?: "" }
+                            if (saved.isBlank()) {
+                                Toast.makeText(ctx, "Instagram ID नहीं है — Edit में जोड़ें", Toast.LENGTH_LONG).show()
+                            } else {
+                                ccOpen(ctx, ccSocialUrl("ig", saved))
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    Modifier.size(78.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFD94F6B)).clickable { onOpen() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    val p = photo
+                    if (p != null) {
+                        Image(p.asImageBitmap(), c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     } else {
-                        ccOpen(ctx, ccSocialUrl("ig", saved))
+                        Avatar(c.name, 78.dp)
                     }
                 }
             }
@@ -214,18 +266,6 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                     }
                 }
                 right()
-            }
-        }
-        Spacer(Modifier.width(8.dp))
-        Box(
-            Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFD94F6B)).clickable { onOpen() },
-            contentAlignment = Alignment.Center
-        ) {
-            val p = photo
-            if (p != null) {
-                Image(p.asImageBitmap(), c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            } else {
-                Avatar(c.name, 96.dp)
             }
         }
         Spacer(Modifier.width(6.dp))
@@ -260,12 +300,17 @@ fun ContactsListCards(
     }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
-    LaunchedEffect(q) { listState.scrollToItem(0) }
-    val current by remember {
-        derivedStateOf {
-            listState.layoutInfo.visibleItemsInfo.minByOrNull { abs(it.offset) }?.index ?: 0
+    var selIdx by remember { mutableStateOf(0) }
+    LaunchedEffect(q) { selIdx = 0; listState.scrollToItem(0) }
+    LaunchedEffect(listState) {
+        androidx.compose.runtime.snapshotFlow { listState.isScrollInProgress }.collect { moving ->
+            if (!moving && listState.canScrollForward) {
+                val n = listState.layoutInfo.visibleItemsInfo.minByOrNull { abs(it.offset) }?.index
+                if (n != null) selIdx = n
+            }
         }
     }
+    val current = selIdx
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp)) {
             Text(
@@ -315,7 +360,7 @@ fun ContactsListCards(
                             .padding(horizontal = 16.dp, vertical = 3.dp)
                             .clip(RoundedCornerShape(16.dp))
                             .background(if (sel) Color(0xFF7B4FD6) else Color.Transparent)
-                            .clickable { scope.launch { listState.animateScrollToItem(i) } }
+                            .clickable { selIdx = i; scope.launch { listState.animateScrollToItem(i) } }
                             .padding(horizontal = 14.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -331,7 +376,7 @@ fun ContactsListCards(
                         )
                     }
                 }
-                item { Spacer(Modifier.fillParentMaxHeight(0.85f)) }
+                item { Spacer(Modifier.fillParentMaxHeight(0.3f)) }
             }
         }
     }

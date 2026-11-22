@@ -91,6 +91,7 @@ fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit, par
 val ctxS = androidx.compose.ui.platform.LocalContext.current
 var eIg by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 0).getString("ig_" + c.id, "") ?: "") }
 var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 0).getString("fb_" + c.id, "") ?: "") }
+    var eEm by remember { mutableStateOf("") }
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
@@ -147,7 +148,7 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
                 .putExtra(Intent.EXTRA_TEXT, c.name + "\n" + numbers.joinToString("\n"))
             ctx.startActivity(Intent.createChooser(send, "Share contact"))
         }
-        if (part == 0 || part == 1 || part == 3) Item2("✏", "Edit") { eName = savedName; eNum = numbers.firstOrNull() ?: ""; eIg = ctxS.getSharedPreferences("pragya_social", 0).getString("ig_" + c.id, "") ?: ""; eFb = ctxS.getSharedPreferences("pragya_social", 0).getString("fb_" + c.id, "") ?: ""; showEdit = true }
+        if (part == 0 || part == 1 || part == 3) Item2("✏", "Edit") { eName = savedName; eNum = numbers.firstOrNull() ?: ""; eIg = ctxS.getSharedPreferences("pragya_social", 0).getString("ig_" + c.id, "") ?: ""; eFb = ctxS.getSharedPreferences("pragya_social", 0).getString("fb_" + c.id, "") ?: ""; eEm = ctxS.getSharedPreferences("pragya_social", 0).getString("em_" + c.id, "") ?: ""; showEdit = true }
         if (part == 0 || part == 1 || part == 3) Item2(if (starred) "⭐" else "☆", "Favorite") {
             withWrite {
                 val v = ContentValues().put(ContactsContract.Contacts.STARRED, if (starred) 0 else 1).let {
@@ -184,12 +185,14 @@ Spacer(Modifier.height(8.dp))
 OutlinedTextField(value = eIg, onValueChange = { eIg = it }, label = { Text("Instagram ID") }, singleLine = true)
 Spacer(Modifier.height(8.dp))
 OutlinedTextField(value = eFb, onValueChange = { eFb = it }, label = { Text("Facebook ID") }, singleLine = true)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(value = eEm, onValueChange = { eEm = it }, label = { Text("Email") }, singleLine = true)
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     showEdit = false
-ctxS.getSharedPreferences("pragya_social", 0).edit().putString("ig_" + c.id, eIg.trim()).putString("fb_" + c.id, eFb.trim()).apply()
+ctxS.getSharedPreferences("pragya_social", 0).edit().putString("ig_" + c.id, eIg.trim()).putString("fb_" + c.id, eFb.trim()).putString("em_" + c.id, eEm.trim()).apply()
                     withWrite {
                         if (updateContact(ctx, c.id, eName.trim(), eNum.trim()))
                             run { savedName = eName.trim(); Toast.makeText(ctx, "Saved", Toast.LENGTH_SHORT).show(); onSaved(eName.trim()) }
