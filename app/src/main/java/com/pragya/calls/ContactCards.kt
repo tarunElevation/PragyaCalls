@@ -96,6 +96,7 @@ private fun ccSocialUrl(kind: String, v: String): String {
 }
 
 private fun loadCcPhoto(ctx: Context, id: Long): Bitmap? {
+    java.io.File(ctx.filesDir, "ccphoto_" + id + ".jpg").let { f -> if (f.exists()) android.graphics.BitmapFactory.decodeFile(f.path)?.let { return it } }
     if (id == 0L) return null
     return try {
         val uri = ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, id)
@@ -173,7 +174,7 @@ private fun CcSearch(q: String, onChange: (String) -> Unit) {
 @Composable
 private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Composable () -> Unit = {}, right: @Composable () -> Unit = {}) {
     val ctx = LocalContext.current
-    val photo by produceState<Bitmap?>(null, c.id) {
+    val photo by produceState<Bitmap?>(null, c.id, ccPhotoVer.value) {
         value = withContext(Dispatchers.IO) { loadCcPhoto(ctx, c.id) ?: loadWaPhoto(ctx, c.id) }
     }
     val info by produceState(CcInfo(), c.id) {
@@ -213,6 +214,16 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                 androidx.compose.material3.TextButton(onClick = { emAsk.value = false }) { Text("Cancel") }
             }
         )
+    }
+    val big = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (big.value) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { big.value = false }) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)).clickable { big.value = false }, contentAlignment = Alignment.Center) {
+                val bp = photo
+                if (bp != null) Image(bp.asImageBitmap(), c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                else Avatar(c.name, 280.dp)
+            }
+        }
     }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         val w = (maxWidth - 92.dp) / 4.5f
@@ -289,7 +300,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                 Spacer(Modifier.width(6.dp))
                 Box(
                     Modifier.width(pw).height(132.dp).clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFF333338)).clickable { onOpen() },
+                        .background(Color(0xFF333338)).clickable { big.value = true },
                     contentAlignment = Alignment.Center
                 ) {
                     val p = photo
@@ -420,3 +431,13 @@ fun ContactsListCards(
 // END3
 
 val LocalCcTile = androidx.compose.runtime.compositionLocalOf { 64.dp }
+
+val ccPhotoVer = androidx.compose.runtime.mutableStateOf(0)
+
+fun saveCcPhoto(ctx: Context, id: Long, uri: android.net.Uri) {
+    val src = ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it) } ?: return
+    val sc = minOf(1f, 600f / maxOf(src.width, src.height))
+    val bmp = if (sc < 1f) Bitmap.createScaledBitmap(src, (src.width * sc).toInt(), (src.height * sc).toInt(), true) else src
+    java.io.File(ctx.filesDir, "ccphoto_" + id + ".jpg").outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+    ccPhotoVer.value = ccPhotoVer.value + 1
+}
