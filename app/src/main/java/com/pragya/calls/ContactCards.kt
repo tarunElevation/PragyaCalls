@@ -286,8 +286,8 @@ fun ContactsListCards(
             }
             Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                 CcCard(c, { onOpen(c) }, { onCall(c.number) },
-                    left = { key(c.id) { ContactActionsRow(c, numbers, { onReload() }, { onReload() }, 1) } },
-                    right = { key(c.id) { ContactActionsRow(c, numbers, { onReload() }, { onReload() }, 2) } })
+                    left = { key(c.id) { ContactActionsRow(c, numbers, { onReload() }, 1, { onReload() }) } },
+                    right = { key(c.id) { ContactActionsRow(c, numbers, { onReload() }, 2, { onReload() }) } })
             }
             
             Spacer(Modifier.height(6.dp))

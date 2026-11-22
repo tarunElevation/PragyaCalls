@@ -78,7 +78,7 @@ fun updateContact(ctx: Context, id: Long, name: String, number: String): Boolean
 } catch (e: Exception) { false }
 
 @Composable
-fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit, onSaved: (String) -> Unit = {}, part: Int = 0) {
+fun ContactActionsRow(c: Contact, numbers: List<String>, onBack: () -> Unit, part: Int = 0, onSaved: (String) -> Unit = {}) {
     val ctx = LocalContext.current
     val s = MaterialTheme.colorScheme
     var starred by remember(c.id) { mutableStateOf(isStarred(ctx, c.id)) }
