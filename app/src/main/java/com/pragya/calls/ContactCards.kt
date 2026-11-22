@@ -347,10 +347,17 @@ fun ContactsListCards(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     var selIdx by remember { mutableStateOf(0) }
+    var userDrag by remember { mutableStateOf(false) }
+    LaunchedEffect(listState) {
+        listState.interactionSource.interactions.collect {
+            if (it is androidx.compose.foundation.interaction.DragInteraction.Start) userDrag = true
+        }
+    }
     LaunchedEffect(q) { selIdx = 0; listState.scrollToItem(0) }
     LaunchedEffect(listState) {
         androidx.compose.runtime.snapshotFlow { listState.isScrollInProgress }.collect { moving ->
-            if (!moving) {
+            if (!moving && userDrag) {
+                userDrag = false
                 val n = listState.layoutInfo.visibleItemsInfo.minByOrNull { abs(it.offset) }?.index
                 if (n != null) selIdx = n.coerceIn(0, (shown.size - 1).coerceAtLeast(0))
             }
