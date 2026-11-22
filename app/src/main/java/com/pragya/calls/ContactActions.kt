@@ -104,8 +104,8 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
     var eEm by remember { mutableStateOf("") }
     val photoPick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri: android.net.Uri? ->
         if (uri != null) {
-            try { saveCcPhoto(ctx, c.id, uri); Toast.makeText(ctx, "फ़ोटो सेव हो गई", Toast.LENGTH_SHORT).show(); onSaved(savedName) }
-            catch (e: Exception) { Toast.makeText(ctx, "फ़ोटो सेव नहीं हुई", Toast.LENGTH_SHORT).show() }
+            try { saveCcPhoto(ctx, c.id, uri); Toast.makeText(ctx, "Photo saved", Toast.LENGTH_SHORT).show(); onSaved(savedName) }
+            catch (e: Exception) { Toast.makeText(ctx, "Could not save photo", Toast.LENGTH_SHORT).show() }
         }
     }
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -221,7 +221,7 @@ OutlinedTextField(value = eFb, onValueChange = { eFb = it }, label = { Text("Fac
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(value = eEm, onValueChange = { eEm = it }, label = { Text("Email") }, singleLine = true)
                     Spacer(Modifier.height(8.dp))
-                    TextButton(onClick = { photoPick.launch("image/*") }) { Text("फ़ोटो बदलें") }
+                    androidx.compose.material3.OutlinedButton(onClick = { photoPick.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text("Change photo") }
                 }
             },
             confirmButton = {
