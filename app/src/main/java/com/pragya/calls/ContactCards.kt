@@ -170,58 +170,70 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
     val info by produceState(CcInfo(), c.id) {
         value = withContext(Dispatchers.IO) { loadCcInfo(ctx, c.id) }
     }
-    Column(
-        Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+    Row(
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+            .clip(RoundedCornerShape(20.dp))
             .background(Color(0xFF7B4FD6))
-            .padding(vertical = 6.dp, horizontal = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            left()
-            Spacer(Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    c.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                    maxLines = 1, modifier = Modifier.weight(1f, false)
+                )
+                Spacer(Modifier.width(6.dp))
+                left()
+            }
+            Text(
+                c.number, fontSize = 12.sp, color = Color.White,
+                modifier = Modifier.clickable { onCall() }.padding(vertical = 2.dp)
+            )
+            Spacer(Modifier.height(4.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CcIcon("💬") { ccSend(ctx, "sms:" + c.number) }
+                CcIcon("W") { ccOpen(ctx, "https://wa.me/" + ccDigits(c.number)) }
+                CcIcon("IG") {
+                    val saved = ccGetId(ctx, "ig", c.id).ifBlank { info.insta ?: "" }
+                    if (saved.isBlank()) {
+                        Toast.makeText(ctx, "Instagram ID नहीं है — Edit में जोड़ें", Toast.LENGTH_LONG).show()
+                    } else {
+                        ccOpen(ctx, ccSocialUrl("ig", saved))
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                CcIcon("f") {
+                    val saved = ccGetId(ctx, "fb", c.id).ifBlank { info.fb ?: "" }
+                    if (saved.isBlank()) {
+                        Toast.makeText(ctx, "Facebook ID नहीं है — Edit में जोड़ें", Toast.LENGTH_LONG).show()
+                    } else {
+                        ccOpen(ctx, ccSocialUrl("fb", saved))
+                    }
+                }
+                right()
+            }
+        }
+        Spacer(Modifier.width(8.dp))
         Box(
-            Modifier.size(42.dp).clip(CircleShape).background(Color(0xFFD94F6B)).clickable { onOpen() },
+            Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFD94F6B)).clickable { onOpen() },
             contentAlignment = Alignment.Center
         ) {
             val p = photo
             if (p != null) {
                 Image(p.asImageBitmap(), c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             } else {
-                Avatar(c.name, 42.dp)
+                Avatar(c.name, 96.dp)
             }
         }
-            Spacer(Modifier.weight(1f))
-            right()
-        }
-        Text(c.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, textAlign = TextAlign.Center)
-        Text(
-            c.number, fontSize = 14.sp, color = Color.White,
-            modifier = Modifier.clickable { onCall() }.padding(vertical = 2.dp)
-        )
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            CcIcon("💬") { ccSend(ctx, "sms:" + c.number) }
-            val em = info.email
-            if (em != null) CcIcon("✉") { ccSend(ctx, "mailto:" + em) }
-            CcIcon("W") { ccOpen(ctx, "https://wa.me/" + ccDigits(c.number)) }
-            CcIcon("IG") {
-                val saved = ccGetId(ctx, "ig", c.id).ifBlank { info.insta ?: "" }
-                if (saved.isBlank()) {
-                    Toast.makeText(ctx, "Instagram ID नहीं है — Edit में जोड़ें", Toast.LENGTH_LONG).show()
-                } else {
-                    ccOpen(ctx, ccSocialUrl("ig", saved))
-                }
-            }
-            CcIcon("f") {
-                val saved = ccGetId(ctx, "fb", c.id).ifBlank { info.fb ?: "" }
-                if (saved.isBlank()) {
-                    Toast.makeText(ctx, "Facebook ID नहीं है — Edit में जोड़ें", Toast.LENGTH_LONG).show()
-                } else {
-                    ccOpen(ctx, ccSocialUrl("fb", saved))
-                }
-            }
-        }
+        Spacer(Modifier.width(6.dp))
+        Box(
+            Modifier.width(40.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp))
+                .background(Color(0xFF2E7D32)).clickable { onCall() },
+            contentAlignment = Alignment.Center
+        ) { Text("📞", fontSize = 20.sp) }
     }
 }
 // END2
@@ -286,8 +298,8 @@ fun ContactsListCards(
             }
             Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                 CcCard(c, { onOpen(c) }, { onCall(c.number) },
-                    left = { key(c.id) { ContactActionsRow(c, numbers, { onReload() }, 1, { onReload() }) } },
-                    right = { key(c.id) { ContactActionsRow(c, numbers, { onReload() }, 2, { onReload() }) } })
+                    left = { key(c.id) { ContactActionsRow(c, numbers, { onReload() }, 3, { onReload() }) } },
+                    right = { key(c.id) { ContactActionsRow(c, numbers, { onReload() }, 4, { onReload() }) } })
             }
             
             Spacer(Modifier.height(6.dp))
@@ -319,7 +331,7 @@ fun ContactsListCards(
                         )
                     }
                 }
-                item { Spacer(Modifier.fillParentMaxHeight(1f)) }
+                item { Spacer(Modifier.fillParentMaxHeight(0.85f)) }
             }
         }
     }

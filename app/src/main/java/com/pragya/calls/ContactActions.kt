@@ -147,8 +147,8 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
                 .putExtra(Intent.EXTRA_TEXT, c.name + "\n" + numbers.joinToString("\n"))
             ctx.startActivity(Intent.createChooser(send, "Share contact"))
         }
-        if (part != 2) Item2("✏", "Edit") { eName = savedName; eNum = numbers.firstOrNull() ?: ""; eIg = ctxS.getSharedPreferences("pragya_social", 0).getString("ig_" + c.id, "") ?: ""; eFb = ctxS.getSharedPreferences("pragya_social", 0).getString("fb_" + c.id, "") ?: ""; showEdit = true }
-        if (part != 2) Item2(if (starred) "⭐" else "☆", "Favorite") {
+        if (part == 0 || part == 1 || part == 3) Item2("✏", "Edit") { eName = savedName; eNum = numbers.firstOrNull() ?: ""; eIg = ctxS.getSharedPreferences("pragya_social", 0).getString("ig_" + c.id, "") ?: ""; eFb = ctxS.getSharedPreferences("pragya_social", 0).getString("fb_" + c.id, "") ?: ""; showEdit = true }
+        if (part == 0 || part == 1 || part == 3) Item2(if (starred) "⭐" else "☆", "Favorite") {
             withWrite {
                 val v = ContentValues().put(ContactsContract.Contacts.STARRED, if (starred) 0 else 1).let {
                     ContentValues().apply { put(ContactsContract.Contacts.STARRED, if (starred) 0 else 1) }
@@ -159,9 +159,9 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
                 } catch (e: Exception) { Toast.makeText(ctx, "Failed", Toast.LENGTH_SHORT).show() }
             }
         }
-        if (part != 1) Item2("\uD83D\uDDD1", "Delete", Color(0xFFE53935)) { showDel = true }
+        if (part == 0 || part == 2 || part == 4) Item2("\uD83D\uDDD1", "Delete", Color(0xFFE53935)) { showDel = true }
         var moreOpen by remember { mutableStateOf(false) }
-        if (part != 1) Box {
+        if (part == 4) { Item2("📤", "Share") { doShare() }; Item2("▦", "QR") { showQr = true } } else if (part == 0 || part == 2) Box {
             Item2("\u22EE", "More") { moreOpen = true }
             DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
                 DropdownMenuItem(text = { Text("Share") }, onClick = { moreOpen = false; doShare() })
