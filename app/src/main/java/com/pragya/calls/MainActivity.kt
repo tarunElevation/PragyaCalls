@@ -643,7 +643,46 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                 )
                 Spacer(Modifier.width(8.dp))
             }
-        }
+        
+            Spacer(Modifier.weight(1f))
+            var menuAll by remember { mutableStateOf(false) }
+            var confirmRecAll by remember { mutableStateOf(false) }
+            Box {
+                Text("⋮", fontSize = 22.sp, color = s.onSurfaceVariant,
+                    modifier = Modifier.clickable { menuAll = true }.padding(horizontal = 10.dp, vertical = 6.dp))
+                DropdownMenu(expanded = menuAll, onDismissRequest = { menuAll = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Delete all recents", color = androidx.compose.ui.graphics.Color(0xFFE53935)) },
+                        onClick = { menuAll = false; confirmRecAll = true }
+                    )
+                }
+            }
+            if (confirmRecAll) {
+                AlertDialog(
+                    onDismissRequest = { confirmRecAll = false },
+                    title = { Text("Delete all recents?") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            confirmRecAll = false
+                            val perm = "android.permission.WRITE_CALL_LOG"
+                            if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                (ctx as? android.app.Activity)?.requestPermissions(arrayOf(perm), 79)
+                                android.widget.Toast.makeText(ctx, "Allow permission, then try again", android.widget.Toast.LENGTH_LONG).show()
+                            } else {
+                                try {
+                                    ctx.contentResolver.delete(CallLog.Calls.CONTENT_URI, null, null)
+                                    hidden = hidden + log.map { it.date }
+                                    android.widget.Toast.makeText(ctx, "All recents deleted ✔", android.widget.Toast.LENGTH_SHORT).show()
+                                } catch (ex: Exception) {
+                                    android.widget.Toast.makeText(ctx, "Failed: " + ex.message, android.widget.Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        }) { Text("Delete all", color = androidx.compose.ui.graphics.Color(0xFFE53935)) }
+                    },
+                    dismissButton = { TextButton(onClick = { confirmRecAll = false }) { Text("Cancel") } }
+                )
+            }
+}
         if (shown.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                 Text("No ${labels[filter].lowercase()} calls", color = s.onSurfaceVariant)
@@ -715,15 +754,14 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                     if (openIdx == idx && e.number.isNotBlank()) {
                         val digits = e.number.filter { it.isDigit() }
                         val wa = if (digits.length == 10) "91$digits" else digits
-                        val cCall = androidx.compose.ui.graphics.Color(0xFF43A047)
+                        val cCall = androidx.compose.ui.graphics.Color(0xFF81C784)
                         val cWa = androidx.compose.ui.graphics.Color(0xFF25D366)
-                        val cMsg = androidx.compose.ui.graphics.Color(0xFF1E88E5)
+                        val cMsg = androidx.compose.ui.graphics.Color(0xFF64B5F6)
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-                            OutlinedButton(
+                            androidx.compose.material3.Button(
                                 onClick = { onCall(e.number) },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = cCall),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, cCall.copy(alpha = 0.6f))
+                                colors = ButtonDefaults.buttonColors(containerColor = cCall, contentColor = androidx.compose.ui.graphics.Color.White)
                             ) {
                                 androidx.compose.material3.Icon(
                                     androidx.compose.ui.res.painterResource(R.drawable.ic_call),
@@ -732,11 +770,10 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                                 )
                             }
                             Spacer(Modifier.width(8.dp))
-                            OutlinedButton(
+                            androidx.compose.material3.Button(
                                 onClick = { openRecentLink(ctx, Intent.ACTION_VIEW, "https://wa.me/$wa") },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = cWa),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, cWa.copy(alpha = 0.6f))
+                                colors = ButtonDefaults.buttonColors(containerColor = cWa, contentColor = androidx.compose.ui.graphics.Color.White)
                             ) {
                                 androidx.compose.material3.Icon(
                                     androidx.compose.ui.res.painterResource(R.drawable.ic_whatsapp),
@@ -745,11 +782,10 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                                 )
                             }
                             Spacer(Modifier.width(8.dp))
-                            OutlinedButton(
+                            androidx.compose.material3.Button(
                                 onClick = { openRecentLink(ctx, Intent.ACTION_SENDTO, "smsto:${e.number}") },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = cMsg),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, cMsg.copy(alpha = 0.6f))
+                                colors = ButtonDefaults.buttonColors(containerColor = cMsg, contentColor = androidx.compose.ui.graphics.Color.White)
                             ) {
                                 androidx.compose.material3.Icon(
                                     androidx.compose.ui.res.painterResource(R.drawable.ic_message),
@@ -759,12 +795,11 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                             }
                         Spacer(Modifier.width(8.dp))
                         var showRec by remember { mutableStateOf(false) }
-                        val cRec = androidx.compose.ui.graphics.Color(0xFF7E57C2)
-                        OutlinedButton(
+                        val cRec = androidx.compose.ui.graphics.Color(0xFFB0BEC5)
+                        androidx.compose.material3.Button(
                             onClick = { showRec = true },
                             modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = cRec),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, cRec.copy(alpha = 0.6f))
+                            colors = ButtonDefaults.buttonColors(containerColor = cRec, contentColor = androidx.compose.ui.graphics.Color(0xFF333333))
                         ) {
                             Text("🎙", fontSize = 18.sp)
                         }
@@ -1112,10 +1147,10 @@ fun RecentGroupCard(
         if (top.number.isNotBlank()) {
             val digits = top.number.filter { it.isDigit() }
             val wa = if (digits.length == 10) "91" + digits else digits
-            val cCall = androidx.compose.ui.graphics.Color(0xFF43A047)
+            val cCall = androidx.compose.ui.graphics.Color(0xFF81C784)
             val cWa = androidx.compose.ui.graphics.Color(0xFF25D366)
-            val cMsg = androidx.compose.ui.graphics.Color(0xFF1E88E5)
-            val cRec = androidx.compose.ui.graphics.Color(0xFF7E57C2)
+            val cMsg = androidx.compose.ui.graphics.Color(0xFF64B5F6)
+            val cRec = androidx.compose.ui.graphics.Color(0xFFB0BEC5)
             var showRec by remember { mutableStateOf(false) }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                 OutlinedButton(onClick = { onCall(top.number) }, modifier = Modifier.weight(1f),
