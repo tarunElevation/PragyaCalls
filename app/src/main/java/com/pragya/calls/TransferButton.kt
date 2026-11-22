@@ -15,12 +15,12 @@ fun TransferButton() {
     val ctx = LocalContext.current
     Button(
         onClick = {
-            val i = ctx.packageManager.getLaunchIntentForPackage("com.contacttransfer.app")
-            if (i != null) {
+            try {
+                val i = Intent(ctx, Class.forName("com.contacttransfer.app.MainActivity"))
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 ctx.startActivity(i)
-            } else {
-                Toast.makeText(ctx, "TARU Transfer app install nahi hai", Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Toast.makeText(ctx, "Error: " + e.message, Toast.LENGTH_LONG).show()
             }
         },
         modifier = Modifier.fillMaxWidth().height(52.dp)

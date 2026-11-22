@@ -22,13 +22,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private fun launchTaru(ctx: Context, feature: String) {
-    val i = ctx.packageManager.getLaunchIntentForPackage("com.contacttransfer.app")
-    if (i != null) {
+    try {
+        val i = Intent(ctx, Class.forName("com.contacttransfer.app.MainActivity"))
         i.putExtra("feature", feature)
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ctx.startActivity(i)
-    } else {
-        Toast.makeText(ctx, "TARU Transfer app install nahi hai", Toast.LENGTH_LONG).show()
+    } catch (e: Exception) {
+        Toast.makeText(ctx, "Error: " + e.message, Toast.LENGTH_LONG).show()
     }
 }
 
