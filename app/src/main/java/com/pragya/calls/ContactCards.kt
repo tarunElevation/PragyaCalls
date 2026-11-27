@@ -256,7 +256,11 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                         Spacer(Modifier.width(6.dp))
                         left()
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        c.number, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                        maxLines = 1
+                    )
+                    Spacer(Modifier.height(4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         CcIcon("f") {
                             val saved = ccGetId(ctx, "fb", c.id).ifBlank { info.fb ?: "" }
