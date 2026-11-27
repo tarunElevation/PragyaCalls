@@ -1,5 +1,7 @@
 package com.pragya.calls
 
+import androidx.compose.foundation.border
+
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.style.TextDecoration
@@ -296,6 +298,7 @@ fun AppRoot(
     }
 
     UpdateGate()
+    OnboardingGate()
     Scaffold(
         topBar = { TopBar(isDarkNow()) { ThemePrefs.set(ctx, it) } },
         containerColor = MaterialTheme.colorScheme.background,
@@ -385,15 +388,17 @@ fun DialKey(main: String, sub: String, onClick: () -> Unit, onLong: (() -> Unit)
     val s = MaterialTheme.colorScheme
     Box(
         Modifier
-            .size(width = 66.dp, height = 58.dp)
+            .size(width = 84.dp, height = 64.dp)
             .clip(RoundedCornerShape(14.dp))
+            .border(1.5.dp, s.outline.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
             .combinedClickable(onClick = onClick, onLongClick = onLong),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(main, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
+            Text(main, fontSize = 32.sp, fontWeight = FontWeight.Black, color = s.onBackground)
             Text(
                 if (sub.isEmpty()) " " else sub,
+                fontWeight = FontWeight.Bold,
                 fontSize = 8.sp,
                 color = s.onSurfaceVariant.copy(alpha = 0.55f)
             )
@@ -524,8 +529,8 @@ fun KeypadTab(
                     .clip(RoundedCornerShape(24.dp)).background(s.surfaceVariant)
                     .padding(horizontal = 12.dp, vertical = 32.dp),
                 textAlign = TextAlign.Center,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Black,
                 color = if (number.isEmpty()) s.onSurfaceVariant else s.onBackground,
                 maxLines = 1
             )

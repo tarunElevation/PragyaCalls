@@ -4,14 +4,22 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -19,9 +27,16 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-const val UPDATE_URL = "https://github.com/tarunElevation/PragyaCalls/releases/download/latest/update.json"
+const val UPDATE_URL = "https://github.com/tarunElevation/PragyaCalls-releases/releases/download/latest/update.json"
 
 class UpdateInfo(val code: Long, val name: String, val apk: String, val notes: String)
+
+private var gateChecked = false
+private val gateInfo = mutableStateOf<UpdateInfo?>(null)
+private val gateBusy = mutableStateOf(false)
+private val gateProgress = mutableIntStateOf(0)
+private val gateDismissed = mutableStateOf(false)
+private val gateScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
 private fun fetchUpdate(ctx: android.content.Context): UpdateInfo? {
     return try {
@@ -45,7 +60,25 @@ private fun downloadApk(ctx: android.content.Context, url: String): File? {
         conn.connectTimeout = 15000
         conn.readTimeout = 30000
         if (conn.responseCode != 200) return null
-        conn.inputStream.use { i -> f.outputStream().use { o -> i.copyTo(o) } }
+        val total = conn.contentLengthLong
+        gateProgress.intValue = if (total > 0) 0 else -1
+        conn.inputStream.use { i ->
+            f.outputStream().use { o ->
+                val buf = ByteArray(16384)
+                var done = 0L
+                var lastP = -1
+                while (true) {
+                    val n = i.read(buf)
+                    if (n == -1) break
+                    o.write(buf, 0, n)
+                    done += n
+                    if (total > 0) {
+                        val p = (done * 100 / total).toInt()
+                        if (p != lastP) { lastP = p; gateProgress.intValue = p }
+                    }
+                }
+            }
+        }
         f
     } catch (e: Exception) {
         null
@@ -63,44 +96,70 @@ private fun installApk(ctx: android.content.Context, f: File) {
 @Composable
 fun UpdateGate() {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var info by remember { mutableStateOf<UpdateInfo?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    var dismissed by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        info = withContext(Dispatchers.IO) { fetchUpdate(ctx) }
+        if (!gateChecked) {
+            gateChecked = true
+            val r = withContext(Dispatchers.IO) { fetchUpdate(ctx) }
+            val sp0 = ctx.applicationContext.getSharedPreferences("upd", 0)
+            if (r != null && sp0.getLong("seen", 0L) >= r.code) gateDismissed.value = true
+            gateInfo.value = r
+        }
     }
-    val u = info
-    if (u == null || dismissed) return
+    val u = gateInfo.value
+    if (u == null || gateDismissed.value) return
+    SideEffect {
+        ctx.applicationContext.getSharedPreferences("upd", 0).edit().putLong("seen", u.code).apply()
+    }
+    val busy = gateBusy.value
+    val p = gateProgress.intValue
+    val appCtx = ctx.applicationContext
+
     AlertDialog(
-        onDismissRequest = { if (!busy) dismissed = true },
-        title = { Text("नया अपडेट उपलब्ध · v" + u.name) },
-        text = { Text(if (busy) "डाउनलोड हो रहा है, कृपया रुकिए..." else u.notes) },
+        onDismissRequest = { if (!busy) gateDismissed.value = true },
+        title = { Text("NEW UPDATE AVAILABLE · v" + u.name, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
+        text = {
+            Column {
+                if (!busy) {
+                    Text(u.notes, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                } else {
+                    Text(if (p >= 0) "DOWNLOADING... $p%" else "DOWNLOADING...", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    if (p >= 0) {
+                        LinearProgressIndicator(
+                            progress = { p / 100f },
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                        )
+                    } else {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+                    }
+                }
+            }
+        },
         confirmButton = {
             TextButton(enabled = !busy, onClick = {
-                if (!ctx.packageManager.canRequestPackageInstalls()) {
-                    Toast.makeText(ctx, "इस ऐप को इंस्टॉल की इजाज़त दीजिए, फिर वापस आकर Update दबाइए", Toast.LENGTH_LONG).show()
+                if (!appCtx.packageManager.canRequestPackageInstalls()) {
+                    Toast.makeText(ctx, "Allow install permission, then come back and tap Update", Toast.LENGTH_LONG).show()
                     ctx.startActivity(
-                        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.packageName))
+                        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + appCtx.packageName))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
                 } else {
-                    busy = true
-                    scope.launch {
-                        val f = withContext(Dispatchers.IO) { downloadApk(ctx, u.apk) }
-                        busy = false
+                    gateBusy.value = true
+                    gateProgress.intValue = 0
+                    gateScope.launch {
+                        val f = withContext(Dispatchers.IO) { downloadApk(appCtx, u.apk) }
+                        gateBusy.value = false
                         if (f == null) {
-                            Toast.makeText(ctx, "डाउनलोड नहीं हो पाया, नेट चेक करके फिर कोशिश कीजिए", Toast.LENGTH_LONG).show()
+                            Toast.makeText(appCtx, "Download failed. Check internet and try again", Toast.LENGTH_LONG).show()
                         } else {
-                            dismissed = true
-                            installApk(ctx, f)
+                            gateDismissed.value = true
+                            installApk(appCtx, f)
                         }
                     }
                 }
             }) { Text("Update") }
         },
         dismissButton = {
-            TextButton(enabled = !busy, onClick = { dismissed = true }) { Text("बाद में") }
+            TextButton(enabled = !busy, onClick = { gateDismissed.value = true }) { Text("Later") }
         }
     )
 }

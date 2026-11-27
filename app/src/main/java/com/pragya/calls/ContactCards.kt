@@ -174,11 +174,24 @@ private fun CcSearch(q: String, onChange: (String) -> Unit) {
 @Composable
 private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Composable () -> Unit = {}, right: @Composable () -> Unit = {}) {
     val ctx = LocalContext.current
-    val photo by produceState<Bitmap?>(null, c.id, ccPhotoVer.value) {
-        value = withContext(Dispatchers.IO) { loadCcPhoto(ctx, c.id) ?: loadWaPhoto(ctx, c.id) }
+    val photo by produceState<Bitmap?>(ccPhotoCache.get(c.id to ccPhotoVer.value), c.id, ccPhotoVer.value) {
+        val key = c.id to ccPhotoVer.value
+        val hit = ccPhotoCache.get(key)
+        if (hit != null) { value = hit } else {
+            kotlinx.coroutines.delay(120)
+            val b = withContext(Dispatchers.IO) { loadCcPhoto(ctx, c.id) ?: loadWaPhoto(ctx, c.id) }
+            if (b != null) ccPhotoCache.put(key, b)
+            value = b
+        }
     }
-    val info by produceState(CcInfo(), c.id) {
-        value = withContext(Dispatchers.IO) { loadCcInfo(ctx, c.id) }
+    val info by produceState(ccInfoCache.get(c.id) ?: CcInfo(), c.id) {
+        val hit = ccInfoCache.get(c.id)
+        if (hit != null) { value = hit } else {
+            kotlinx.coroutines.delay(120)
+            val r = withContext(Dispatchers.IO) { loadCcInfo(ctx, c.id) }
+            ccInfoCache.put(c.id, r)
+            value = r
+        }
     }
     val msgOpen = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val emAsk = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -363,6 +376,13 @@ fun ContactsListCards(
             }
         }
     }
+    LaunchedEffect(listState) {
+        androidx.compose.runtime.snapshotFlow {
+            if (listState.isScrollInProgress) listState.layoutInfo.visibleItemsInfo.minByOrNull { abs(it.offset) }?.index else null
+        }.collect { n ->
+            if (n != null) selIdx = n.coerceIn(0, (shown.size - 1).coerceAtLeast(0))
+        }
+    }
     val current = selIdx
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp)) {
@@ -448,3 +468,7 @@ fun saveCcPhoto(ctx: Context, id: Long, uri: android.net.Uri) {
     java.io.File(ctx.filesDir, "ccphoto_" + id + ".jpg").outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
     ccPhotoVer.value = ccPhotoVer.value + 1
 }
+
+
+private val ccPhotoCache = android.util.LruCache<Pair<Long, Int>, Bitmap>(40)
+private val ccInfoCache = android.util.LruCache<Long, CcInfo>(200)

@@ -92,6 +92,7 @@ fun CallScreen(onClose: () -> Unit) {
     var showPad by remember { mutableStateOf(false) }
     var spamTick by remember { mutableStateOf(0) }
     var typed by remember { mutableStateOf("") }
+    var summary by remember { mutableStateOf(false) }
     var seconds by remember { mutableStateOf(0L) }
     var contactName by remember { mutableStateOf<String?>(null) }
     var lastNumber by remember { mutableStateOf("") }
@@ -117,7 +118,7 @@ fun CallScreen(onClose: () -> Unit) {
     LaunchedEffect(state, call) {
         if (call == null || state == Call.STATE_DISCONNECTED) {
             delay(800)
-            stopRecording(); onClose()
+            stopRecording(); if (lastNumber.isNotEmpty()) summary = true else onClose()
         }
     }
 
@@ -140,6 +141,7 @@ fun CallScreen(onClose: () -> Unit) {
         else -> ""
     }
 
+    if (summary) { CallSummaryScreen(title, lastNumber, seconds, onClose); return }
     Box(
         Modifier
             .fillMaxSize()
