@@ -275,6 +275,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                                 ccOpen(ctx, ccSocialUrl("ig", saved))
                             }
                         }
+                        VideoCallButton(c.name, c.number)
                     }
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
