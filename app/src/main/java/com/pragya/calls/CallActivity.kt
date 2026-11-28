@@ -329,17 +329,9 @@ fun toggleRecord(ctx: android.content.Context) {
         val dir = java.io.File(ctx.getExternalFilesDir(null), "PragyaRecordings")
         dir.mkdirs()
         val f = java.io.File(dir, "rec_" + recNumber() + "_" + System.currentTimeMillis() + ".m4a")
-        val r = android.media.MediaRecorder()
-        r.setAudioSource(android.media.MediaRecorder.AudioSource.MIC)
-        r.setOutputFormat(android.media.MediaRecorder.OutputFormat.MPEG_4)
-        r.setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AAC)
-        r.setAudioSamplingRate(44100)
-        r.setAudioEncodingBitRate(128000)
-        r.setOutputFile(f.absolutePath)
         recFile = f
         recCtx = ctx.applicationContext
-        r.prepare()
-        r.start()
+        val r = startRecorder(f) ?: throw Exception("no source")
         recorder = r
         CallState.recording.value = true
         android.widget.Toast.makeText(ctx, "Recording started — सामने वाले की आवाज़ के लिए स्पीकर चालू करें", android.widget.Toast.LENGTH_LONG).show()
