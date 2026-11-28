@@ -134,7 +134,16 @@ fun CallScreen(onClose: () -> Unit) {
     LaunchedEffect(state, call) {
         if (call == null || state == Call.STATE_DISCONNECTED) {
             delay(800)
-            stopRecording(); if (lastNumber.isNotEmpty()) summary = true else onClose()
+            stopRecording()
+            if (AutoRedial.on.value && seconds <= 0L && lastNumber.isNotEmpty() && AutoRedial.tries < 5) {
+                AutoRedial.tries++
+                delay(3000)
+                try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_CALL, android.net.Uri.parse("tel:" + android.net.Uri.encode(lastNumber))).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
+                onClose()
+            } else {
+                AutoRedial.tries = 0
+                if (lastNumber.isNotEmpty()) summary = true else onClose()
+            }
         }
     }
 
@@ -195,6 +204,7 @@ fun CallScreen(onClose: () -> Unit) {
                 Text(lastNumber, fontSize = 14.sp, color = s.onSurfaceVariant)
             }
             Spacer(Modifier.height(6.dp))
+            if (contactName == null && lastNumber.isNotEmpty()) Text("\u2753 Unknown number", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
             Text(status + (if (spamTick >= 0 && isSpam(ctx, number)) "  \u26A0 Spam" else ""), fontSize = 18.sp, color = s.onSurfaceVariant)
             ChatRow(lastNumber)
             Spacer(Modifier.weight(1f))
@@ -247,7 +257,20 @@ fun CallScreen(onClose: () -> Unit) {
                             try { l[l.size - 2].conference(l.last()) } catch (e: Exception) { }
                         }
                     }
+                    if (CallState.calls.value.size >= 2) {
+                        CallBtn("\uD83D\uDD04", "Swap", false) {
+                            val l = CallState.calls.value
+                            val act = l.firstOrNull { it.state == Call.STATE_ACTIVE }
+                            val held = l.firstOrNull { it.state == Call.STATE_HOLDING }
+                            act?.hold(); held?.unhold()
+                        }
+                    }
                     MoreMenu(buildList<Pair<String, () -> Unit>> {
+                        add(Pair<String, () -> Unit>(if (AutoRedial.on.value) "\u2705  Auto redial ON" else "\uD83D\uDD01  Auto redial", {
+                            AutoRedial.on.value = !AutoRedial.on.value
+                            AutoRedial.tries = 0
+                            Unit
+                        }))
                         add(Pair<String, () -> Unit>(if (CallState.recording.value) "\u23F9  Stop recording" else "\u23FA  Record call", {
                             toggleRecord(ctx)
                             Unit
