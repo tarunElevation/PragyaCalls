@@ -27,7 +27,7 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-const val UPDATE_URL = "https://github.com/tarunElevation/PragyaCalls-releases/releases/download/latest/update.json"
+const val UPDATE_URL = "https://github.com/tarunElevation/PragyaCalls/releases/download/latest/update.json"
 
 class UpdateInfo(val code: Long, val name: String, val apk: String, val notes: String)
 
