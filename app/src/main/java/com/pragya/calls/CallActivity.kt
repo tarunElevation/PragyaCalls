@@ -21,6 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -114,7 +119,7 @@ fun CallScreen(onClose: () -> Unit) {
         if (number.isNotEmpty()) {
             lastNumber = number
             contactName = withContext(Dispatchers.IO) { Util.lookupName(ctx, number) }
-            photo = withContext(Dispatchers.IO) { loadPhoto(ctx, number) }
+            photo = withContext(Dispatchers.IO) { loadPhotoX(ctx, number) }
         }
     }
     LaunchedEffect(state) {
@@ -152,7 +157,7 @@ fun CallScreen(onClose: () -> Unit) {
         else -> ""
     }
 
-    if (summary) { CallSummaryScreen(title, lastNumber, seconds, onClose); return }
+    if (summary) { CallSummaryScreen(title, lastNumber, seconds, onClose, photo); return }
     Box(
         Modifier
             .fillMaxSize()
@@ -163,7 +168,6 @@ fun CallScreen(onClose: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(40.dp))
-            ContactPhoto(photo, title, 120.dp, Modifier.scale(scale))
             Spacer(Modifier.height(20.dp))
             Text(title, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 1)
             if (contactName != null) {

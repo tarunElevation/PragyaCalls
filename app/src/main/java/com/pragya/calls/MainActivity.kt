@@ -732,7 +732,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Avatar(title, 44.dp)
+                        PhotoAvatar(title, e.number, 44.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
@@ -983,7 +983,7 @@ fun ContactDetail(c: Contact, all: List<Contact>, onBack: () -> Unit, onCall: (S
     }
     LaunchedEffect(c.id) {
         emails = withContext(Dispatchers.IO) { Util.loadEmails(ctx, c.id) }
-        photo = withContext(Dispatchers.IO) { loadPhoto(ctx, c.number) }
+        photo = withContext(Dispatchers.IO) { loadPhotoX(ctx, c.number) }
     }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -1101,7 +1101,7 @@ fun RecentGroupCard(
             Modifier.fillMaxWidth().clickable { onToggle() }.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Avatar(title, 44.dp)
+            PhotoAvatar(title, top.number, 44.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1,
