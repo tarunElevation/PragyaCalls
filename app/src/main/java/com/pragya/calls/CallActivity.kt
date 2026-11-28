@@ -147,6 +147,12 @@ fun CallScreen(onClose: () -> Unit) {
         animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
         label = "scale"
     )
+    val spin by pulse.animateFloat(
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(1000, easing = LinearEasing)),
+        label = "spin"
+    )
+    val dialing = state == Call.STATE_DIALING || state == Call.STATE_CONNECTING
     val title = contactName ?: lastNumber
     val status = when (state) {
         Call.STATE_RINGING -> "Incoming call"
@@ -168,6 +174,21 @@ fun CallScreen(onClose: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(40.dp))
+            val ringCol = if (state == Call.STATE_ACTIVE) Color(0xFF2EB67D) else s.primary
+            Box(
+                Modifier.size(148.dp).drawBehind {
+                    val w = 5.dp.toPx()
+                    val tl = Offset(w / 2, w / 2)
+                    val sz = Size(size.width - w, size.height - w)
+                    if (dialing) {
+                        drawArc(ringCol.copy(alpha = 0.25f), 0f, 360f, false, tl, sz, style = Stroke(w))
+                        drawArc(ringCol, spin, 100f, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
+                    } else if (state == Call.STATE_ACTIVE) {
+                        drawArc(ringCol, 0f, 360f, false, tl, sz, style = Stroke(w))
+                    }
+                },
+                contentAlignment = Alignment.Center
+            ) { ContactPhoto(photo, title, 120.dp, Modifier.scale(scale)) }
             Spacer(Modifier.height(20.dp))
             Text(title, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 1)
             if (contactName != null) {
