@@ -105,6 +105,7 @@ class PragyaInCallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(callback)
+        try { showMissedNotif(this, call) } catch (e: Exception) { }
         stopRecording()
         val rest = CallState.calls.value - call
         CallState.calls.value = rest
