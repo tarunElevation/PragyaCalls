@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "758290524263",
+    "project_id": "pyagyacalls",
+    "storage_bucket": "pyagyacalls.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:758290524263:android:5db02e951f350444b7ccc2",
+        "android_client_info": {
+          "package_name": "com.pragya.calls"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBRkOW2EJaH25fI4kPDHkc3A_fLYUfcuyY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
