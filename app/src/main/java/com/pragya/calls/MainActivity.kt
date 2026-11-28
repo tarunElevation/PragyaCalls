@@ -1174,6 +1174,8 @@ fun RecentGroupCard(
                     androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_message), "Message", Modifier.size(24.dp))
                 }
                 Spacer(Modifier.width(8.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { VideoCallButton(title, top.number) }
+                Spacer(Modifier.width(8.dp))
                 OutlinedButton(onClick = { showRec = true }, modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = cRec),
                     border = androidx.compose.foundation.BorderStroke(1.dp, cRec.copy(alpha = 0.6f))) {

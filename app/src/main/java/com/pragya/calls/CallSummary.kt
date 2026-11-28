@@ -171,6 +171,7 @@ fun CallSummaryScreenOld(name: String, number: String, seconds: Long, onClose: (
             SumBtn("\uD83D\uDC64", "View profile", s.secondaryContainer, s.onSecondaryContainer, Modifier.weight(1f)) {
                 openProfile(ctx, number)
             }
+            Box(Modifier.weight(1f).height(86.dp).clip(RoundedCornerShape(16.dp)).background(s.tertiaryContainer), contentAlignment = Alignment.Center) { VideoCallButton(name, number) }
         }
 
         Spacer(Modifier.height(16.dp))
@@ -284,6 +285,7 @@ fun CallSummaryScreen(name: String, number: String, seconds: Long, onClose: () -
             SumBtn("\uD83D\uDC64", "View profile", s.secondaryContainer, s.onSecondaryContainer, Modifier.weight(1f)) {
                 openProfile(ctx, number)
             }
+            Box(Modifier.weight(1f).height(86.dp).clip(RoundedCornerShape(16.dp)).background(s.tertiaryContainer), contentAlignment = Alignment.Center) { VideoCallButton(name, number) }
         }
 
         Spacer(Modifier.height(16.dp))
