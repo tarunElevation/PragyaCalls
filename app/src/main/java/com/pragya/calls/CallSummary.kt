@@ -40,7 +40,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private const val SUMMARY_SECONDS = 10
+private const val SUMMARY_SECONDS = 30
 
 private fun launch(ctx: Context, i: Intent) {
     try {
@@ -289,6 +289,7 @@ fun CallSummaryScreen(name: String, number: String, seconds: Long, onClose: () -
         }
 
         Spacer(Modifier.height(16.dp))
+        CallNoteBox(number)
         NativeAdCard()
         Spacer(Modifier.height(16.dp))
     }
