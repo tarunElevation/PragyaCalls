@@ -206,6 +206,7 @@ fun CallScreen(onClose: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             if (contactName == null && lastNumber.isNotEmpty()) Text("\u2753 Unknown number", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
             callWarning(lastNumber)?.let { w -> Text(w, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFA000)) }
+            areaOf(lastNumber)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 14.sp, color = s.onSurfaceVariant) }
             Text(status + (if (spamTick >= 0 && isSpam(ctx, number)) "  \u26A0 Spam" else ""), fontSize = 18.sp, color = s.onSurfaceVariant)
             ChatRow(lastNumber)
             Spacer(Modifier.weight(1f))

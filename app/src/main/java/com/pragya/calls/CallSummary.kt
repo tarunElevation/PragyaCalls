@@ -245,6 +245,7 @@ fun CallSummaryScreen(name: String, number: String, seconds: Long, onClose: () -
                     modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(s.background.copy(alpha = 0.45f))
                         .padding(horizontal = 14.dp, vertical = 4.dp))
             }
+            areaOf(number)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 13.sp, color = s.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp)) }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(s.background).padding(12.dp)) {
