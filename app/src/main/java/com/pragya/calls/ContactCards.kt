@@ -256,11 +256,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                         Spacer(Modifier.width(6.dp))
                         left()
                     }
-                    Text(
-                        c.number, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White,
-                        maxLines = 1
-                    )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         CcIcon("f") {
                             val saved = ccGetId(ctx, "fb", c.id).ifBlank { info.fb ?: "" }
@@ -444,15 +440,27 @@ fun ContactsListCards(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Avatar(item.name, 34.dp)
-                        Text(
-                            item.name,
+                        Column(
                             modifier = Modifier.weight(1f).padding(end = 40.dp),
-                            textAlign = TextAlign.Center,
-                            fontSize = 16.sp,
-                            maxLines = 1,
-                            fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
-                            color = if (sel) Color.White else s.onSurface
-                        )
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                item.name,
+                                textAlign = TextAlign.Center,
+                                fontSize = 16.sp,
+                                maxLines = 1,
+                                fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
+                                color = if (sel) Color.White else s.onSurface
+                            )
+                            Text(
+                                item.number,
+                                textAlign = TextAlign.Center,
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                                fontWeight = FontWeight.Bold,
+                                color = if (sel) Color.White else s.onSurface
+                            )
+                        }
                     }
                 }
                 item { Spacer(Modifier.height(1.dp)) }
