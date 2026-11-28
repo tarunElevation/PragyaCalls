@@ -57,28 +57,39 @@ fun CallBtn(icon: String, label: String, on: Boolean, onClick: () -> Unit) {
     val s = MaterialTheme.colorScheme
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(if (on) s.primary else s.surfaceVariant)
-                .clickable { onClick() },
+            Modifier.size(72.dp).clip(CircleShape)
+                .background(if (on) s.primary else s.onBackground.copy(alpha = 0.35f)),
             contentAlignment = Alignment.Center
-        ) { Text(icon, fontSize = 24.sp) }
+        ) {
+            Box(
+                Modifier.size(68.dp).clip(CircleShape)
+                    .background(if (on) s.primary else s.surfaceVariant)
+                    .clickable { onClick() },
+                contentAlignment = Alignment.Center
+            ) { Text(icon, fontSize = 26.sp) }
+        }
         Spacer(Modifier.height(6.dp))
-        Text(label, fontSize = 12.sp, color = s.onBackground)
+        Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = s.onBackground)
     }
 }
 
 @Composable
 fun BigBtn(label: String, color: Color, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .size(84.dp)
-            .clip(CircleShape)
-            .background(color)
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) { Text(label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.size(100.dp).clip(CircleShape).background(color.copy(alpha = 0.28f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                Modifier.size(78.dp).clip(CircleShape).background(color).clickable { onClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(if (label == "Answer") "\u2706" else "\u2716", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(label, color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    }
 }
 
 @Composable
