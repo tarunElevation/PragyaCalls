@@ -101,15 +101,11 @@ fun UpdateGate() {
             gateChecked = true
             val r = withContext(Dispatchers.IO) { fetchUpdate(ctx) }
             val sp0 = ctx.applicationContext.getSharedPreferences("upd", 0)
-            if (r != null && sp0.getLong("seen", 0L) >= r.code) gateDismissed.value = true
-            gateInfo.value = r
+                        gateInfo.value = r
         }
     }
     val u = gateInfo.value
     if (u == null || gateDismissed.value) return
-    SideEffect {
-        ctx.applicationContext.getSharedPreferences("upd", 0).edit().putLong("seen", u.code).apply()
-    }
     val busy = gateBusy.value
     val p = gateProgress.intValue
     val appCtx = ctx.applicationContext
