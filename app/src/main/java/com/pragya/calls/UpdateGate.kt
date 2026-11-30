@@ -20,6 +20,7 @@ import androidx.core.content.pm.PackageInfoCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -40,9 +41,13 @@ private val gateScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
 private fun fetchUpdate(ctx: android.content.Context): UpdateInfo? {
     return try {
-        val conn = URL(UPDATE_URL).openConnection() as HttpURLConnection
-        conn.connectTimeout = 8000
-        conn.readTimeout = 8000
+        val conn = URL(UPDATE_URL + "?t=" + System.currentTimeMillis()).openConnection() as HttpURLConnection
+        conn.useCaches = false
+        conn.instanceFollowRedirects = true
+        conn.setRequestProperty("User-Agent", "PragyaCalls")
+        conn.setRequestProperty("Cache-Control", "no-cache")
+        conn.connectTimeout = 15000
+        conn.readTimeout = 15000
         val txt = conn.inputStream.bufferedReader().use { it.readText() }
         val j = JSONObject(txt)
         val cur = PackageInfoCompat.getLongVersionCode(ctx.packageManager.getPackageInfo(ctx.packageName, 0))
@@ -97,11 +102,15 @@ private fun installApk(ctx: android.content.Context, f: File) {
 fun UpdateGate() {
     val ctx = LocalContext.current
     LaunchedEffect(Unit) {
-        if (!gateChecked) {
-            gateChecked = true
-            val r = withContext(Dispatchers.IO) { fetchUpdate(ctx) }
-            val sp0 = ctx.applicationContext.getSharedPreferences("upd", 0)
-                        gateInfo.value = r
+        while (true) {
+            if (!gateBusy.value) {
+                val r = withContext(Dispatchers.IO) { fetchUpdate(ctx) }
+                if (r != null) {
+                    if (gateInfo.value?.code != r.code) gateDismissed.value = false
+                    gateInfo.value = r
+                }
+            }
+            delay(20000)
         }
     }
     val u = gateInfo.value
