@@ -384,23 +384,20 @@ fun TopBar(dark: Boolean, onToggle: (Boolean) -> Unit) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun DialKey(main: String, sub: String, onClick: () -> Unit, onLong: (() -> Unit)? = null) {
-    val s = MaterialTheme.colorScheme
+fun DialKey(main: String, sub: String, onClick: () -> Unit, onLong: (() -> Unit)? = null, mod: Modifier = Modifier) {
     Box(
-        Modifier
-            .size(width = 84.dp, height = 64.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .border(1.5.dp, s.outline.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+        mod
+            .height(72.dp)
+            .border(0.5.dp, Color.White.copy(alpha = 0.28f))
             .combinedClickable(onClick = onClick, onLongClick = onLong),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(main, fontSize = 32.sp, fontWeight = FontWeight.Black, color = s.onBackground)
+            Text(main, fontSize = 30.sp, fontWeight = FontWeight.Normal, color = Color.White)
             Text(
                 if (sub.isEmpty()) " " else sub,
-                fontWeight = FontWeight.Bold,
-                fontSize = 8.sp,
-                color = s.onSurfaceVariant.copy(alpha = 0.55f)
+                fontSize = 10.sp,
+                color = Color.White.copy(alpha = 0.9f)
             )
         }
     }
@@ -523,30 +520,59 @@ fun KeypadTab(
                 }
                 Spacer(Modifier.height(6.dp))
             }
-            Text(
-                if (number.isEmpty()) "Enter number" else number,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(24.dp)).background(s.surfaceVariant)
-                    .padding(horizontal = 12.dp, vertical = 32.dp),
-                textAlign = TextAlign.Center,
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Black,
-                color = if (number.isEmpty()) s.onSurfaceVariant else s.onBackground,
-                maxLines = 1
-            )
+            var numMenu by remember { mutableStateOf(false) }
+            val clipMgr = androidx.compose.ui.platform.LocalClipboardManager.current
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                Text(
+                    if (number.isEmpty()) "Enter number" else number,
+                    modifier = Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp)).background(s.surfaceVariant)
+                        .combinedClickable(onClick = {}, onLongClick = { numMenu = true })
+                        .padding(horizontal = 12.dp, vertical = 32.dp),
+                    textAlign = TextAlign.Center,
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Black,
+                    color = if (number.isEmpty()) s.onSurfaceVariant else s.onBackground,
+                    maxLines = 1
+                )
+                DropdownMenu(expanded = numMenu, onDismissRequest = { numMenu = false }) {
+                    if (number.isNotEmpty()) DropdownMenuItem(
+                        text = { Text("Copy") },
+                        onClick = { clipMgr.setText(androidx.compose.ui.text.AnnotatedString(number)); numMenu = false }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Paste") },
+                        onClick = {
+                            val t = clipMgr.getText()?.text ?: ""
+                            onChange(number + t.filter { it.isDigit() || it == '+' || it == '*' || it == '#' })
+                            numMenu = false
+                        }
+                    )
+                    if (number.isNotEmpty()) DropdownMenuItem(
+                        text = { Text("Clear") },
+                        onClick = { onChange(""); numMenu = false }
+                    )
+                }
+            }
             Spacer(Modifier.weight(1f))
-            KEYROWS.forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    row.forEach { k ->
-                        DialKey(
-                            main = k.first,
-                            sub = k.second,
-                            onClick = { onChange(number + k.first) },
-                            onLong = if (k.first == "0") ({ onChange(number + "+") }) else null
-                        )
+            Column(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF0183B7), Color(0xFF05B0B0))))
+            ) {
+                KEYROWS.forEach { row ->
+                    Row(Modifier.fillMaxWidth()) {
+                        row.forEach { k ->
+                            DialKey(
+                                main = k.first,
+                                sub = k.second,
+                                onClick = { onChange(number + k.first) },
+                                onLong = if (k.first == "0") ({ onChange(number + "+") }) else null,
+                                mod = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
-                Spacer(Modifier.height(6.dp))
             }
             Spacer(Modifier.height(8.dp))
             Row(
