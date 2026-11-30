@@ -17,154 +17,233 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-const val UPDATE_URL = "https://github.com/tarunElevation/PragyaCalls/releases/download/latest/update.json"
+private const val UPDATE_URL = "https://github.com/tarunElevation/PragyaCalls/releases/download/latest/update.json"
 
-class UpdateInfo(val code: Long, val name: String, val apk: String, val notes: String)
+private data class UpdateInfo(
+    val code: Long,
+    val name: String,
+    val apk: String,
+    val notes: String
+)
 
-private var gateChecked = false
+private data class UpdateCheck(
+    val update: UpdateInfo?,
+    val current: Long,
+    val latest: Long,
+    val error: String? = null
+)
+
 private val gateInfo = mutableStateOf<UpdateInfo?>(null)
+private val gateMessage = mutableStateOf<String?>(null)
 private val gateBusy = mutableStateOf(false)
 private val gateProgress = mutableIntStateOf(0)
 private val gateDismissed = mutableStateOf(false)
 private val gateScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-private fun fetchUpdate(ctx: android.content.Context): UpdateInfo? {
+private fun fetchUpdate(ctx: android.content.Context): UpdateCheck {
+    var conn: HttpURLConnection? = null
     return try {
-        val conn = URL(UPDATE_URL + "?t=" + System.currentTimeMillis()).openConnection() as HttpURLConnection
+        val current = PackageInfoCompat.getLongVersionCode(
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+        )
+        conn = URL(UPDATE_URL + "?t=" + System.currentTimeMillis())
+            .openConnection() as HttpURLConnection
+        conn.connectTimeout = 20000
+        conn.readTimeout = 20000
         conn.useCaches = false
         conn.instanceFollowRedirects = true
-        conn.setRequestProperty("User-Agent", "PragyaCalls")
+        conn.setRequestProperty("User-Agent", "PragyaCalls-Android")
         conn.setRequestProperty("Cache-Control", "no-cache")
-        conn.connectTimeout = 15000
-        conn.readTimeout = 15000
-        val txt = conn.inputStream.bufferedReader().use { it.readText() }
-        val j = JSONObject(txt)
-        val cur = PackageInfoCompat.getLongVersionCode(ctx.packageManager.getPackageInfo(ctx.packageName, 0))
-        val code = j.getLong("versionCode")
-        if (code > cur) UpdateInfo(code, j.optString("versionName"), j.getString("apk"), j.optString("notes")) else null
+        val response = conn.responseCode
+        if (response != 200) {
+            return UpdateCheck(null, current, 0, "Update server HTTP $response")
+        }
+        val json = conn.inputStream.bufferedReader().use { it.readText() }
+        val obj = JSONObject(json)
+        val latest = obj.getLong("versionCode")
+        val name = obj.optString("versionName", latest.toString())
+        val apk = obj.getString("apk")
+        if (!apk.startsWith("https://")) {
+            return UpdateCheck(null, current, latest, "Invalid APK download URL")
+        }
+        val update = if (latest > current) {
+            UpdateInfo(latest, name, apk, obj.optString("notes", "New PragyaCalls update available"))
+        } else null
+        UpdateCheck(update, current, latest)
     } catch (e: Exception) {
-        null
+        UpdateCheck(null, 0, 0, e.message ?: e.javaClass.simpleName)
+    } finally {
+        conn?.disconnect()
     }
 }
 
-private fun downloadApk(ctx: android.content.Context, url: String): File? {
-    return try {
-        val f = File(ctx.cacheDir, "update.apk")
-        val conn = URL(url).openConnection() as HttpURLConnection
-        conn.connectTimeout = 15000
-        conn.readTimeout = 30000
-        if (conn.responseCode != 200) return null
-        val total = conn.contentLengthLong
-        gateProgress.intValue = if (total > 0) 0 else -1
-        conn.inputStream.use { i ->
-            f.outputStream().use { o ->
-                val buf = ByteArray(16384)
-                var done = 0L
-                var lastP = -1
-                while (true) {
-                    val n = i.read(buf)
-                    if (n == -1) break
-                    o.write(buf, 0, n)
-                    done += n
-                    if (total > 0) {
-                        val p = (done * 100 / total).toInt()
-                        if (p != lastP) { lastP = p; gateProgress.intValue = p }
+private suspend fun downloadApk(ctx: android.content.Context, url: String): File? =
+    withContext(Dispatchers.IO) {
+        var conn: HttpURLConnection? = null
+        try {
+            val target = File(ctx.cacheDir, "pragya_update.apk")
+            val temp = File(ctx.cacheDir, "pragya_update.apk.part")
+            conn = URL(url).openConnection() as HttpURLConnection
+            conn.connectTimeout = 20000
+            conn.readTimeout = 60000
+            conn.instanceFollowRedirects = true
+            conn.setRequestProperty("User-Agent", "PragyaCalls-Android")
+            if (conn.responseCode != 200) return@withContext null
+            val total = conn.contentLengthLong
+            var done = 0L
+            gateProgress.intValue = if (total > 0) 0 else -1
+            conn.inputStream.use { input ->
+                temp.outputStream().use { output ->
+                    val buffer = ByteArray(16384)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        output.write(buffer, 0, count)
+                        done += count
+                        if (total > 0) {
+                            gateProgress.intValue = (done * 100 / total).toInt()
+                        }
                     }
                 }
             }
+            if (temp.length() < 100000) {
+                temp.delete()
+                return@withContext null
+            }
+            if (target.exists()) target.delete()
+            if (!temp.renameTo(target)) {
+                temp.copyTo(target, overwrite = true)
+                temp.delete()
+            }
+            target
+        } catch (_: Exception) {
+            null
+        } finally {
+            conn?.disconnect()
         }
-        f
-    } catch (e: Exception) {
-        null
     }
-}
 
-private fun installApk(ctx: android.content.Context, f: File) {
-    val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
-    val i = Intent(Intent.ACTION_VIEW)
+private fun installApk(ctx: android.content.Context, file: File) {
+    val uri = FileProvider.getUriForFile(
+        ctx, ctx.packageName + ".fileprovider", file
+    )
+    val intent = Intent(Intent.ACTION_VIEW)
         .setDataAndType(uri, "application/vnd.android.package-archive")
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-    ctx.startActivity(i)
+    ctx.startActivity(intent)
 }
 
 @Composable
 fun UpdateGate() {
     val ctx = LocalContext.current
+    val appCtx = ctx.applicationContext
+
     LaunchedEffect(Unit) {
         while (true) {
             if (!gateBusy.value) {
-                val r = withContext(Dispatchers.IO) { fetchUpdate(ctx) }
-                if (r != null) {
-                    if (gateInfo.value?.code != r.code) gateDismissed.value = false
-                    gateInfo.value = r
+                val result = withContext(Dispatchers.IO) { fetchUpdate(appCtx) }
+                val update = result.update
+                if (update != null) {
+                    if (gateInfo.value?.code != update.code) {
+                        gateDismissed.value = false
+                    }
+                    gateInfo.value = update
+                    gateMessage.value = null
+                } else if (result.error != null) {
+                    gateInfo.value = null
+                    gateMessage.value = "Update check failed: ${result.error}"
+                    gateDismissed.value = false
+                } else {
+                    gateInfo.value = null
+                    gateMessage.value =
+                        "PragyaCalls is up to date. Installed: ${result.current}, Latest: ${result.latest}"
                 }
             }
-            delay(20000)
+            delay(60000)
         }
     }
-    val u = gateInfo.value
-    if (u == null || gateDismissed.value) return
-    val busy = gateBusy.value
-    val p = gateProgress.intValue
-    val appCtx = ctx.applicationContext
 
-    AlertDialog(
-        onDismissRequest = { if (!busy) gateDismissed.value = true },
-        title = { Text("NEW UPDATE AVAILABLE · v" + u.name, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
-        text = {
-            Column {
-                if (!busy) {
-                    Text(u.notes, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                } else {
-                    Text(if (p >= 0) "DOWNLOADING... $p%" else "DOWNLOADING...", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    if (p >= 0) {
-                        LinearProgressIndicator(
-                            progress = { p / 100f },
-                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+    val update = gateInfo.value
+    val message = gateMessage.value
+    if (gateDismissed.value) return
+
+    if (update != null) {
+        val busy = gateBusy.value
+        val progress = gateProgress.intValue
+        AlertDialog(
+            onDismissRequest = { if (!busy) gateDismissed.value = true },
+            title = { Text("NEW UPDATE AVAILABLE · v${update.name}") },
+            text = {
+                Column {
+                    if (busy) {
+                        Text(if (progress >= 0) "DOWNLOADING... $progress%" else "DOWNLOADING...")
+                        if (progress >= 0) {
+                            LinearProgressIndicator(
+                                progress = { progress / 100f },
+                                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                            )
+                        } else {
+                            LinearProgressIndicator(
+                                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                            )
+                        }
+                    } else {
+                        Text(update.notes)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = !busy, onClick = {
+                    if (!appCtx.packageManager.canRequestPackageInstalls()) {
+                        Toast.makeText(ctx, "Allow install permission, then tap Update again", Toast.LENGTH_LONG).show()
+                        ctx.startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:${appCtx.packageName}")
+                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         )
                     } else {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy, onClick = {
-                if (!appCtx.packageManager.canRequestPackageInstalls()) {
-                    Toast.makeText(ctx, "Allow install permission, then come back and tap Update", Toast.LENGTH_LONG).show()
-                    ctx.startActivity(
-                        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + appCtx.packageName))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                } else {
-                    gateBusy.value = true
-                    gateProgress.intValue = 0
-                    gateScope.launch {
-                        val f = withContext(Dispatchers.IO) { downloadApk(appCtx, u.apk) }
-                        gateBusy.value = false
-                        if (f == null) {
-                            Toast.makeText(appCtx, "Download failed. Check internet and try again", Toast.LENGTH_LONG).show()
-                        } else {
-                            gateDismissed.value = true
-                            installApk(appCtx, f)
+                        gateBusy.value = true
+                        gateProgress.intValue = 0
+                        gateScope.launch {
+                            val file = downloadApk(appCtx, update.apk)
+                            gateBusy.value = false
+                            if (file == null) {
+                                Toast.makeText(appCtx, "APK download failed. Please retry.", Toast.LENGTH_LONG).show()
+                            } else {
+                                gateDismissed.value = true
+                                try {
+                                    installApk(appCtx, file)
+                                } catch (e: Exception) {
+                                    Toast.makeText(appCtx, "Installer error: ${e.message}", Toast.LENGTH_LONG).show()
+                                }
+                            }
                         }
                     }
+                }) { Text(if (busy) "Downloading..." else "Update") }
+            },
+            dismissButton = {
+                TextButton(enabled = !busy, onClick = { gateDismissed.value = true }) {
+                    Text("Later")
                 }
-            }) { Text("Update") }
-        },
-        dismissButton = {
-            TextButton(enabled = !busy, onClick = { gateDismissed.value = true }) { Text("Later") }
-        }
-    )
+            }
+        )
+    } else if (message != null) {
+        AlertDialog(
+            onDismissRequest = { gateDismissed.value = true },
+            title = { Text("PragyaCalls Update Check") },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(onClick = { gateDismissed.value = true }) {
+                    Text("OK")
+                }
+            }
+        )
+    }
 }
