@@ -142,6 +142,7 @@ fun CallScreen(onClose: () -> Unit) {
                 onClose()
             } else {
                 AutoRedial.tries = 0
+                AutoRedial.on.value = false
                 if (lastNumber.isNotEmpty()) summary = true else onClose()
             }
         }
