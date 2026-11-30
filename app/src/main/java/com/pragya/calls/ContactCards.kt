@@ -1,5 +1,7 @@
 package com.pragya.calls
 
+import androidx.compose.ui.graphics.luminance
+
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Delete
@@ -142,7 +144,7 @@ private fun loadCcInfo(ctx: Context, id: Long): CcInfo {
 
 @Composable
 private fun CcIcon(label: String, onClick: () -> Unit) {
-    val bg = when (label) { "💬", "f" -> Color(0xFF0F2A4D); "W" -> Color(0xFF123018); "IG" -> Color(0xFF3A1414); else -> Color(0xFF333338) }
+    val bg = when (label) { "💬", "f" -> ccTheme(Color(0xFF0F2A4D), Color(0xFFD6E6FF)); "W" -> ccTheme(Color(0xFF123018), Color(0xFFD8F2DD)); "IG" -> ccTheme(Color(0xFF3A1414), Color(0xFFFAD8D8)); else -> ccTheme(Color(0xFF333338), Color(0xFFE6E6EA)) }
     Box(
         Modifier.width(LocalCcTile.current).height(40.dp).clip(RoundedCornerShape(10.dp)).background(bg).clickable { onClick() },
         contentAlignment = Alignment.Center
@@ -244,7 +246,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
         androidx.compose.runtime.CompositionLocalProvider(LocalCcTile provides w) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF232327)).padding(8.dp)
+                    .background(ccTheme(Color(0xFF232327), Color(0xFFF1F1F5))).padding(8.dp)
             ) {
                 Column(Modifier.width(w * 3 + 12.dp)) {
                     Row(Modifier.height(40.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -284,7 +286,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                             androidx.compose.material3.DropdownMenu(
                                 expanded = msgOpen.value,
                                 onDismissRequest = { msgOpen.value = false },
-                                modifier = Modifier.width(170.dp).background(Color(0xFF1E1E22), RoundedCornerShape(12.dp))
+                                modifier = Modifier.width(170.dp).background(ccTheme(Color(0xFF1E1E22), Color(0xFFFFFFFF)), RoundedCornerShape(12.dp))
                             ) {
                                 androidx.compose.material3.DropdownMenuItem(
                                     text = {
@@ -314,7 +316,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                 Spacer(Modifier.width(6.dp))
                 Box(
                     Modifier.width(pw).height(132.dp).clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFF333338)).clickable { big.value = true },
+                        .background(ccTheme(Color(0xFF333338), Color(0xFFE6E6EA))).clickable { big.value = true },
                     contentAlignment = Alignment.Center
                 ) {
                     val p = photo
@@ -327,7 +329,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                 Spacer(Modifier.width(6.dp))
                 Box(
                     Modifier.width(52.dp).height(132.dp).clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF123018)).clickable { onCall() },
+                        .background(ccTheme(Color(0xFF123018), Color(0xFFD8F2DD))).clickable { onCall() },
                     contentAlignment = Alignment.Center
                 ) {
                     androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Call, null, tint = Color(0xFF3DDC84), modifier = Modifier.size(28.dp))
@@ -485,3 +487,7 @@ fun saveCcPhoto(ctx: Context, id: Long, uri: android.net.Uri) {
 
 private val ccPhotoCache = android.util.LruCache<Pair<Long, Int>, Bitmap>(40)
 private val ccInfoCache = android.util.LruCache<Long, CcInfo>(200)
+
+@androidx.compose.runtime.Composable
+fun ccTheme(dark: Color, light: Color): Color =
+    if (androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f) dark else light
