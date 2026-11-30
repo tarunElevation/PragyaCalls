@@ -425,7 +425,9 @@ fun KeypadTab(
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    val bgTop = if (dark) Color(0xFF0E2F3A) else Color(0xFFE3F3F9)
+    val bgBot = if (dark) Color(0xFF123F40) else Color(0xFFD5F1EE)
+    Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(bgTop, bgBot)))) {
         Column(
             Modifier.fillMaxWidth().height(110.dp).background(if (shown.isNotEmpty()) panel else Color.Transparent)
         ) {
@@ -526,7 +528,9 @@ fun KeypadTab(
                 Text(
                     if (number.isEmpty()) "Enter number" else number,
                     modifier = Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp)).background(s.surfaceVariant)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(if (dark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.75f))
+                        .border(1.5.dp, Color(0xFF0183B7).copy(alpha = 0.45f), RoundedCornerShape(24.dp))
                         .combinedClickable(onClick = {}, onLongClick = { numMenu = true })
                         .padding(horizontal = 12.dp, vertical = 32.dp),
                     textAlign = TextAlign.Center,
@@ -535,13 +539,21 @@ fun KeypadTab(
                     color = if (number.isEmpty()) s.onSurfaceVariant else s.onBackground,
                     maxLines = 1
                 )
-                DropdownMenu(expanded = numMenu, onDismissRequest = { numMenu = false }) {
+                DropdownMenu(
+                    expanded = numMenu,
+                    onDismissRequest = { numMenu = false },
+                    modifier = Modifier
+                        .background(Color(0xFFF2FBFA), RoundedCornerShape(18.dp))
+                        .border(1.dp, Color(0xFF0183B7).copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+                ) {
                     if (number.isNotEmpty()) DropdownMenuItem(
-                        text = { Text("Copy") },
+                        text = { Text("Copy", fontWeight = FontWeight.Bold, color = Color(0xFF05506B)) },
+                        leadingIcon = { Text("📋") },
                         onClick = { clipMgr.setText(androidx.compose.ui.text.AnnotatedString(number)); numMenu = false }
                     )
                     DropdownMenuItem(
-                        text = { Text("Paste") },
+                        text = { Text("Paste", fontWeight = FontWeight.Bold, color = Color(0xFF05506B)) },
+                        leadingIcon = { Text("📥") },
                         onClick = {
                             val t = clipMgr.getText()?.text ?: ""
                             onChange(number + t.filter { it.isDigit() || it == '+' || it == '*' || it == '#' })
@@ -549,7 +561,8 @@ fun KeypadTab(
                         }
                     )
                     if (number.isNotEmpty()) DropdownMenuItem(
-                        text = { Text("Clear") },
+                        text = { Text("Clear", fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F)) },
+                        leadingIcon = { Text("🧹") },
                         onClick = { onChange(""); numMenu = false }
                     )
                 }
