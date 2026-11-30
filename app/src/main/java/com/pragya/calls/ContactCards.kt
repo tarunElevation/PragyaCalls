@@ -251,7 +251,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                 Column(Modifier.width(w * 3 + 12.dp)) {
                     Row(Modifier.height(40.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            c.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                            c.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ccTheme(Color.White, Color.Black),
                             maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, false)
                         )
@@ -293,7 +293,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Box(Modifier.size(22.dp)) { BrandIcon("💬") }
                                             Spacer(Modifier.width(12.dp))
-                                            Text("SMS", color = Color.White, fontSize = 15.sp)
+                                            Text("SMS", color = ccTheme(Color.White, Color.Black), fontSize = 15.sp)
                                         }
                                     },
                                     onClick = { msgOpen.value = false; ccSend(ctx, "sms:" + c.number) }
@@ -303,7 +303,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Email, null, tint = Color(0xFFFFB300), modifier = Modifier.size(22.dp))
                                             Spacer(Modifier.width(12.dp))
-                                            Text("Email", color = Color.White, fontSize = 15.sp)
+                                            Text("Email", color = ccTheme(Color.White, Color.Black), fontSize = 15.sp)
                                         }
                                     },
                                     onClick = { msgOpen.value = false; sendEmail() }
