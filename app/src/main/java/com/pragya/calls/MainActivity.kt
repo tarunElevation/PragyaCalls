@@ -278,6 +278,7 @@ fun Avatar(text: String, size: Dp, modifier: Modifier = Modifier) {
 }
 
 @Composable
+// PRAGYA_PROTECTION_HUB_V1
 fun AppRoot(
     startNumber: String,
     tick: Int,
@@ -304,7 +305,7 @@ fun AppRoot(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             NavigationBar {
-                val items = listOf("⌨" to "Keypad", "🕘" to "Recents", "👤" to "Contacts", "ℹ" to "About")
+                val items = listOf("⌨" to "Keypad", "🕘" to "Recents", "🛡" to "Shield", "👤" to "Contacts", "ℹ" to "About")
                 items.forEachIndexed { i, item ->
                     NavigationBarItem(
                         selected = tab == i,
@@ -322,7 +323,8 @@ fun AppRoot(
             when (tab) {
                 0 -> KeypadTab(number, contacts, { number = it }, isDefault, onCall, onSetDefault)
                 1 -> RecentsTab(log, contacts, onCall) { number = it; tab = 0 }
-                2 -> ContactsTab(contacts, onCall, { reloadKey++ })
+                2 -> ProtectionHub()
+                3 -> ContactsTab(contacts, onCall, { reloadKey++ })
                 else -> AboutTab(isDefault, onSetDefault)
             }
             }
