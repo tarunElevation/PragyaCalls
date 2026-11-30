@@ -29,6 +29,7 @@ jobs:
         with:
           tag_name: latest
           name: Latest
+          overwrite_files: true
           files: |
             PragyaCalls.apk
             update.json
