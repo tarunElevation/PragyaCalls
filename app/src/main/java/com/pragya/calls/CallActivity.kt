@@ -12,6 +12,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,12 +64,12 @@ fun CallBtn(icon: String, label: String, on: Boolean, onClick: () -> Unit) {
     val s = MaterialTheme.colorScheme
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(72.dp).clip(CircleShape)
+            Modifier.size(64.dp).clip(CircleShape)
                 .background(if (on) s.primary else s.onBackground.copy(alpha = 0.35f)),
             contentAlignment = Alignment.Center
         ) {
             Box(
-                Modifier.size(68.dp).clip(CircleShape)
+                Modifier.size(60.dp).clip(CircleShape)
                     .background(if (on) s.primary else s.surfaceVariant)
                     .clickable { onClick() },
                 contentAlignment = Alignment.Center
@@ -174,137 +176,148 @@ fun CallScreen(onClose: () -> Unit) {
     }
 
     if (summary) { CallSummaryScreen(title, lastNumber, seconds, onClose, photo); return }
+
     Box(
         Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(s.primaryContainer, s.background)))
     ) {
         Column(
-            Modifier.fillMaxSize().padding(20.dp),
+            Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.height(40.dp))
-            val ringCol = if (state == Call.STATE_ACTIVE) Color(0xFF2EB67D) else s.primary
-            Box(
-                Modifier.size(148.dp).drawBehind {
-                    val w = 5.dp.toPx()
-                    val tl = Offset(w / 2, w / 2)
-                    val sz = Size(size.width - w, size.height - w)
-                    if (dialing) {
-                        drawArc(ringCol.copy(alpha = 0.25f), 0f, 360f, false, tl, sz, style = Stroke(w))
-                        drawArc(ringCol, spin, 100f, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
-                    } else if (state == Call.STATE_ACTIVE) {
-                        drawArc(ringCol, 0f, 360f, false, tl, sz, style = Stroke(w))
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(Modifier.height(24.dp))
+                val ringCol = if (state == Call.STATE_ACTIVE) Color(0xFF2EB67D) else s.primary
+                Box(
+                    Modifier.size(124.dp).drawBehind {
+                        val w = 5.dp.toPx()
+                        val tl = Offset(w / 2, w / 2)
+                        val sz = Size(size.width - w, size.height - w)
+                        if (dialing) {
+                            drawArc(ringCol.copy(alpha = 0.25f), 0f, 360f, false, tl, sz, style = Stroke(w))
+                            drawArc(ringCol, spin, 100f, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
+                        } else if (state == Call.STATE_ACTIVE) {
+                            drawArc(ringCol, 0f, 360f, false, tl, sz, style = Stroke(w))
+                        }
+                    },
+                    contentAlignment = Alignment.Center
+                ) { ContactPhoto(photo, title, 96.dp, Modifier.scale(scale)) }
+                Spacer(Modifier.height(14.dp))
+                Text(title, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 1)
+                if (contactName != null) {
+                    Text(lastNumber, fontSize = 14.sp, color = s.onSurfaceVariant)
+                }
+                Spacer(Modifier.height(4.dp))
+                if (contactName == null && lastNumber.isNotEmpty()) Text("\u2753 Unknown number", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
+                callWarning(lastNumber)?.let { w -> Text(w, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFA000)) }
+                areaOf(lastNumber)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 14.sp, color = s.onSurfaceVariant) }
+                Text(status + (if (spamTick >= 0 && isSpam(ctx, number)) "  \u26A0 Spam" else ""), fontSize = 18.sp, color = s.onSurfaceVariant)
+                ChatRow(lastNumber)
+                Spacer(Modifier.height(18.dp))
+
+                if (!ringing) {
+                    if (showPad) {
+                        Text(typed, fontSize = 26.sp, color = s.onBackground, maxLines = 1)
+                        DTMF_ROWS.forEach { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                row.forEach { k ->
+                                    TextButton(
+                                        onClick = {
+                                            typed += k
+                                            if (call != null) sendDtmf(call, k[0])
+                                        },
+                                        modifier = Modifier.size(64.dp)
+                                    ) { Text(k, fontSize = 24.sp, color = s.onBackground) }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
                     }
-                },
-                contentAlignment = Alignment.Center
-            ) { ContactPhoto(photo, title, 120.dp, Modifier.scale(scale)) }
-            Spacer(Modifier.height(20.dp))
-            Text(title, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 1)
-            if (contactName != null) {
-                Text(lastNumber, fontSize = 14.sp, color = s.onSurfaceVariant)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        CallBtn(if (muted) "🔇" else "🎤", "Mute", muted) {
+                            PragyaInCallService.instance?.setMuted(!muted)
+                        }
+                        CallBtn("⌨", "Keypad", showPad) { showPad = !showPad }
+                        CallBtn("🔊", "Speaker", speaker) {
+                            PragyaInCallService.instance?.setAudioRoute(
+                                if (speaker) CallAudioState.ROUTE_EARPIECE else CallAudioState.ROUTE_SPEAKER
+                            )
+                        }
+                        CallBtn("⏸", "Hold", state == Call.STATE_HOLDING) {
+                            if (state == Call.STATE_HOLDING) call?.unhold() else call?.hold()
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        CallBtn("\u2795", "Add call", false) {
+                            ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                        if (CallState.calls.value.size >= 2 && state == Call.STATE_ACTIVE && CallState.calls.value.any { it.state == Call.STATE_HOLDING }) {
+                            CallBtn("\uD83D\uDD00", "Merge", false) {
+                                val l = CallState.calls.value
+                                try { l[l.size - 2].conference(l.last()) } catch (e: Exception) { }
+                            }
+                        }
+                        if (CallState.calls.value.size >= 2) {
+                            CallBtn("\uD83D\uDD04", "Swap", false) {
+                                val l = CallState.calls.value
+                                val act = l.firstOrNull { it.state == Call.STATE_ACTIVE }
+                                val held = l.firstOrNull { it.state == Call.STATE_HOLDING }
+                                act?.hold(); held?.unhold()
+                            }
+                        }
+                        MoreMenu(buildList<Pair<String, () -> Unit>> {
+                            add(Pair<String, () -> Unit>(if (AutoRedial.on.value) "\u2705  Auto redial ON" else "\uD83D\uDD01  Auto redial", {
+                                AutoRedial.on.value = !AutoRedial.on.value
+                                AutoRedial.tries = 0
+                                Unit
+                            }))
+                            add(Pair<String, () -> Unit>(if (CallState.recording.value) "\u23F9  Stop recording" else "\u23FA  Record call", {
+                                toggleRecord(ctx)
+                                Unit
+                            }))
+                            add(Pair<String, () -> Unit>(if (spamTick >= 0 && isSpam(ctx, number)) "\u2705  Remove spam tag" else "\uD83D\uDEAB  Mark as spam", {
+                                toggleSpam(ctx, number)
+                                spamTick++
+                                Unit
+                            }))
+                        })
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
             }
-            Spacer(Modifier.height(6.dp))
-            if (contactName == null && lastNumber.isNotEmpty()) Text("\u2753 Unknown number", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
-            callWarning(lastNumber)?.let { w -> Text(w, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFA000)) }
-            areaOf(lastNumber)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 14.sp, color = s.onSurfaceVariant) }
-            Text(status + (if (spamTick >= 0 && isSpam(ctx, number)) "  \u26A0 Spam" else ""), fontSize = 18.sp, color = s.onSurfaceVariant)
-            ChatRow(lastNumber)
-            CallerProtectionCard(
-                number = lastNumber,
-                contactName = contactName
-            )
-            Spacer(Modifier.weight(1f))
 
             if (ringing) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                     BigBtn("Decline", Color(0xFFE5484D)) { call?.reject(false, null) }
                     BigBtn("Answer", Color(0xFF2EB67D)) { call?.answer(0) }
                 }
             } else {
-                if (showPad) {
-                    Text(typed, fontSize = 26.sp, color = s.onBackground, maxLines = 1)
-                    DTMF_ROWS.forEach { row ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            row.forEach { k ->
-                                TextButton(
-                                    onClick = {
-                                        typed += k
-                                        if (call != null) sendDtmf(call, k[0])
-                                    },
-                                    modifier = Modifier.size(72.dp)
-                                ) { Text(k, fontSize = 26.sp, color = s.onBackground) }
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    CallBtn(if (muted) "🔇" else "🎤", "Mute", muted) {
-                        PragyaInCallService.instance?.setMuted(!muted)
-                    }
-                    CallBtn("⌨", "Keypad", showPad) { showPad = !showPad }
-                    CallBtn("🔊", "Speaker", speaker) {
-                        PragyaInCallService.instance?.setAudioRoute(
-                            if (speaker) CallAudioState.ROUTE_EARPIECE else CallAudioState.ROUTE_SPEAKER
-                        )
-                    }
-                    CallBtn("⏸", "Hold", state == Call.STATE_HOLDING) {
-                        if (state == Call.STATE_HOLDING) call?.unhold() else call?.hold()
-                    }
-                }
-                Spacer(Modifier.height(16.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    CallBtn("\u2795", "Add call", false) {
-                        ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }
-                    if (CallState.calls.value.size >= 2 && state == Call.STATE_ACTIVE && CallState.calls.value.any { it.state == Call.STATE_HOLDING }) {
-                        CallBtn("\uD83D\uDD00", "Merge", false) {
-                            val l = CallState.calls.value
-                            try { l[l.size - 2].conference(l.last()) } catch (e: Exception) { }
-                        }
-                    }
-                    if (CallState.calls.value.size >= 2) {
-                        CallBtn("\uD83D\uDD04", "Swap", false) {
-                            val l = CallState.calls.value
-                            val act = l.firstOrNull { it.state == Call.STATE_ACTIVE }
-                            val held = l.firstOrNull { it.state == Call.STATE_HOLDING }
-                            act?.hold(); held?.unhold()
-                        }
-                    }
-                    MoreMenu(buildList<Pair<String, () -> Unit>> {
-                        add(Pair<String, () -> Unit>(if (AutoRedial.on.value) "\u2705  Auto redial ON" else "\uD83D\uDD01  Auto redial", {
-                            AutoRedial.on.value = !AutoRedial.on.value
-                            AutoRedial.tries = 0
-                            Unit
-                        }))
-                        add(Pair<String, () -> Unit>(if (CallState.recording.value) "\u23F9  Stop recording" else "\u23FA  Record call", {
-                            toggleRecord(ctx)
-                            Unit
-                        }))
-                        add(Pair<String, () -> Unit>(if (spamTick >= 0 && isSpam(ctx, number)) "\u2705  Remove spam tag" else "\uD83D\uDEAB  Mark as spam", {
-                            toggleSpam(ctx, number)
-                            spamTick++
-                            Unit
-                        }))
-                    })
-                }
-                Spacer(Modifier.height(24.dp))
                 Box(
                     Modifier
+                        .padding(top = 8.dp, bottom = 12.dp)
                         .fillMaxWidth(0.7f)
-                        .height(60.dp)
-                        .clip(RoundedCornerShape(30.dp))
+                        .height(56.dp)
+                        .clip(RoundedCornerShape(28.dp))
                         .background(Color(0xFFE5484D))
                         .clickable { call?.disconnect() },
                     contentAlignment = Alignment.Center
                 ) { Text("End call", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
             }
-            Spacer(Modifier.height(24.dp))
         }
+
+        ShieldPopup(
+            number = lastNumber,
+            contactName = contactName,
+            modifier = Modifier.align(Alignment.TopCenter).padding(12.dp),
+            onBlocked = { call?.disconnect() }
+        )
     }
 }
-
 
 private var recorder: android.media.MediaRecorder? = null
 

@@ -98,7 +98,7 @@ fun ChatRow(number: String) {
     val d = chatDigits(number)
     if (d.length < 8) return
     Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        ChatChip("\uD83D\uDCAC WhatsApp") { openLink(ctx, "https://wa.me/$d", "WhatsApp") }
-        ChatChip("\u2708 Telegram") { openLink(ctx, "https://t.me/+$d", "Telegram") }
+        LogoChip(R.drawable.ic_whatsapp, "WhatsApp") { openLink(ctx, "https://wa.me/$d", "WhatsApp") }
+        LogoChip(R.drawable.ic_telegram, "Telegram") { openLink(ctx, "https://t.me/+$d", "Telegram") }
     }
 }
