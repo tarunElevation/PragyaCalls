@@ -12,6 +12,16 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CallEnd
+import androidx.compose.material.icons.filled.CallMerge
+import androidx.compose.material.icons.filled.Dialpad
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.SwapCalls
+import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -238,32 +248,32 @@ fun CallScreen(onClose: () -> Unit) {
                         Spacer(Modifier.height(8.dp))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        CallBtn(if (muted) "🔇" else "🎤", "Mute", muted) {
+                        CallIconBtn(if (muted) Icons.Filled.MicOff else Icons.Filled.Mic, "Mute", muted) {
                             PragyaInCallService.instance?.setMuted(!muted)
                         }
-                        CallBtn("⌨", "Keypad", showPad) { showPad = !showPad }
-                        CallBtn("🔊", "Speaker", speaker) {
+                        CallIconBtn(Icons.Filled.Dialpad, "Keypad", showPad) { showPad = !showPad }
+                        CallIconBtn(Icons.Filled.VolumeUp, "Speaker", speaker) {
                             PragyaInCallService.instance?.setAudioRoute(
                                 if (speaker) CallAudioState.ROUTE_EARPIECE else CallAudioState.ROUTE_SPEAKER
                             )
                         }
-                        CallBtn("⏸", "Hold", state == Call.STATE_HOLDING) {
+                        CallIconBtn(Icons.Filled.Pause, "Hold", state == Call.STATE_HOLDING) {
                             if (state == Call.STATE_HOLDING) call?.unhold() else call?.hold()
                         }
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        CallBtn("\u2795", "Add call", false) {
+                        CallIconBtn(Icons.Filled.Add, "Add call", false) {
                             ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                         }
                         if (CallState.calls.value.size >= 2 && state == Call.STATE_ACTIVE && CallState.calls.value.any { it.state == Call.STATE_HOLDING }) {
-                            CallBtn("\uD83D\uDD00", "Merge", false) {
+                            CallIconBtn(Icons.Filled.CallMerge, "Merge", false) {
                                 val l = CallState.calls.value
                                 try { l[l.size - 2].conference(l.last()) } catch (e: Exception) { }
                             }
                         }
                         if (CallState.calls.value.size >= 2) {
-                            CallBtn("\uD83D\uDD04", "Swap", false) {
+                            CallIconBtn(Icons.Filled.SwapCalls, "Swap", false) {
                                 val l = CallState.calls.value
                                 val act = l.firstOrNull { it.state == Call.STATE_ACTIVE }
                                 val held = l.firstOrNull { it.state == Call.STATE_HOLDING }
@@ -300,13 +310,12 @@ fun CallScreen(onClose: () -> Unit) {
                 Box(
                     Modifier
                         .padding(top = 8.dp, bottom = 12.dp)
-                        .fillMaxWidth(0.7f)
-                        .height(56.dp)
-                        .clip(RoundedCornerShape(28.dp))
+                        .size(72.dp)
+                        .clip(CircleShape)
                         .background(Color(0xFFE5484D))
                         .clickable { call?.disconnect() },
                     contentAlignment = Alignment.Center
-                ) { Text("End call", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                ) { Icon(Icons.Filled.CallEnd, "End call", tint = Color.White, modifier = Modifier.size(32.dp)) }
             }
         }
 
