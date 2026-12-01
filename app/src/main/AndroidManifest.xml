@@ -53,7 +53,16 @@
                 <action android:name="android.telecom.InCallService" />
             </intent-filter>
         </service>
-    <provider android:name="androidx.core.content.FileProvider"
+    
+        <service
+            android:name=".PragyaCallScreeningService"
+            android:permission="android.permission.BIND_SCREENING_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+<provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
             android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />

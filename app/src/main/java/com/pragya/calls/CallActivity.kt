@@ -210,6 +210,10 @@ fun CallScreen(onClose: () -> Unit) {
             areaOf(lastNumber)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 14.sp, color = s.onSurfaceVariant) }
             Text(status + (if (spamTick >= 0 && isSpam(ctx, number)) "  \u26A0 Spam" else ""), fontSize = 18.sp, color = s.onSurfaceVariant)
             ChatRow(lastNumber)
+            CallerProtectionCard(
+                number = lastNumber,
+                contactName = contactName
+            )
             Spacer(Modifier.weight(1f))
 
             if (ringing) {
