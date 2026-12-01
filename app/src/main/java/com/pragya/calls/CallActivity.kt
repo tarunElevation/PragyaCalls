@@ -377,7 +377,7 @@ fun MoreMenu(items: List<Pair<String, () -> Unit>>) {
                 Modifier
                     .size(64.dp)
                     .clip(CircleShape)
-                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFF7C4DFF), androidx.compose.ui.graphics.Color(0xFFFF6FA5))))
+                    .background(sc.surfaceVariant)
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onTap = { open = true },
@@ -385,7 +385,7 @@ fun MoreMenu(items: List<Pair<String, () -> Unit>>) {
                         )
                     },
                 contentAlignment = Alignment.Center
-            ) { Text("\u2726", fontSize = 26.sp, color = androidx.compose.ui.graphics.Color.White) }
+            ) { Text("\u22EE", fontSize = 28.sp, color = sc.onSurfaceVariant) }
             Spacer(Modifier.height(6.dp))
             Text("More", fontSize = 12.sp, color = sc.onBackground)
         }
