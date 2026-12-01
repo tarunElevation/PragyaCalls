@@ -215,7 +215,7 @@ fun UpdateGate() {
                             val file = downloadApk(appCtx, update.apk)
                             gateBusy.value = false
                             if (file == null) {
-                                Toast.makeText(appCtx, "APK download failed. Please retry.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(appCtx, "Download failed. Check your internet and tap Update to retry.", Toast.LENGTH_LONG).show()
                             } else {
                                 gateDismissed.value = true
                                 try {
