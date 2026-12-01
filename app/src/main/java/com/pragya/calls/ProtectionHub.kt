@@ -4,6 +4,7 @@ import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -12,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,6 +50,14 @@ fun ProtectionHub() {
         screeningEnabled =
             Build.VERSION.SDK_INT >= 29 &&
                 roleManager?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
+    }
+
+    LaunchedEffect(roleManager) {
+        while (true) {
+            screeningEnabled = Build.VERSION.SDK_INT >= 29 &&
+                roleManager?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
+            delay(700)
+        }
     }
 
     var blocked by remember {
@@ -134,10 +144,12 @@ fun ProtectionHub() {
 
                     Button(
                         onClick = {
-                            if (Build.VERSION.SDK_INT >= 29 &&
-                                roleManager?.isRoleAvailable(
-                                    RoleManager.ROLE_CALL_SCREENING
-                                ) == true
+                            if (screeningEnabled) {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
+                                )
+                            } else if (Build.VERSION.SDK_INT >= 29 &&
+                                roleManager?.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) == true
                             ) {
                                 roleLauncher.launch(
                                     roleManager.createRequestRoleIntent(
@@ -147,13 +159,13 @@ fun ProtectionHub() {
                             }
                         },
                         enabled = Build.VERSION.SDK_INT >= 29 &&
-                            roleManager?.isRoleAvailable(
+                            (screeningEnabled || roleManager?.isRoleAvailable(
                                 RoleManager.ROLE_CALL_SCREENING
-                            ) == true,
+                            ) == true),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            if (screeningEnabled) "Check Screening Permission"
+                            if (screeningEnabled) "Disable Call Screening"
                             else "Enable Call Screening"
                         )
                     }
