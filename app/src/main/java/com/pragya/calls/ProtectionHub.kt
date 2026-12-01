@@ -68,7 +68,8 @@ fun ProtectionHub() {
     }
     var input by remember { mutableStateOf("") }
     var warningNumber by remember { mutableStateOf("") }
-    var warning by remember { mutableStateOf<String?>(null) }
+    var info by remember { mutableStateOf<NumberInfo?>(null) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
 
     val cs = MaterialTheme.colorScheme
 
@@ -203,20 +204,29 @@ fun ProtectionHub() {
                     )
                     Button(
                         onClick = {
-                            warning = callWarning(warningNumber)
-                                ?: areaOf(warningNumber)?.let {
-                                    "Number pattern suggests: $it. This is not verified caller identity."
-                                }
-                                ?: "No local warning found. This does not prove the caller is safe."
-                        },
-                        modifier = Modifier.fillMaxWidth()
+                            info = lookupNumber(ctx, warningNumber)
+                            },
+                            modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Check number")
                     }
-                    warning?.let {
-                        Text(it, color = cs.onSurfaceVariant, fontSize = 13.sp)
+                    info?.let { r ->
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("\uD83D\uDC64 " + (r.name ?: "Unknown (सेव नहीं है)"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("\uD83D\uDCCD " + (r.place ?: "जगह का पता नहीं"), fontSize = 13.sp, color = cs.onSurfaceVariant)
+                            Text("\uD83D\uDCF6 " + (r.carrier?.let { "संभावित: $it (बदली हो सकती है)" } ?: "कंपनी का पता नहीं"), fontSize = 13.sp, color = cs.onSurfaceVariant)
+                            Text(
+                                when {
+                                    r.spam -> "\u26A0 आपने इसे स्पैम रिपोर्ट किया है"
+                                    r.warning != null -> r.warning.toString()
+                                    else -> "\u2714 कोई चेतावनी नहीं। इसका मतलब सुरक्षित होना नहीं है।"
+                                },
+                                fontSize = 13.sp,
+                                color = if (r.spam || r.warning != null) cs.error else cs.onSurface
+                            )
+                            Text("यह नंबर पैटर्न से अनुमान है, असली पहचान की पुष्टि नहीं।", fontSize = 11.sp, color = cs.onSurfaceVariant)
+                        }
                     }
-                }
             }
         }
 
