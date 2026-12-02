@@ -300,6 +300,7 @@ fun AppRoot(
 
     UpdateGate()
     OnboardingGate()
+    LocationConsentDialog()
     Scaffold(
         topBar = { TopBar(isDarkNow()) { ThemePrefs.set(ctx, it) } },
         containerColor = MaterialTheme.colorScheme.background,
@@ -996,6 +997,8 @@ fun AboutTabOld(isDefault: Boolean, onSetDefault: () -> Unit) {
         AutoRecordSwitch()
         Spacer(Modifier.height(12.dp))
         AnnounceSwitch()
+        Spacer(Modifier.height(12.dp))
+        LocationSwitch()
         Spacer(Modifier.height(16.dp))
         Text("Created by T@run Chauhan", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = s.onBackground)
     }

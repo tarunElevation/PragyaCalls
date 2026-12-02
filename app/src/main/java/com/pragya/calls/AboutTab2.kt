@@ -116,6 +116,8 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         AutoRecordSwitch()
         Spacer(Modifier.height(12.dp))
         AnnounceSwitch()
+        Spacer(Modifier.height(12.dp))
+        LocationSwitch()
         Spacer(Modifier.height(16.dp))
         Text(
             "Created by T@run Chauhan", fontSize = 16.sp,
