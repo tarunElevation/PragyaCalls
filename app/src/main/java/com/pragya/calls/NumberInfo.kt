@@ -26,7 +26,7 @@ fun lookupNumber(ctx: Context, n: String): NumberInfo {
         name = name,
         place = areaOf(n),
         carrier = carrierGuess(n),
-        warning = callWarning(n),
+        warning = callWarning(n) ?: (if (name == null) "ℹ अनजान नंबर। डिजिटल अरेस्ट जैसी कोई चीज़ नहीं होती। KYC, लोन या इनाम के लिए OTP, लिंक या ऐप इंस्टॉल करने को कहे तो कॉल काट दें।" else null),
         spam = isSpam(ctx, n)
     )
 }

@@ -13,6 +13,7 @@ fun callWarning(n: String): String? {
     return when {
         d.startsWith("1600") -> "\u2139 Bank/service call - OTP, PIN, CVV कभी न बताएँ"
         d.length == 10 && d.startsWith("140") -> "\u26A0 Telemarketing call (140 series)"
+        isForeign(n) -> "\u26A0 विदेशी नंबर। पुलिस, CBI या बैंक विदेशी नंबर से कॉल नहीं करते। सावधान रहें।"
         else -> null
     }
 }
@@ -85,4 +86,13 @@ fun areaOf(n: String): String? {
         if (s != null) return s.value + ", India"
     }
     return null
+}
+
+fun isForeign(n: String): Boolean {
+    val raw = n.trim()
+    val d = raw.filter { it.isDigit() }
+    if (!(raw.startsWith("+") || raw.startsWith("00"))) return false
+    val digits = if (raw.startsWith("00")) d.drop(2) else d
+    if (digits.isEmpty()) return false
+    return !digits.startsWith("91")
 }
