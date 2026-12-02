@@ -994,6 +994,8 @@ fun AboutTabOld(isDefault: Boolean, onSetDefault: () -> Unit) {
         NativeAdCard()
         Spacer(Modifier.height(32.dp))
         AutoRecordSwitch()
+        Spacer(Modifier.height(12.dp))
+        AnnounceSwitch()
         Spacer(Modifier.height(16.dp))
         Text("Created by T@run Chauhan", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = s.onBackground)
     }

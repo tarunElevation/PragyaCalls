@@ -114,6 +114,8 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         NativeAdCard()
         Spacer(Modifier.height(24.dp))
         AutoRecordSwitch()
+        Spacer(Modifier.height(12.dp))
+        AnnounceSwitch()
         Spacer(Modifier.height(16.dp))
         Text(
             "Created by T@run Chauhan", fontSize = 16.sp,

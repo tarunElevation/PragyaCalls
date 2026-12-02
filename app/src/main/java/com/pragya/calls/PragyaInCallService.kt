@@ -30,6 +30,7 @@ class PragyaInCallService : InCallService() {
 
     private val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
+            if (state != Call.STATE_RINGING) CallAnnouncer.stop()
             if (CallState.call.value === call) CallState.state.value = state
             if (state == Call.STATE_ACTIVE && !CallState.recording.value &&
                 getSharedPreferences("pragya_settings", 0).getBoolean("auto_record", false)) {
@@ -90,6 +91,7 @@ class PragyaInCallService : InCallService() {
 
     override fun onCallAdded(call: Call) {
         call.registerCallback(callback)
+        CallAnnouncer.start(this, call)
         CallState.calls.value = CallState.calls.value + call
         CallState.call.value = call
         CallState.state.value = call.state
@@ -105,6 +107,7 @@ class PragyaInCallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(callback)
+        CallAnnouncer.stop()
         try { showMissedNotif(this, call) } catch (e: Exception) { }
         stopRecording()
         val rest = CallState.calls.value - call
