@@ -229,6 +229,7 @@ fun ProtectionHub() {
                     }
             }
         }
+        }
 
         item {
             Card(shape = RoundedCornerShape(18.dp)) {
