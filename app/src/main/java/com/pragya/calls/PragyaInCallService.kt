@@ -31,6 +31,10 @@ class PragyaInCallService : InCallService() {
     private val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
             if (state != Call.STATE_RINGING) CallAnnouncer.stop()
+            if (state == Call.STATE_ACTIVE && pendingOpen) {
+                pendingOpen = false
+                try { startActivity(Intent(this@PragyaInCallService, CallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)) } catch (e: Exception) { }
+            }
             if (CallState.call.value === call) CallState.state.value = state
             if (state == Call.STATE_ACTIVE && !CallState.recording.value &&
                 getSharedPreferences("pragya_settings", 0).getBoolean("auto_record", false)) {
@@ -45,6 +49,7 @@ class PragyaInCallService : InCallService() {
             val nm = getSystemService(NotificationManager::class.java)
             val c = CallState.call.value
             if (c == null || c.state == Call.STATE_DISCONNECTED) { nm.cancel(NID); return }
+            if (c.state == Call.STATE_RINGING) { ringNotif(c); return }
             nm.createNotificationChannel(NotificationChannel(CH, "Ongoing call", NotificationManager.IMPORTANCE_LOW))
             val fl = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             val open = PendingIntent.getActivity(
@@ -68,17 +73,56 @@ class PragyaInCallService : InCallService() {
         } catch (e: Exception) { }
     }
 
+    @Volatile private var pendingOpen = false
+
+    private val ansReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: Context?, i: Intent?) {
+            val call = CallState.call.value ?: return
+            if (i?.action == "com.pragya.calls.ACT_ANSWER") { pendingOpen = true; call.answer(0) } else call.reject(false, null)
+        }
+    }
+
+    private fun ringNotif(c: Call) {
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel("pragya_incoming", "Incoming calls", NotificationManager.IMPORTANCE_HIGH))
+        val fl = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        val full = PendingIntent.getActivity(this, 10, Intent(this, CallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), fl)
+        val ans = PendingIntent.getBroadcast(this, 11, Intent("com.pragya.calls.ACT_ANSWER").setPackage(packageName), fl)
+        val dec = PendingIntent.getBroadcast(this, 12, Intent("com.pragya.calls.ACT_DECLINE").setPackage(packageName), fl)
+        val num = c.details.handle?.schemeSpecificPart ?: ""
+        val nm2 = try { Util.lookupName(this, num) } catch (e: Exception) { null }
+        val name = nm2 ?: (if (num.isEmpty()) "Unknown" else num)
+        val b = Notification.Builder(this, "pragya_incoming")
+            .setSmallIcon(android.R.drawable.sym_action_call)
+            .setCategory(Notification.CATEGORY_CALL)
+            .setOngoing(true)
+            .setFullScreenIntent(full, true)
+            .setContentIntent(full)
+        if (Build.VERSION.SDK_INT >= 31) {
+            val person = android.app.Person.Builder().setName(name).setImportant(true).build()
+            b.setStyle(Notification.CallStyle.forIncomingCall(person, dec, ans))
+        } else {
+            b.setContentTitle(name).setContentText("Incoming call")
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Decline", dec)
+                .addAction(android.R.drawable.sym_action_call, "Accept", ans)
+        }
+        if (Build.VERSION.SDK_INT >= 30) startForeground(NID, b.build(), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) else startForeground(NID, b.build())
+    }
+
     override fun onCreate() {
         super.onCreate()
         instance = this
         val f = IntentFilter(ACT_HANG)
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(hangReceiver, f, Context.RECEIVER_NOT_EXPORTED)
         else registerReceiver(hangReceiver, f)
+        val f2 = IntentFilter().apply { addAction("com.pragya.calls.ACT_ANSWER"); addAction("com.pragya.calls.ACT_DECLINE") }
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(ansReceiver, f2, Context.RECEIVER_NOT_EXPORTED) else registerReceiver(ansReceiver, f2)
     }
 
     override fun onDestroy() {
         instance = null
         try { unregisterReceiver(hangReceiver) } catch (e: Exception) { }
+        try { unregisterReceiver(ansReceiver) } catch (e: Exception) { }
         try { getSystemService(NotificationManager::class.java).cancel(NID) } catch (e: Exception) { }
         super.onDestroy()
     }
@@ -100,9 +144,9 @@ class PragyaInCallService : InCallService() {
             CallState.speaker.value = it.route == CallAudioState.ROUTE_SPEAKER
         }
         updateNotif()
-        val i = Intent(this, CallActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        startActivity(i)
+        if (call.state != Call.STATE_RINGING) {
+            startActivity(Intent(this, CallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }
     }
 
     override fun onCallRemoved(call: Call) {

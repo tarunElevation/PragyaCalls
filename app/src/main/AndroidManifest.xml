@@ -20,6 +20,7 @@
     <queries>
         <package android:name="com.contacttransfer.app" />
     </queries>
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="PragyaCalls" android:theme="@style/Theme.PragyaCalls">
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7043689996114697~6755448675" />
         <activity android:name=".MainActivity" android:exported="true">
