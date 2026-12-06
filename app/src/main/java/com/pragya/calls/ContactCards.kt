@@ -442,9 +442,10 @@ fun ContactsListCards(
                             .padding(horizontal = 14.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Avatar(item.name, 34.dp)
+                        CcLetterBox(shown, i)
+                                Avatar(item.name, 34.dp)
                         Column(
-                            modifier = Modifier.weight(1f).padding(end = 40.dp),
+                            modifier = Modifier.weight(1f).padding(end = 62.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
@@ -492,3 +493,25 @@ private val ccInfoCache = android.util.LruCache<Long, CcInfo>(200)
 @androidx.compose.runtime.Composable
 fun ccTheme(dark: Color, light: Color): Color =
     if (androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f) dark else light
+
+
+private fun ccKey(n: String): Char {
+    val c = n.trim().firstOrNull()?.uppercaseChar() ?: '#'
+    return if (c.isLetter()) c else '#'
+}
+
+@Composable
+private fun CcLetterBox(shown: List<Contact>, i: Int) {
+    val k = ccKey(shown[i].name)
+    val first = i == 0 || ccKey(shown[i - 1].name) != k
+    Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
+        if (first) {
+            Text(
+                k.toString(),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
