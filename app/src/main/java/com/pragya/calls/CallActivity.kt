@@ -187,6 +187,11 @@ fun CallScreen(onClose: () -> Unit) {
 
     if (summary) { CallSummaryScreen(title, lastNumber, seconds, onClose, photo); return }
 
+    if (ringing) {
+        IncomingScreen(title, lastNumber, contactName, photo, { call?.reject(false, null) }, { call?.answer(0) }, { call?.disconnect() })
+        return
+    }
+
     Box(
         Modifier
             .fillMaxSize()
@@ -247,22 +252,12 @@ fun CallScreen(onClose: () -> Unit) {
                         }
                         Spacer(Modifier.height(8.dp))
                     }
+                    ActivePanel(title, lastNumber, muted, speaker, showPad, { showPad = !showPad }, { call?.disconnect() })
+                    Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        CallIconBtn(if (muted) Icons.Filled.MicOff else Icons.Filled.Mic, "Mute", muted) {
-                            PragyaInCallService.instance?.setMuted(!muted)
-                        }
-                        CallIconBtn(Icons.Filled.Dialpad, "Keypad", showPad) { showPad = !showPad }
-                        CallIconBtn(Icons.Filled.VolumeUp, "Speaker", speaker) {
-                            PragyaInCallService.instance?.setAudioRoute(
-                                if (speaker) CallAudioState.ROUTE_EARPIECE else CallAudioState.ROUTE_SPEAKER
-                            )
-                        }
                         CallIconBtn(Icons.Filled.Pause, "Hold", state == Call.STATE_HOLDING) {
                             if (state == Call.STATE_HOLDING) call?.unhold() else call?.hold()
                         }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                         CallIconBtn(Icons.Filled.Add, "Add call", false) {
                             ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                         }
@@ -306,7 +301,7 @@ fun CallScreen(onClose: () -> Unit) {
                     BigBtn("Decline", Color(0xFFE5484D)) { call?.reject(false, null) }
                     BigBtn("Answer", Color(0xFF2EB67D)) { call?.answer(0) }
                 }
-            } else {
+            } else if (false) {
                 Box(
                     Modifier
                         .padding(top = 8.dp, bottom = 12.dp)

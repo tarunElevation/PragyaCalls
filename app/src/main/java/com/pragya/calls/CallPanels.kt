@@ -1,0 +1,169 @@
+package com.pragya.calls
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.CallEnd
+import androidx.compose.material.icons.filled.Dialpad
+import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import android.telecom.CallAudioState
+
+private val PanelBg = Color(0xFF111615)
+private val BtnBg = Color(0xFF2A302F)
+private val BtnOn = Color(0xFF1A47B8)
+private val RedC = Color(0xFFD32F2F)
+
+@Composable
+private fun PanelBtn(icon: ImageVector, label: String, on: Boolean, tint: Color = Color.White, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.size(64.dp).clip(CircleShape).background(if (on) BtnOn else BtnBg).clickable { onClick() },
+            contentAlignment = Alignment.Center
+        ) { Icon(icon, label, tint = tint, modifier = Modifier.size(28.dp)) }
+        Spacer(Modifier.height(6.dp))
+        Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+fun ActivePanel(
+    name: String, number: String, muted: Boolean, speaker: Boolean, pad: Boolean,
+    onKeypad: () -> Unit, onEnd: () -> Unit
+) {
+    val ctx = LocalContext.current
+    var link by remember { mutableStateOf<String?>(null) }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(PanelBg).padding(vertical = 20.dp, horizontal = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        Row(Modifier.fillMaxWidth()) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                PanelBtn(Icons.Filled.VolumeUp, "Speaker", speaker) {
+                    PragyaInCallService.instance?.setAudioRoute(
+                        if (speaker) CallAudioState.ROUTE_EARPIECE else CallAudioState.ROUTE_SPEAKER
+                    )
+                }
+            }
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                PanelBtn(Icons.Filled.Videocam, "Video", false) {
+                    val l = VideoCall.newLink()
+                    VideoCall.sendLink(ctx, name, number, l)
+                    link = l
+                }
+            }
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                PanelBtn(if (muted) Icons.Filled.MicOff else Icons.Filled.Mic, "Mute", muted) {
+                    PragyaInCallService.instance?.setMuted(!muted)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                val rec = CallState.recording.value
+                PanelBtn(Icons.Filled.FiberManualRecord, "Call Record", rec, Color(0xFFFF5252)) { toggleRecord(ctx) }
+            }
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                PanelBtn(Icons.Filled.Dialpad, "Keypad", pad) { onKeypad() }
+            }
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        Modifier.size(64.dp).clip(CircleShape).background(RedC).clickable { onEnd() },
+                        contentAlignment = Alignment.Center
+                    ) { Icon(Icons.Filled.CallEnd, "End", tint = Color.White, modifier = Modifier.size(30.dp)) }
+                    Spacer(Modifier.height(6.dp))
+                    Text("End", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                }
+            }
+        }
+    }
+    link?.let { l ->
+        AlertDialog(
+            onDismissRequest = { link = null },
+            confirmButton = { TextButton(onClick = { VideoCall.join(ctx, l); link = null }) { Text("जुड़ें") } },
+            text = { Text("वीडियो कॉल लिंक भेज दिया") }
+        )
+    }
+}
+
+@Composable
+fun IncomingScreen(
+    title: String, number: String, contactName: String?, photo: ImageBitmap?,
+    onDecline: () -> Unit, onAnswer: () -> Unit, onBlocked: () -> Unit
+) {
+    val s = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2A1B4D), Color(0xFF0A0A0F))))) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Color.Black).padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Icon(Icons.Filled.Call, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.height(10.dp))
+                        Text(title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (contactName != null) number else "Incoming call", color = Color(0xFF8A8A8A), fontSize = 14.sp, maxLines = 1)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(64.dp).clip(CircleShape).background(RedC).clickable { onDecline() }, contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.CallEnd, "Decline", tint = Color.White, modifier = Modifier.size(28.dp))
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text("Decline", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(64.dp).clip(CircleShape).background(BtnOn).clickable { onAnswer() }, contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Call, "Accept", tint = Color.White, modifier = Modifier.size(28.dp))
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text("Accept", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Spacer(Modifier.height(20.dp))
+                ContactPhoto(photo, title, 150.dp, Modifier)
+            }
+            Spacer(Modifier.height(14.dp))
+            if (contactName == null && number.isNotEmpty()) Text("\u2753 Unknown number", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
+            callWarning(number)?.let { w -> Text(w, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFA000)) }
+            areaOf(number)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 14.sp, color = Color(0xFFBDBDBD)) }
+            ChatRow(number)
+        }
+        ShieldPopup(
+            number = number,
+            contactName = contactName,
+            modifier = Modifier.align(Alignment.TopCenter).padding(12.dp),
+            onBlocked = onBlocked
+        )
+    }
+}
