@@ -127,6 +127,7 @@ fun ProtectionHub() {
             )
         }
         item { ShieldSosCard() }
+        item { ShieldDataCard() }
         item {
             Card(shape = RoundedCornerShape(28.dp)) {
                 Column(
