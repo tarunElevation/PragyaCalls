@@ -156,6 +156,7 @@ fun IncomingScreen(
             Spacer(Modifier.height(14.dp))
             if (contactName == null && number.isNotEmpty()) Text("\u2753 Unknown number", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
             callWarning(number)?.let { w -> Text(w, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFA000)) }
+            ScamTip(contactName == null && number.isNotEmpty())
             areaOf(number)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 14.sp, color = Color(0xFFBDBDBD)) }
             ChatRow(number)
         }
