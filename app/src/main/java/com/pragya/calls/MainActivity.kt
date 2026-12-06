@@ -62,7 +62,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class MainActivity : ComponentActivity() {
+class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     private var pendingNumber: String? = null
     private val tick = mutableStateOf(0)
@@ -199,6 +199,7 @@ class MainActivity : ComponentActivity() {
         val start = intent?.data?.schemeSpecificPart ?: ""
         setContent {
             PragyaTheme {
+                AppLockGate()
                 AppRoot(
                     startNumber = start,
                     tick = tick.value,

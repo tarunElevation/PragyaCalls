@@ -126,6 +126,7 @@ fun ProtectionHub() {
                 onWhitelist = { showWhite = true }
             )
         }
+        item { AppLockCard() }
         item { ShieldSosCard() }
         item { ShieldDataCard() }
         item {
