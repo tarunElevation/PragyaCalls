@@ -73,13 +73,13 @@ fun areaOf(n: String): String? {
         val e = CC.entries.firstOrNull { d.startsWith(it.key) } ?: return null
         val rest = d.drop(e.key.length)
         if (e.key == "91") {
-            if (rest.length == 10 && rest[0] in '6'..'9') return "India \u00B7 \u092E\u094B\u092C\u093E\u0907\u0932"
+            if (rest.length == 10 && rest[0] in '6'..'9') return "India \u00B7 Mobile"
             val s = STD.entries.firstOrNull { rest.startsWith(it.key) }
             return if (s != null) s.value + ", India" else "India"
         }
         return e.value
     }
-    if (d.length == 10 && d[0] in '6'..'9') return "India \u00B7 \u092E\u094B\u092C\u093E\u0907\u0932"
+    if (d.length == 10 && d[0] in '6'..'9') return "India \u00B7 Mobile"
     if (d.startsWith("0")) {
         val rest = d.drop(1)
         val s = STD.entries.firstOrNull { rest.startsWith(it.key) }

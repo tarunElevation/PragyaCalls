@@ -131,16 +131,16 @@ fun ProtectionHub() {
                     Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    Text(
-                        "Automatic Call Screening",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp
-                    )
-                    Text(
-                        "Allow PragyaCalls to check incoming calls against your " +
-                            "personal Block List and locally reported spam numbers.",
-                        color = cs.onSurfaceVariant,
-                        fontSize = 13.sp
+                    val infoOpen = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text("Automatic Call Screening", fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.TextButton(onClick = { infoOpen.value = true }) { Text("\u24D8", fontSize = 22.sp) }
+                    }
+                    if (infoOpen.value) androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { infoOpen.value = false },
+                        confirmButton = { androidx.compose.material3.TextButton(onClick = { infoOpen.value = false }) { Text("OK") } },
+                        title = { Text("Automatic Call Screening") },
+                        text = { Text("Allow PragyaCalls to check incoming calls against your personal Block List and locally reported spam numbers.") }
                     )
 
                     Button(
