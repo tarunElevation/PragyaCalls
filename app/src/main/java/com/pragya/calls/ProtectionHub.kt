@@ -270,6 +270,8 @@ fun ProtectionHub() {
             }
         }
 
+        item { ShieldRulesCard() }
+
         item { ShieldSosCard() }
 
         item {
