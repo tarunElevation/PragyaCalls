@@ -322,7 +322,10 @@ fun AppRoot(
             CallBanner()
             Box(Modifier.weight(1f).fillMaxWidth()) {
             when (tab) {
-                0 -> KeypadTab(number, contacts, { number = it }, isDefault, onCall, onSetDefault)
+                0 -> Box(Modifier.fillMaxSize()) {
+                    KeypadTab(number, contacts, { number = it }, isDefault, onCall, onSetDefault)
+                    Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp)) { MicButton(contacts) { number = it } }
+                }
                 1 -> RecentsTab(log, contacts, onCall) { number = it; tab = 0 }
                 2 -> ProtectionHub()
                 3 -> ContactsTab(contacts, onCall, { reloadKey++ })
@@ -1220,7 +1223,7 @@ fun RecentGroupCard(
                     androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_message), "Message", Modifier.size(24.dp))
                 }
                 Spacer(Modifier.width(8.dp))
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { VideoCallButton(title, top.number) }
+                VideoRecentBtn(title, top.number, Modifier.weight(1f))
                 Spacer(Modifier.width(8.dp))
                 OutlinedButton(onClick = { showRec = true }, modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = cRec),
