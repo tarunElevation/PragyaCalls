@@ -222,6 +222,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         tick.value++
+        Thread { try { RecCrypto.migrateOld(applicationContext) } catch (e: Exception) { } }.start()
     }
 }
 
