@@ -113,6 +113,8 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         NativeAdCard()
         Spacer(Modifier.height(24.dp))
+        UssdCodesCard()
+        Spacer(Modifier.height(12.dp))
         AutoRecordSwitch()
         Spacer(Modifier.height(12.dp))
         AnnounceSwitch()
