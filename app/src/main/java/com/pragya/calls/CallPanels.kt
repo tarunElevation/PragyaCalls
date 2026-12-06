@@ -118,53 +118,52 @@ fun IncomingScreen(
     val s = MaterialTheme.colorScheme
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2A1B4D), Color(0xFF0A0A0F))))) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Spacer(Modifier.height(24.dp))
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Color.Black).padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF000000), Color(0xFF16112E))))
+                    .padding(18.dp)
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Call, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Icon(Icons.Filled.Call, null, tint = Color.White, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.height(10.dp))
                         Text(title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(if (contactName != null) number else "Incoming call", color = Color(0xFF8A8A8A), fontSize = 14.sp, maxLines = 1)
                     }
-                    Spacer(Modifier.width(8.dp))
+                }
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    ContactPhoto(photo, title, 84.dp, Modifier)
+                    Spacer(Modifier.weight(1f))
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.size(64.dp).clip(CircleShape).background(RedC).clickable { onDecline() }, contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.CallEnd, "Decline", tint = Color.White, modifier = Modifier.size(28.dp))
+                        Box(Modifier.size(60.dp).clip(CircleShape).background(RedC).clickable { onDecline() }, contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.CallEnd, "Decline", tint = Color.White, modifier = Modifier.size(26.dp))
                         }
                         Spacer(Modifier.height(4.dp))
                         Text("Decline", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(18.dp))
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.size(64.dp).clip(CircleShape).background(BtnOn).clickable { onAnswer() }, contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.Call, "Accept", tint = Color.White, modifier = Modifier.size(28.dp))
+                        Box(Modifier.size(60.dp).clip(CircleShape).background(BtnOn).clickable { onAnswer() }, contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Call, "Accept", tint = Color.White, modifier = Modifier.size(26.dp))
                         }
                         Spacer(Modifier.height(4.dp))
                         Text("Accept", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                Spacer(Modifier.height(20.dp))
-                ContactPhoto(photo, title, 150.dp, Modifier)
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
+            ShieldPopup(number = number, contactName = contactName, modifier = Modifier.fillMaxWidth(), onBlocked = onBlocked)
+            Spacer(Modifier.height(12.dp))
             if (contactName == null && number.isNotEmpty()) Text("\u2753 Unknown number", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
             callWarning(number)?.let { w -> Text(w, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFA000)) }
             ScamTip(contactName == null && number.isNotEmpty())
             areaOf(number)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 14.sp, color = Color(0xFFBDBDBD)) }
             ChatRow(number)
         }
-        ShieldPopup(
-            number = number,
-            contactName = contactName,
-            modifier = Modifier.align(Alignment.TopCenter).padding(12.dp),
-            onBlocked = onBlocked
-        )
     }
 }
