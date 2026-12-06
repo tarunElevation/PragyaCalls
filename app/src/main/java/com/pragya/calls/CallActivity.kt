@@ -393,7 +393,7 @@ fun toggleSpam(ctx: android.content.Context, n: String) {
     if (k.isEmpty()) return
     val sp = ctx.getSharedPreferences("pragya_spam", android.content.Context.MODE_PRIVATE)
     val set = (sp.getStringSet("nums", emptySet()) ?: emptySet()).toMutableSet()
-    val msg = if (set.contains(k)) { set.remove(k); "Spam tag removed" } else { set.add(k); "Marked as spam" }
+    val msg = if (set.contains(k)) { set.remove(k); "Spam tag removed" } else { set.add(k); try { CommunitySpam.report(ctx, n) } catch (e: Exception) { }; "Marked as spam" }
     sp.edit().putStringSet("nums", set).apply()
     android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_SHORT).show()
 }
