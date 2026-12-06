@@ -321,6 +321,10 @@ fun CallScreen(onClose: () -> Unit) {
             modifier = Modifier.align(Alignment.TopCenter).padding(12.dp),
             onBlocked = { call?.disconnect() }
         )
+        RecordNoticeDialog(
+            onForce = { doRecord(ctx) },
+            onAllow = { (ctx as? android.app.Activity)?.requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 77) }
+        )
     }
 }
 
@@ -335,14 +339,25 @@ fun stopRecording() {
 }
 
 fun toggleRecord(ctx: android.content.Context) {
+    if (CallState.recording.value) { doRecord(ctx); return }
+    val sp = ctx.getSharedPreferences("pragya_settings", android.content.Context.MODE_PRIVATE)
+    if (!sp.getBoolean("rec_notice_seen", false)) {
+        sp.edit().putBoolean("rec_notice_seen", true).apply()
+        RecordNotice.otherSide()
+        return
+    }
+    doRecord(ctx)
+}
+
+fun doRecord(ctx: android.content.Context) {
     if (CallState.recording.value) {
         stopRecording()
         android.widget.Toast.makeText(ctx, "Recording saved", android.widget.Toast.LENGTH_SHORT).show()
         return
     }
     if (ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-        (ctx as? android.app.Activity)?.requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 77)
-        android.widget.Toast.makeText(ctx, "Allow microphone, then tap Record again", android.widget.Toast.LENGTH_LONG).show()
+        RecordNotice.permission()
+        
         return
     }
     try {
@@ -362,7 +377,7 @@ fun toggleRecord(ctx: android.content.Context) {
     } catch (e: Exception) {
         recorder = null
         CallState.recording.value = false
-        android.widget.Toast.makeText(ctx, "Recording not supported on this phone", android.widget.Toast.LENGTH_LONG).show()
+        RecordNotice.deviceLimit()
     }
 }
 
