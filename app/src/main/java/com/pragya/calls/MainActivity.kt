@@ -928,6 +928,7 @@ fun ContactsList(contacts: List<Contact>, onOpen: (Contact) -> Unit, onCall: (St
             value = q,
             onValueChange = { q = it },
             placeholder = { Text("Search contacts") },
+            trailingIcon = { SearchMic { q = it } },
             singleLine = true,
             shape = RoundedCornerShape(28.dp),
             modifier = Modifier.fillMaxWidth().padding(12.dp)

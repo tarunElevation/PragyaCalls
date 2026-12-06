@@ -168,8 +168,9 @@ private fun CcSearch(q: String, onChange: (String) -> Unit) {
             singleLine = true,
             textStyle = TextStyle(fontSize = 14.sp, color = s.onSurface),
             cursorBrush = SolidColor(s.primary),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().padding(end = 36.dp)
         )
+        Box(Modifier.align(Alignment.CenterEnd)) { SearchMic { onChange(it) } }
     }
 }
 
