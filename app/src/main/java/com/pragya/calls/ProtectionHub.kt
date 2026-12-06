@@ -81,7 +81,7 @@ fun ProtectionHub() {
         item {
             Text(
                 "Protection Center",
-                fontSize = 25.sp,
+                fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
                 color = cs.onBackground
             )
@@ -94,7 +94,7 @@ fun ProtectionHub() {
 
         item {
             Card(
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(28.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = cs.primaryContainer
                 )
@@ -126,7 +126,7 @@ fun ProtectionHub() {
         }
 
         item {
-            Card(shape = RoundedCornerShape(18.dp)) {
+            Card(shape = RoundedCornerShape(28.dp)) {
                 Column(
                     Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp)
@@ -166,7 +166,7 @@ fun ProtectionHub() {
         }
 
         item {
-            Card(shape = RoundedCornerShape(18.dp)) {
+            Card(shape = RoundedCornerShape(28.dp)) {
                 Column(
                     Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp)
@@ -209,7 +209,7 @@ fun ProtectionHub() {
         }
 
         item {
-            Card(shape = RoundedCornerShape(18.dp)) {
+            Card(shape = RoundedCornerShape(28.dp)) {
                 Column(
                     Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -270,8 +270,10 @@ fun ProtectionHub() {
             }
         }
 
+        item { ShieldSosCard() }
+
         item {
-            Card(shape = RoundedCornerShape(18.dp)) {
+            Card(shape = RoundedCornerShape(28.dp)) {
                 Column(
                     Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
