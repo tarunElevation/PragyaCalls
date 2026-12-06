@@ -134,53 +134,12 @@ fun ProtectionHub() {
                     val infoOpen = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                     androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text("Automatic Call Screening", fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                        androidx.compose.material3.TextButton(onClick = { infoOpen.value = true }) { Text("\u24D8", fontSize = 22.sp) }
-                    }
-                    if (infoOpen.value) androidx.compose.material3.AlertDialog(
-                        onDismissRequest = { infoOpen.value = false },
-                        confirmButton = { androidx.compose.material3.TextButton(onClick = { infoOpen.value = false }) { Text("OK") } },
-                        title = { Text("Automatic Call Screening") },
-                        text = { Text("Allow PragyaCalls to check incoming calls against your personal Block List and locally reported spam numbers.") }
-                    )
-
-                    Button(
-                        onClick = {
-                            if (screeningEnabled) {
-                                context.startActivity(
-                                    Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
-                                )
-                            } else if (Build.VERSION.SDK_INT >= 29 &&
-                                roleManager?.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) == true
-                            ) {
-                                roleLauncher.launch(
-                                    roleManager.createRequestRoleIntent(
-                                        RoleManager.ROLE_CALL_SCREENING
-                                    )
-                                )
-                            }
-                        },
-                        enabled = Build.VERSION.SDK_INT >= 29 &&
-                            (screeningEnabled || roleManager?.isRoleAvailable(
-                                RoleManager.ROLE_CALL_SCREENING
-                            ) == true),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            if (screeningEnabled) "Disable Call Screening"
-                            else "Enable Call Screening"
-                        )
-                    }
+                        androidx.compose.material3.Text
 
                     if (Build.VERSION.SDK_INT < 29) {
                         Text(
                             "Automatic screening requires Android 10 or newer.",
                             color = cs.error,
-                            fontSize = 12.sp
-                        )
-                    } else if (!screeningEnabled) {
-                        Text(
-                            "Android will ask you to approve the Call Screening role.",
-                            color = cs.onSurfaceVariant,
                             fontSize = 12.sp
                         )
                     }
