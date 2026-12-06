@@ -107,6 +107,7 @@ fun ProtectionHub() {
         item { ShieldBanner(screeningEnabled, lastCheck) }
         item { ShieldStatsCard(screeningEnabled, blocked.size, spamCount, screened) }
         item { ShieldCheckerCard() }
+        item { ShieldLinkCard() }
         item { ShieldBlockCard(blocked) { showBlock = true } }
         item {
             ShieldSettingsCard(
