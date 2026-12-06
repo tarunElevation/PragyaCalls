@@ -37,20 +37,22 @@ fun recordingsFor(ctx: Context, number: String): List<File> {
     if (k.isEmpty()) return emptyList()
     val files = File(ctx.getExternalFilesDir(null), "PragyaRecordings").listFiles() ?: return emptyList()
     return files.filter { f ->
-        val p = f.name.removeSuffix(".m4a").split("_")
+        val p = f.name.removeSuffix(".enc").removeSuffix(".m4a").split("_")
         p.size >= 3 && p[0] == "rec" && numKey(p[1]) == k
     }.sortedByDescending { it.lastModified() }
 }
 
 private fun timeOf(f: File): Long =
-    f.name.removeSuffix(".m4a").substringAfterLast("_").toLongOrNull() ?: f.lastModified()
+    f.name.removeSuffix(".enc").removeSuffix(".m4a").substringAfterLast("_").toLongOrNull() ?: f.lastModified()
 
 fun exportRecording() {
     val f = recFile ?: return
     val c = recCtx ?: return
     recFile = null
     try {
-        if (f.length() < 1024) return
+        if (f.length() < 1024) { f.delete(); return }
+        RecCrypto.encryptFile(f)
+        return
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             val v = android.content.ContentValues()
             v.put(android.provider.MediaStore.Audio.Media.DISPLAY_NAME, f.name)
@@ -72,6 +74,7 @@ fun RecordingsDialog(number: String, title: String, onDismiss: () -> Unit) {
     val fmt = remember { SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()) }
 
     fun stopPlay() {
+        RecCrypto.clearCache(ctx)
         try { player?.stop() } catch (e: Exception) { }
         try { player?.release() } catch (e: Exception) { }
         player = null
@@ -90,7 +93,8 @@ fun RecordingsDialog(number: String, title: String, onDismiss: () -> Unit) {
         stopPlay()
         try {
             val p = MediaPlayer()
-            p.setDataSource(f.absolutePath)
+            val src = if (RecCrypto.isEnc(f)) (RecCrypto.decryptToCache(ctx, f) ?: throw Exception("decrypt")) else f
+            p.setDataSource(src.absolutePath)
             p.prepare()
             p.setOnCompletionListener { stopPlay() }
             p.start()
