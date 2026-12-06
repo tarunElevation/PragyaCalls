@@ -13,23 +13,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import kotlinx.coroutines.delay
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-private fun shieldNumberKey(raw: String): String =
-    raw.filter { it.isDigit() }.takeLast(10)
+import kotlinx.coroutines.delay
 
 @Composable
 fun ProtectionHub() {
     val context = LocalContext.current
-    val prefs = remember {
-        context.getSharedPreferences("pragya_protection", Context.MODE_PRIVATE)
-    }
+    val cs = MaterialTheme.colorScheme
+    val prefs = remember { context.getSharedPreferences("pragya_protection", Context.MODE_PRIVATE) }
+    val spamPrefs = remember { context.getSharedPreferences("pragya_spam", Context.MODE_PRIVATE) }
 
     val roleManager = remember {
         if (Build.VERSION.SDK_INT >= 29)
@@ -52,228 +48,85 @@ fun ProtectionHub() {
                 roleManager?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
     }
 
+    var screened by remember { mutableStateOf(prefs.getInt("screened_count", 0)) }
+    var lastCheck by remember { mutableStateOf(prefs.getLong("last_screen_time", 0L)) }
+    var spamCount by remember {
+        mutableStateOf((spamPrefs.getStringSet("nums", emptySet()) ?: emptySet()).size)
+    }
+
     LaunchedEffect(roleManager) {
         while (true) {
             screeningEnabled = Build.VERSION.SDK_INT >= 29 &&
                 roleManager?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
+            screened = prefs.getInt("screened_count", 0)
+            lastCheck = prefs.getLong("last_screen_time", 0L)
+            spamCount = (spamPrefs.getStringSet("nums", emptySet()) ?: emptySet()).size
             delay(700)
         }
     }
 
     var blocked by remember {
-        mutableStateOf(
-            prefs.getStringSet("manual_block_list", emptySet())?.toSet()
-                ?: emptySet()
+        mutableStateOf(prefs.getStringSet("manual_block_list", emptySet())?.toSet() ?: emptySet())
+    }
+    var white by remember {
+        mutableStateOf(prefs.getStringSet("whitelist_numbers", emptySet())?.toSet() ?: emptySet())
+    }
+    var showBlock by remember { mutableStateOf(false) }
+    var showWhite by remember { mutableStateOf(false) }
+
+    if (showBlock) {
+        ShieldNumberDialog(
+            title = "My block list",
+            hint = "When Call Screening is on, these numbers are rejected.",
+            numbers = blocked,
+            onChange = {
+                blocked = it
+                prefs.edit().putStringSet("manual_block_list", it).apply()
+            },
+            onClose = { showBlock = false }
         )
     }
-    var input by remember { mutableStateOf("") }
-    var warningNumber by remember { mutableStateOf("") }
-    var info by remember { mutableStateOf<NumberInfo?>(null) }
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-
-    val cs = MaterialTheme.colorScheme
+    if (showWhite) {
+        ShieldNumberDialog(
+            title = "Whitelist",
+            hint = "These numbers are always allowed, even if blocked or reported as spam.",
+            numbers = white,
+            onChange = {
+                white = it
+                prefs.edit().putStringSet("whitelist_numbers", it).apply()
+            },
+            onClose = { showWhite = false }
+        )
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(cs.background),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item { ShieldBanner(screeningEnabled, lastCheck) }
+        item { ShieldStatsCard(screeningEnabled, blocked.size, spamCount, screened) }
+        item { ShieldCheckerCard() }
+        item { ShieldBlockCard(blocked) { showBlock = true } }
         item {
-            Text(
-                "Protection Center",
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold,
-                color = cs.onBackground
-            )
-            Text(
-                "Pragya Shield — call protection tools",
-                color = cs.onSurfaceVariant,
-                fontSize = 13.sp
-            )
-        }
-
-        item {
-            Card(
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = cs.primaryContainer
-                )
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        "🛡 Pragya Shield",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = cs.onPrimaryContainer
-                    )
-                    Text(
-                        "Never share OTP, UPI PIN, CVV or passwords on a call.",
-                        color = cs.onPrimaryContainer
-                    )
-                    Text(
-                        if (screeningEnabled)
-                            "● Automatic Call Screening is ENABLED"
-                        else
-                            "○ Automatic Call Screening is OFF",
-                        color = cs.onPrimaryContainer,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
-
-        item {
-            Card(shape = RoundedCornerShape(28.dp)) {
-                Column(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
-                ) {
-                    val infoOpen = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text("Automatic Call Screening", fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                        androidx.compose.material3.Switch(
-                            checked = screeningEnabled,
-                            onCheckedChange = {
-                                if (screeningEnabled) {
-                                    context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
-                                } else if (Build.VERSION.SDK_INT >= 29 && roleManager?.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) == true) {
-                                    roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
-                                }
-                            },
-                            enabled = Build.VERSION.SDK_INT >= 29 && (screeningEnabled || roleManager?.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) == true)
-                        )
-                        androidx.compose.material3.TextButton(onClick = { infoOpen.value = true }) { Text("\u24D8", fontSize = 22.sp) }
-                    }
-                    if (infoOpen.value) androidx.compose.material3.AlertDialog(
-                        onDismissRequest = { infoOpen.value = false },
-                        confirmButton = { androidx.compose.material3.TextButton(onClick = { infoOpen.value = false }) { Text("OK") } },
-                        title = { Text("Automatic Call Screening") },
-                        text = { Text("Allow PragyaCalls to check incoming calls against your personal Block List and locally reported spam numbers.") }
-                    )
-
-                    if (Build.VERSION.SDK_INT < 29) {
-                        Text(
-                            "Automatic screening requires Android 10 or newer.",
-                            color = cs.error,
-                            fontSize = 12.sp
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            Card(shape = RoundedCornerShape(28.dp)) {
-                Column(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
-                ) {
-                    Text("Check a number", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    OutlinedTextField(
-                        value = warningNumber,
-                        onValueChange = { warningNumber = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        label = { Text("Phone number") }
-                    )
-                    Button(
-                        onClick = {
-                            info = lookupNumber(ctx, warningNumber)
-                            },
-                            modifier = Modifier.fillMaxWidth()
+            ShieldSettingsCard(
+                screeningEnabled = screeningEnabled,
+                screeningCanToggle = Build.VERSION.SDK_INT >= 29 &&
+                    (screeningEnabled || roleManager?.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) == true),
+                onScreeningToggle = {
+                    if (screeningEnabled) {
+                        context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+                    } else if (Build.VERSION.SDK_INT >= 29 &&
+                        roleManager?.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) == true
                     ) {
-                        Text("Check number")
+                        roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
                     }
-                    info?.let { r ->
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("\uD83D\uDC64 " + (r.name ?: "Unknown (not saved)"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text("\uD83D\uDCCD " + (r.place ?: "Location unknown"), fontSize = 13.sp, color = cs.onSurfaceVariant)
-                            Text("\uD83D\uDCF6 " + (r.carrier?.let { "Probable: $it (may have changed)" } ?: "Carrier unknown"), fontSize = 13.sp, color = cs.onSurfaceVariant)
-                            Text(
-                                when {
-                                    r.spam -> "\u26A0 You reported this as spam"
-                                    r.warning != null -> r.warning.toString()
-                                    else -> "\u2714 No warning. This does not mean it is safe."
-                                },
-                                fontSize = 13.sp,
-                                color = if (r.spam || r.warning != null) cs.error else cs.onSurface
-                            )
-                            Text("Estimated from number pattern, identity not verified.", fontSize = 11.sp, color = cs.onSurfaceVariant)
-                        }
-                    }
-            }
+                },
+                whiteCount = white.size,
+                onWhitelist = { showWhite = true }
+            )
         }
-        }
-
-        item {
-            Card(shape = RoundedCornerShape(28.dp)) {
-                Column(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("My block list", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    Text(
-                        "When Call Screening is enabled, matching numbers can be automatically rejected.",
-                        color = cs.onSurfaceVariant,
-                        fontSize = 12.sp
-                    )
-                    OutlinedTextField(
-                        value = input,
-                        onValueChange = { input = it.take(24) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        label = { Text("Number to block") }
-                    )
-                    Button(
-                        onClick = {
-                            val n = input.trim()
-                            if (shieldNumberKey(n).length >= 7) {
-                                blocked = blocked + n
-                                prefs.edit()
-                                    .putStringSet("manual_block_list", blocked)
-                                    .apply()
-                                input = ""
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = shieldNumberKey(input).length >= 7
-                    ) {
-                        Text("Add to Block List")
-                    }
-
-                    if (blocked.isEmpty()) {
-                        Text("No numbers saved yet.", color = cs.onSurfaceVariant)
-                    }
-
-                    blocked.sorted().forEach { n ->
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(n, modifier = Modifier.weight(1f))
-                            TextButton(
-                                onClick = {
-                                    blocked = blocked - n
-                                    prefs.edit()
-                                        .putStringSet("manual_block_list", blocked)
-                                        .apply()
-                                }
-                            ) {
-                                Text("Remove")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item { ShieldRulesCard() }
-
         item { ShieldSosCard() }
-
         item {
             Card(shape = RoundedCornerShape(28.dp)) {
                 Column(
@@ -282,11 +135,11 @@ fun ProtectionHub() {
                 ) {
                     Text("How protection works", fontWeight = FontWeight.Bold)
                     Text(
-                        "• Block List matches are rejected by Android Call Screening.\n" +
-                            "• Numbers reported as spam on this phone are also rejected.\n" +
-                            "• Other calls are allowed through.\n" +
-                            "• Local reports are not shared with a community database.\n" +
-                            "• Caller identity is not independently verified.",
+                        "\u2022 Whitelisted numbers always ring.\n" +
+                            "\u2022 Block list and spam reports are rejected (if their switch is on).\n" +
+                            "\u2022 Block unknown also rejects numbers not in your contacts.\n" +
+                            "\u2022 Silence foreign mutes calls from outside +91.\n" +
+                            "\u2022 Everything stays on this phone. Caller identity is not verified.",
                         color = cs.onSurfaceVariant,
                         fontSize = 12.sp
                     )

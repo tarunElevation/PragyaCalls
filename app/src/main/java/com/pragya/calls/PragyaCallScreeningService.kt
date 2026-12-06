@@ -51,6 +51,7 @@ class PragyaCallScreeningService : CallScreeningService() {
         }
 
         val prefs = getSharedPreferences("pragya_protection", MODE_PRIVATE)
+        prefs.edit().putInt("screened_count", prefs.getInt("screened_count", 0) + 1).putLong("last_screen_time", System.currentTimeMillis()).apply()
         val blocked = prefs.getStringSet("manual_block_list", emptySet()) ?: emptySet()
         val whitelist = prefs.getStringSet("whitelist_numbers", emptySet()) ?: emptySet()
         val spamNumbers = (getSharedPreferences("pragya_spam", MODE_PRIVATE)
@@ -63,7 +64,9 @@ class PragyaCallScreeningService : CallScreeningService() {
         }
 
         // 2. Manual block list and reported spam
-        if (blocked.any { key(it) == normalized } || spamNumbers.any { key(it) == normalized }) {
+        val useList = prefs.getBoolean("use_block_list", true)
+        val useSpam = prefs.getBoolean("use_spam", true)
+        if ((useList && blocked.any { key(it) == normalized }) || (useSpam && spamNumbers.any { key(it) == normalized })) {
             reject(details)
             return
         }
