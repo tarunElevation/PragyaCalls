@@ -203,11 +203,11 @@ fun CallSummaryScreen(name: String, number: String, seconds: Long, onClose: () -
 
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(s.primaryContainer.copy(alpha = 0.55f), s.background)))
+            .background(Brush.verticalGradient(listOf(Color(0xFF2A1B4D), Color(0xFF0A0A0F))))
             .verticalScroll(rememberScrollState()).padding(16.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Call ended", fontSize = 16.sp, fontWeight = FontWeight.Black, color = s.onSurfaceVariant)
+            Text("Call ended", fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color(0xFFB0B0B8))
             Box(Modifier.size(40.dp).clip(CircleShape).clickable { onClose() }, contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
                     val w = 3.dp.toPx()
@@ -216,7 +216,7 @@ fun CallSummaryScreen(name: String, number: String, seconds: Long, onClose: () -
                     drawArc(color = ringBg, startAngle = 0f, sweepAngle = 360f, useCenter = false, topLeft = tl, size = sz, style = Stroke(w))
                     drawArc(color = ringColor, startAngle = -90f, sweepAngle = 360f * progress.value, useCenter = false, topLeft = tl, size = sz, style = Stroke(w, cap = StrokeCap.Round))
                 }
-                Text("\u2715", fontSize = 18.sp, fontWeight = FontWeight.Black, color = s.onBackground)
+                Text("\u2715", fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
             }
         }
 
@@ -224,7 +224,7 @@ fun CallSummaryScreen(name: String, number: String, seconds: Long, onClose: () -
 
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(s.surfaceVariant, s.surfaceVariant.copy(alpha = 0.6f))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF16112E))))
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -238,23 +238,23 @@ fun CallSummaryScreen(name: String, number: String, seconds: Long, onClose: () -
                 contentAlignment = Alignment.Center
             ) { ContactPhoto(photo, name, 100.dp) }
             Spacer(Modifier.height(12.dp))
-            Text(name, fontSize = 26.sp, fontWeight = FontWeight.Black, color = s.onBackground, maxLines = 1, textAlign = TextAlign.Center)
+            Text(name, fontSize = 26.sp, fontWeight = FontWeight.Black, color = Color.White, maxLines = 1, textAlign = TextAlign.Center)
             if (name != number) {
                 Spacer(Modifier.height(6.dp))
-                Text(number, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.onSurfaceVariant,
-                    modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(s.background.copy(alpha = 0.45f))
+                Text(number, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB0B0B8),
+                    modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xFF1A1A24))
                         .padding(horizontal = 14.dp, vertical = 4.dp))
             }
-            areaOf(number)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 13.sp, color = s.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp)) }
+            areaOf(number)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 13.sp, color = Color(0xFFB0B0B8), modifier = Modifier.padding(top = 6.dp)) }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(s.background).padding(12.dp)) {
-                    Text("Duration", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = s.onSurfaceVariant)
-                    Text(durText, fontSize = 16.sp, fontWeight = FontWeight.Black, color = s.onBackground)
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Color(0xFF1A1A24)).padding(12.dp)) {
+                    Text("Duration", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB0B0B8))
+                    Text(durText, fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White)
                 }
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(s.background).padding(12.dp)) {
-                    Text("Time", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = s.onSurfaceVariant)
-                    Text(endTime, fontSize = 16.sp, fontWeight = FontWeight.Black, color = s.onBackground)
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Color(0xFF1A1A24)).padding(12.dp)) {
+                    Text("Time", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB0B0B8))
+                    Text(endTime, fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White)
                 }
             }
         }
@@ -280,17 +280,17 @@ fun CallSummaryScreen(name: String, number: String, seconds: Long, onClose: () -
         Spacer(Modifier.height(12.dp))
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SumBtn("\uD83D\uDCAC", "Message", s.primaryContainer, s.onPrimaryContainer, Modifier.weight(1f)) {
+            SumBtn("\uD83D\uDCAC", "Message", Color(0xFF2B2250), Color.White, Modifier.weight(1f)) {
                 launch(ctx, Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(number))))
             }
-            SumBtn("\uD83D\uDC64", "View profile", s.secondaryContainer, s.onSecondaryContainer, Modifier.weight(1f)) {
+            SumBtn("\uD83D\uDC64", "View profile", Color(0xFF1F2A44), Color.White, Modifier.weight(1f)) {
                 openProfile(ctx, number)
             }
-            Box(Modifier.weight(1f).height(86.dp).clip(RoundedCornerShape(16.dp)).background(s.tertiaryContainer), contentAlignment = Alignment.Center) { VideoCallButton(name, number) }
+            Box(Modifier.weight(1f).height(86.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF3A1F3A)), contentAlignment = Alignment.Center) { VideoCallButton(name, number) }
         }
 
         Spacer(Modifier.height(16.dp))
-        CallNoteBox(number)
+        
         NativeAdCard()
         Spacer(Modifier.height(16.dp))
     }
