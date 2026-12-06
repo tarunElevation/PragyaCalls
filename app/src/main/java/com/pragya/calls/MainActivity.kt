@@ -1172,7 +1172,8 @@ fun RecentGroupCard(
             Column(Modifier.weight(1f)) {
                 Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                     color = if (top.type == CallLog.Calls.MISSED_TYPE) s.error else s.onBackground)
-                Text(kindOf(top.type) + " · " + fmt.format(Date(top.date)) +
+                areaOf(top.number)?.let { Text(it, fontSize = 11.sp, color = s.onSurfaceVariant) }
+                Text(kindOf(top.type) + " · " + dayLabel(top.date, fmt) +
                     (if (g.size > 1) " · " + g.size + " calls" else ""),
                     fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colorOf(top.type))
             }
