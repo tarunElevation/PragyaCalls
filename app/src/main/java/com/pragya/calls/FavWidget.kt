@@ -34,7 +34,7 @@ class FavWidget : AppWidgetProvider() {
                 val it = Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(favs[i].second))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 rv.setOnClickPendingIntent(vs[i], PendingIntent.getActivity(ctx, i, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             } else if (i == 0) {
-                rv.setTextViewText(vs[i], "Contacts में ★ favorite चुनें")
+                rv.setTextViewText(vs[i], "Pick a ★ favorite in Contacts")
                 rv.setViewVisibility(vs[i], View.VISIBLE)
             } else rv.setViewVisibility(vs[i], View.GONE)
         }

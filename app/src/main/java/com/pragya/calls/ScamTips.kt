@@ -21,9 +21,9 @@ fun ScamTip(show: Boolean) {
             .background(Color(0x33FFA000))
             .padding(12.dp)
     ) {
-        Text("\u26A0 अनजान नंबर: सावधान रहें", color = Color(0xFFFFA000), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Text("\u26A0 Unknown number: be careful", color = Color(0xFFFFA000), fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Text(
-            "• पुलिस/CBI/ED फ़ोन पर \"डिजिटल अरेस्ट\" नहीं करती\n• OTP, PIN, CVV, KYC लिंक किसी को न दें\n• लोन ऐप की धमकी से न डरें, पहले जाँचें",
+            "• Police/CBI/ED never do \"digital arrest\" on phone\n• Never share OTP, PIN, CVV or KYC links with anyone",
             color = Color(0xFFE0E0E0), fontSize = 12.sp
         )
     }

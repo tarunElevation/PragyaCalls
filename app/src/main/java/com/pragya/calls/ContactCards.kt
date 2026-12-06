@@ -206,7 +206,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
     if (emAsk.value) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { emAsk.value = false },
-            title = { Text("Email जोड़ें") },
+            title = { Text("Add email") },
             text = {
                 androidx.compose.material3.OutlinedTextField(
                     value = emText.value, onValueChange = { emText.value = it },
@@ -221,7 +221,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                         emAsk.value = false
                         ccSend(ctx, "mailto:" + e)
                     } else {
-                        Toast.makeText(ctx, "सही ईमेल डालें", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, "Enter a valid email", Toast.LENGTH_SHORT).show()
                     }
                 }) { Text("Save") }
             },
@@ -263,7 +263,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                         CcIcon("f") {
                             val saved = ccGetId(ctx, "fb", c.id).ifBlank { info.fb ?: "" }
                             if (saved.isBlank()) {
-                                Toast.makeText(ctx, "Facebook ID नहीं है — Edit में जोड़ें", Toast.LENGTH_LONG).show()
+                                Toast.makeText(ctx, "No Facebook ID — add it in Edit", Toast.LENGTH_LONG).show()
                             } else {
                                 ccOpen(ctx, ccSocialUrl("fb", saved))
                             }
@@ -272,7 +272,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                         CcIcon("IG") {
                             val saved = ccGetId(ctx, "ig", c.id).ifBlank { info.insta ?: "" }
                             if (saved.isBlank()) {
-                                Toast.makeText(ctx, "Instagram ID नहीं है — Edit में जोड़ें", Toast.LENGTH_LONG).show()
+                                Toast.makeText(ctx, "No Instagram ID — add it in Edit", Toast.LENGTH_LONG).show()
                             } else {
                                 ccOpen(ctx, ccSocialUrl("ig", saved))
                             }

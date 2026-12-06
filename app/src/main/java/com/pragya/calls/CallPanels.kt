@@ -104,8 +104,8 @@ fun ActivePanel(
     link?.let { l ->
         AlertDialog(
             onDismissRequest = { link = null },
-            confirmButton = { TextButton(onClick = { VideoCall.join(ctx, l); link = null }) { Text("जुड़ें") } },
-            text = { Text("वीडियो कॉल लिंक भेज दिया") }
+            confirmButton = { TextButton(onClick = { VideoCall.join(ctx, l); link = null }) { Text("Join") } },
+            text = { Text("Video call link sent") }
         )
     }
 }

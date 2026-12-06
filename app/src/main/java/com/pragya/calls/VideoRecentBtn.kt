@@ -31,10 +31,10 @@ fun VideoRecentBtn(name: String, number: String, modifier: Modifier = Modifier) 
     link?.let { l ->
         AlertDialog(
             onDismissRequest = { link = null },
-            title = { Text("वीडियो कॉल") },
-            text = { Text("लिंक भेज दिया? अब कॉल में जुड़ें।") },
-            confirmButton = { TextButton(onClick = { VideoCall.join(c, l); link = null }) { Text("जुड़ें") } },
-            dismissButton = { TextButton(onClick = { link = null }) { Text("रद्द") } }
+            title = { Text("Video call") },
+            text = { Text("Link sent? Now join the call.") },
+            confirmButton = { TextButton(onClick = { VideoCall.join(c, l); link = null }) { Text("Join") } },
+            dismissButton = { TextButton(onClick = { link = null }) { Text("Cancel") } }
         )
     }
 }

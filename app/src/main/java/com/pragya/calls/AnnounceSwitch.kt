@@ -28,7 +28,7 @@ fun AnnounceSwitch() {
     ) {
         Column(Modifier.weight(1f)) {
             Text("Call announcer", fontSize = 16.sp, color = sc.onBackground)
-            Text("कॉल आने पर सेव्ड नाम बोलकर बताए", fontSize = 12.sp, color = sc.onSurfaceVariant)
+            Text("Speak the saved name when a call comes in", fontSize = 12.sp, color = sc.onSurfaceVariant)
         }
         Switch(
             checked = on,

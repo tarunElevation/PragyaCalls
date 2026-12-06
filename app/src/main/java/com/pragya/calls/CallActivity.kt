@@ -358,7 +358,7 @@ fun toggleRecord(ctx: android.content.Context) {
         val r = startRecorder(f) ?: throw Exception("no source")
         recorder = r
         CallState.recording.value = true
-        android.widget.Toast.makeText(ctx, "Recording started — सामने वाले की आवाज़ के लिए स्पीकर चालू करें", android.widget.Toast.LENGTH_LONG).show()
+        android.widget.Toast.makeText(ctx, "Recording started — turn on speaker to record the other person", android.widget.Toast.LENGTH_LONG).show()
     } catch (e: Exception) {
         recorder = null
         CallState.recording.value = false

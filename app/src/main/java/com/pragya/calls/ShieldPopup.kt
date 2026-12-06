@@ -59,8 +59,8 @@ fun ShieldPopup(
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("\uD83D\uDEE1 Pragya Shield", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D5B))
                 if (suspicious) {
-                    Text("\u26A0 यह नंबर स्पैम हो सकता है", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC62828))
-                    val reason = warn ?: if (spam) "आपने इस नंबर को पहले स्पैम रिपोर्ट किया है" else "140 से शुरू होने वाले नंबर अक्सर टेलीमार्केटिंग/प्रमोशनल कॉल होते हैं"
+                    Text("\u26A0 This number may be spam", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC62828))
+                    val reason = warn ?: if (spam) "You reported this number as spam before" else "Numbers starting with 140 are usually telemarketing calls"
                     Text(reason, fontSize = 13.sp, color = dark)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
@@ -81,10 +81,10 @@ fun ShieldPopup(
                 } else {
                     Text(
                         if (contactName != null) "\u2713 Saved contact — identity not independently verified"
-                        else "\u2754 Unknown number — स्पैम के संकेत नहीं मिले",
+                        else "\u2754 Unknown number — no spam signs found",
                         fontSize = 13.sp, color = dark
                     )
-                    Text("OTP, UPI PIN, CVV या पासवर्ड किसी को न बताएँ।", fontSize = 11.sp, color = Color(0xFF555555))
+                    Text("Never share OTP, UPI PIN, CVV or password with anyone.", fontSize = 11.sp, color = Color(0xFF555555))
                 }
             }
         }

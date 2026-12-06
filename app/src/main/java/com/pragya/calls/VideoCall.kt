@@ -15,7 +15,7 @@ object VideoCall {
     fun sendLink(c: Context, name: String, number: String, link: String) {
         var p = number.filter { it.isDigit() }
         if (p.length == 10) p = "91$p"
-        val msg = "$name, मुझसे वीडियो कॉल पर जुड़ें: $link"
+        val msg = "$name, join me on a video call: $link"
         val i = Intent(Intent.ACTION_VIEW,
             Uri.parse("https://wa.me/$p?text=" + Uri.encode(msg)))
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -43,13 +43,13 @@ fun VideoCallButton(name: String, number: String) {
     link?.let { l ->
         AlertDialog(
             onDismissRequest = { link = null },
-            title = { Text("वीडियो कॉल") },
-            text = { Text("लिंक भेज दिया? अब कॉल में जुड़ें।") },
+            title = { Text("Video call") },
+            text = { Text("Link sent? Now join the call.") },
             confirmButton = {
-                TextButton(onClick = { VideoCall.join(c, l); link = null }) { Text("जुड़ें") }
+                TextButton(onClick = { VideoCall.join(c, l); link = null }) { Text("Join") }
             },
             dismissButton = {
-                TextButton(onClick = { link = null }) { Text("रद्द") }
+                TextButton(onClick = { link = null }) { Text("Cancel") }
             }
         )
     }

@@ -43,9 +43,9 @@ fun WaAccessPrompt() {
                 prefs.edit().putBoolean("wa_asked", true).apply()
                 show = false
             },
-            title = { Text("WhatsApp फ़ोटो") },
+            title = { Text("WhatsApp photos") },
             text = {
-                Text("कॉन्टैक्ट की WhatsApp फ़ोटो दिखाने के लिए Notification access चाहिए। अगली स्क्रीन में PragyaCalls को ON कर दीजिए।")
+                Text("WhatsApp photos")
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -64,7 +64,7 @@ fun WaAccessPrompt() {
                 TextButton(onClick = {
                     prefs.edit().putBoolean("wa_asked", true).apply()
                     show = false
-                }) { Text("बाद में") }
+                }) { Text("Later") }
             }
         )
     }

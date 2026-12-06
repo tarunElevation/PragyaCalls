@@ -212,19 +212,19 @@ fun ProtectionHub() {
                     }
                     info?.let { r ->
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("\uD83D\uDC64 " + (r.name ?: "Unknown (सेव नहीं है)"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text("\uD83D\uDCCD " + (r.place ?: "जगह का पता नहीं"), fontSize = 13.sp, color = cs.onSurfaceVariant)
-                            Text("\uD83D\uDCF6 " + (r.carrier?.let { "संभावित: $it (बदली हो सकती है)" } ?: "कंपनी का पता नहीं"), fontSize = 13.sp, color = cs.onSurfaceVariant)
+                            Text("\uD83D\uDC64 " + (r.name ?: "Unknown (not saved)"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("\uD83D\uDCCD " + (r.place ?: "Location unknown"), fontSize = 13.sp, color = cs.onSurfaceVariant)
+                            Text("\uD83D\uDCF6 " + (r.carrier?.let { "Probable: $it (may have changed)" } ?: "Carrier unknown"), fontSize = 13.sp, color = cs.onSurfaceVariant)
                             Text(
                                 when {
-                                    r.spam -> "\u26A0 आपने इसे स्पैम रिपोर्ट किया है"
+                                    r.spam -> "\u26A0 You reported this as spam"
                                     r.warning != null -> r.warning.toString()
-                                    else -> "\u2714 कोई चेतावनी नहीं। इसका मतलब सुरक्षित होना नहीं है।"
+                                    else -> "\u2714 No warning. This does not mean it is safe."
                                 },
                                 fontSize = 13.sp,
                                 color = if (r.spam || r.warning != null) cs.error else cs.onSurface
                             )
-                            Text("यह नंबर पैटर्न से अनुमान है, असली पहचान की पुष्टि नहीं।", fontSize = 11.sp, color = cs.onSurfaceVariant)
+                            Text("Estimated from number pattern, identity not verified.", fontSize = 11.sp, color = cs.onSurfaceVariant)
                         }
                     }
             }

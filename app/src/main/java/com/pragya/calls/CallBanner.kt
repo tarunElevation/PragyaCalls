@@ -46,7 +46,7 @@ fun CallBanner() {
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("📞 कॉल चल रही है · $label", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
-        Text("वापस जाएँ ›", color = Color.White, fontSize = 13.sp)
+        Text("📞 Call in progress · $label", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Text("Return ›", color = Color.White, fontSize = 13.sp)
     }
 }
