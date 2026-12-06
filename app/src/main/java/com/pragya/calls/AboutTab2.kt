@@ -65,14 +65,14 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(12.dp))
-        Avatar("P", 72.dp)
+        Avatar("P", 96.dp)
         Spacer(Modifier.height(8.dp))
-        Text("PragyaCalls", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
+        Text("PragyaCalls", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
         Text("Version $ver", fontSize = 14.sp, color = s.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
         Button(
-            onClick = { launchTaru(ctx, "home") },
-            modifier = Modifier.fillMaxWidth().height(52.dp)
+            onClick = { launchTaru(ctx, "home") }, shape = RoundedCornerShape(28.dp),
+            modifier = Modifier.fillMaxWidth().height(56.dp)
         ) { Text("🔁 TARU Transfer", fontSize = 16.sp) }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -84,10 +84,10 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         }
         Spacer(Modifier.height(20.dp))
         Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(s.surfaceVariant).padding(18.dp)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(s.surfaceVariant).padding(18.dp)
         ) {
             Text(
-                "📞 Apni call screen\n🕘 Recents (call history)\n👤 Contacts + search\n🔢 IVR keypad (DTMF)\n🎤 Mute · 🔊 Speaker · ⏸ Hold",
+                "📞 Call screen with Accept / Decline\n🕘 Recents with filters\n👤 Contacts with search\n🔢 Keypad with DTMF\n🎤 Mute · 🔊 Speaker · ⏸ Hold",
                 color = s.onSurfaceVariant,
                 fontSize = 15.sp,
                 lineHeight = 26.sp
@@ -107,8 +107,8 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/+ZTPKdvtRXy44MzNl")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF229ED9), contentColor = androidx.compose.ui.graphics.Color.White)
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF229ED9), contentColor = androidx.compose.ui.graphics.Color.White)
         ) { Text("✈ JOIN TELEGRAM", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(16.dp))
         NativeAdCard()

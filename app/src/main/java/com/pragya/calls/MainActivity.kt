@@ -689,7 +689,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                 )
                 FilterChip(
                     selected = filter == i,
-                    onClick = { filter = i; openIdx = -1 },
+                    onClick = { filter = i; openIdx = -1 }, shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
                     label = { Text(l) },
                     colors = FilterChipDefaults.filterChipColors(
                         containerColor = cc.copy(alpha = 0.10f),
