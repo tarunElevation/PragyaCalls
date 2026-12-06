@@ -17,7 +17,13 @@ fun carrierGuess(n: String): String? {
     if (d.length == 12 && d.startsWith("91")) d = d.substring(2)
     if (d.length != 10) return null
     val p4 = d.substring(0, 4)
-    return CARRIER_HINTS[p4]
+    CARRIER_HINTS[p4]?.let { return it }
+    return try {
+        val u = com.google.i18n.phonenumbers.PhoneNumberUtil.getInstance()
+        val num = u.parse("+91" + d, "IN")
+        val c = com.google.i18n.phonenumbers.PhoneNumberToCarrierMapper.getInstance().getNameForNumber(num, java.util.Locale.ENGLISH)
+        if (c.isNullOrBlank()) null else c
+    } catch (e: Exception) { null }
 }
 
 fun lookupNumber(ctx: Context, n: String): NumberInfo {

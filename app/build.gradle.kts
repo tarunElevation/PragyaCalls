@@ -58,4 +58,6 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:23.2.0")
     implementation("com.google.android.gms:play-services-auth:20.7.0")
     implementation("com.google.zxing:core:3.5.3")
+    implementation("com.googlecode.libphonenumber:libphonenumber:8.13.+")
+    implementation("com.googlecode.libphonenumber:carrier:1.+")
 }
