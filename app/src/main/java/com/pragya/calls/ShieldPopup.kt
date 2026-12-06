@@ -30,9 +30,10 @@ fun ShieldPopup(
     var tick by remember(key) { mutableStateOf(0) }
     val spam = remember(key, tick) { isSpam(ctx, number) }
     val warn = callWarning(number)
+    val community = remember(key) { try { CommunitySpam.count(ctx, number) ?: 0 } catch (e: Exception) { 0 } }
     val local = number.removePrefix("+91").removePrefix("0")
     val telemarketing = contactName == null && local.startsWith("140")
-    val suspicious = spam || warn != null || telemarketing
+    val suspicious = spam || warn != null || telemarketing || community >= 3
 
     LaunchedEffect(key, suspicious) {
         visible = true
@@ -62,6 +63,7 @@ fun ShieldPopup(
                     Text("\u26A0 This number may be spam", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC62828))
                     val reason = warn ?: if (spam) "You reported this number as spam before" else "Numbers starting with 140 are usually telemarketing calls"
                     Text(reason, fontSize = 13.sp, color = dark)
+                    if (community >= 1) Text("\uD83D\uDC65 $community community reports", fontSize = 12.sp, color = dark)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = {
