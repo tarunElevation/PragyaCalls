@@ -252,8 +252,22 @@ fun PragyaTheme(content: @Composable () -> Unit) {
     remember { ThemePrefs.load(ctx) }
     val dark = isDarkNow()
     MaterialTheme(
-        colorScheme = if (dark) darkColorScheme(primary = Color(0xFF5CCFA6))
-        else lightColorScheme(primary = Color(0xFF3DAA84)),
+        colorScheme = if (dark) darkColorScheme(
+            primary = Color(0xFF5CCFA6), onPrimary = Color(0xFF00382A),
+            primaryContainer = Color(0xFF2A1B4D), onPrimaryContainer = Color(0xFFEDE7FF),
+            secondary = Color(0xFF7FB2FF), secondaryContainer = Color(0xFF1F2A44), onSecondaryContainer = Color(0xFFE3ECFF),
+            tertiary = Color(0xFFB388FF), tertiaryContainer = Color(0xFF3A1F3A), onTertiaryContainer = Color(0xFFFFE3FF),
+            background = Color(0xFF0A0A0F), onBackground = Color(0xFFF2F0FA),
+            surface = Color(0xFF14121F), onSurface = Color(0xFFF2F0FA),
+            surfaceVariant = Color(0xFF1E1A33), onSurfaceVariant = Color(0xFFB4B1C7),
+            outline = Color(0xFF4A4660), error = Color(0xFFFF6B6B))
+        else lightColorScheme(
+            primary = Color(0xFF2E9E78), onPrimary = Color.White,
+            primaryContainer = Color(0xFFE6DDFF), onPrimaryContainer = Color(0xFF1E0F4D),
+            secondaryContainer = Color(0xFFDCE8FF), onSecondaryContainer = Color(0xFF0E2145),
+            tertiaryContainer = Color(0xFFFFDDF4), onTertiaryContainer = Color(0xFF3A0F33),
+            background = Color(0xFFF7F5FC), surface = Color.White,
+            surfaceVariant = Color(0xFFECE8F7), onSurfaceVariant = Color(0xFF5B5870)),
         content = content
     )
 }
