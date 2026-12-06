@@ -58,7 +58,7 @@ fun ContactPhoto(photo: ImageBitmap?, name: String, size: Dp, modifier: Modifier
                 modifier = Modifier.fillMaxSize().clip(CircleShape)
             )
         } else {
-            Avatar(name, size, Modifier.fillMaxSize())
+            SceneryAvatar(name, Modifier.fillMaxSize().clip(CircleShape))
         }
     }
 }
