@@ -182,17 +182,7 @@ fun UpdateGate() {
             text = {
                 Column {
                     if (busy) {
-                        Text(if (progress >= 0) "DOWNLOADING... $progress%" else "DOWNLOADING...")
-                        if (progress >= 0) {
-                            LinearProgressIndicator(
-                                progress = { progress / 100f },
-                                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-                            )
-                        } else {
-                            LinearProgressIndicator(
-                                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-                            )
-                        }
+                        PhoneProgress(progress)
                     } else {
                         Text(update.notes)
                     }
@@ -213,6 +203,7 @@ fun UpdateGate() {
                         gateProgress.intValue = 0
                         gateScope.launch {
                             val file = downloadApk(appCtx, update.apk)
+                    if (file != null) { gateProgress.intValue = 100; delay(600) }
                             gateBusy.value = false
                             if (file == null) {
                                 Toast.makeText(appCtx, "Download failed. Check your internet and tap Update to retry.", Toast.LENGTH_LONG).show()
