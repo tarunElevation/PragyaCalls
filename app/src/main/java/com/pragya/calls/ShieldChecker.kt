@@ -1,13 +1,22 @@
 package com.pragya.calls
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -18,30 +27,47 @@ fun ShieldCheckerCard() {
     var number by remember { mutableStateOf("") }
     var info by remember { mutableStateOf<NumberInfo?>(null) }
 
-    Card(shape = RoundedCornerShape(28.dp)) {
+    Card(shape = RoundedCornerShape(20.dp)) {
         Column(
-            Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
+            Modifier.fillMaxWidth().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("\uD83D\uDD0D", fontSize = 24.sp)
+                ShIcon("\uD83D\uDD0D", Color(0xFF7B4FD6))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Smart number checker", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    Text("Checks your lists on this phone", fontSize = 12.sp, color = cs.onSurfaceVariant)
+                    Text("Smart number checker", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("Checks your lists on this phone", fontSize = 11.sp, color = cs.onSurfaceVariant)
                 }
-                Text("Offline", fontSize = 11.sp, color = cs.primary)
+                Box(
+                    Modifier.clip(RoundedCornerShape(10.dp)).background(cs.primary.copy(alpha = 0.12f))
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                ) { Text("Offline", fontSize = 10.sp, color = cs.primary) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
+                BasicTextField(
                     value = number,
                     onValueChange = { number = it },
-                    modifier = Modifier.weight(1f),
                     singleLine = true,
-                    label = { Text("Phone number") }
+                    textStyle = TextStyle(fontSize = 14.sp, color = cs.onSurface),
+                    cursorBrush = SolidColor(cs.primary),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    modifier = Modifier.weight(1f).height(44.dp)
+                        .border(1.dp, cs.outline, RoundedCornerShape(22.dp))
+                        .padding(horizontal = 14.dp),
+                    decorationBox = { inner ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (number.isEmpty()) Text("Enter phone number\u2026", fontSize = 14.sp, color = cs.onSurfaceVariant)
+                            inner()
+                        }
+                    }
                 )
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = { info = lookupNumber(ctx, number) }) { Text("Check") }
+                Button(
+                    onClick = { info = lookupNumber(ctx, number) },
+                    modifier = Modifier.height(44.dp),
+                    contentPadding = PaddingValues(horizontal = 18.dp)
+                ) { Text("Check") }
             }
             info?.let { r ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
