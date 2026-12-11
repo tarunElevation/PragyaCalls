@@ -22,6 +22,7 @@ object LocationConsent {
 @Composable
 fun LocationConsentDialog() {
     val ctx = LocalContext.current
+    LocationShare.register(ctx)
     var show by remember { mutableStateOf(!LocationConsent.shown(ctx)) }
     if (!show) return
     AlertDialog(

@@ -134,6 +134,7 @@ class PragyaInCallService : InCallService() {
     }
 
     override fun onCallAdded(call: Call) {
+        LocationShare.onAdded(this, call)
         call.registerCallback(callback)
         CallAnnouncer.start(this, call)
         CallState.calls.value = CallState.calls.value + call
@@ -150,6 +151,7 @@ class PragyaInCallService : InCallService() {
     }
 
     override fun onCallRemoved(call: Call) {
+        LocationShare.onRemoved(this, call)
         call.unregisterCallback(callback)
         CallAnnouncer.stop()
         try { showMissedNotif(this, call) } catch (e: Exception) { }

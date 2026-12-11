@@ -27,7 +27,7 @@ fun LocationSwitch() {
     ) {
         Column(Modifier.weight(1f)) {
             Text(L("Share location during call"), fontSize = 16.sp, color = sc.onBackground)
-            Text(L("Only your choice is saved for now; location is not sent"), fontSize = 12.sp, color = sc.onSurfaceVariant)
+            Text(L("Shared only during a call with a Pragya Calls user"), fontSize = 12.sp, color = sc.onSurfaceVariant)
         }
         Switch(
             checked = on,
