@@ -86,7 +86,7 @@ private fun catColor(c: String) = when (c) {
     else -> Color(0xFF757575)
 }
 
-private fun catIcon(c: String) = when (c) {
+fun catIcon(c: String) = when (c) {
     "Bank" -> "🏦"
     "Govt" -> "🏛️"
     "OTP" -> "🔐"
@@ -113,7 +113,7 @@ fun MessagesTab() {
             Spacer(Modifier.height(12.dp))
             Text("मैसेज देखने के लिए अनुमति दें", fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Spacer(Modifier.height(16.dp))
-            Button(onClick = { launcher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS)) }) { Text("Allow SMS access") }
+            Button(onClick = { launcher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS)) }) { Text("Allow SMS access") }
         }
         return
     }
@@ -133,9 +133,12 @@ fun MessagesTab() {
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         var showSettings by remember { mutableStateOf(false) }
         if (showSettings) MessageSettingsDialog { showSettings = false }
+        var chatWith by remember { mutableStateOf<String?>(null) }
+        chatWith?.let { SmsChatDialog(it) { chatWith = null } }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Messages", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
             TextButton(onClick = { showSettings = true }) { Text("⚙️", fontSize = 20.sp) }
+            TextButton(onClick = { chatWith = "" }) { Text("✏️", fontSize = 20.sp) }
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(listOf("All", "Bank", "Govt", "OTP", "Fraud", "Other", "Spam")) { f ->
@@ -154,7 +157,7 @@ fun MessagesTab() {
                 var open by remember { mutableStateOf(false) }
                 val c = catColor(m.cat)
                 Card(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { open = !open },
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { chatWith = m.sender },
                     shape = RoundedCornerShape(14.dp)
                 ) {
                     Row(Modifier.height(IntrinsicSize.Min)) {
