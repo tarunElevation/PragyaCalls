@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 fun loadPhoto(ctx: Context, number: String): ImageBitmap? =
-    loadPhoto0(ctx, number) ?: try { loadWaPhotoNum(ctx, number)?.asImageBitmap() } catch (_: Exception) { null }
+    loadPhoto0(ctx, number) ?: try { loadWaPhotoNum(ctx, number)?.asImageBitmap() } catch (_: Exception) { null } ?: try { loadPragyaPhoto(ctx, number)?.asImageBitmap() } catch (_: Exception) { null }
 
 private fun loadPhoto0(ctx: Context, number: String): ImageBitmap? {
     if (number.isBlank()) return null

@@ -13,6 +13,7 @@ class SmsReceiver : BroadcastReceiver() {
         if (msgs.isEmpty()) return
         val sender = msgs[0].originatingAddress ?: "Unknown"
         val body = msgs.joinToString("") { it.messageBody ?: "" }
+        MyPhoto.onSms(ctx, body)
         SmsNotify.show(ctx, sender, body, false)
     }
 }

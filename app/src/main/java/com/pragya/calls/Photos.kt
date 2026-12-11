@@ -14,7 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 fun loadPhotoX(ctx: Context, number: String): ImageBitmap? =
-    loadPhotoX0(ctx, number) ?: try { loadWaPhotoNum(ctx, number)?.asImageBitmap() } catch (_: Exception) { null }
+    loadPhotoX0(ctx, number) ?: try { loadWaPhotoNum(ctx, number)?.asImageBitmap() } catch (_: Exception) { null } ?: try { loadPragyaPhoto(ctx, number)?.asImageBitmap() } catch (_: Exception) { null }
 
 private fun loadPhotoX0(ctx: Context, number: String): ImageBitmap? {
     if (number.isBlank()) return null

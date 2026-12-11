@@ -111,6 +111,7 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
             shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF229ED9), contentColor = androidx.compose.ui.graphics.Color.White)
         ) { Text(L("✈ JOIN TELEGRAM"), fontSize = 16.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(16.dp))
+        PragyaPhotoCard()
         LanguageCard()
         YoutubeHelpCard()
         Spacer(Modifier.height(16.dp))
