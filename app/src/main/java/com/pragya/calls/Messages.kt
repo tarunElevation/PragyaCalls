@@ -42,10 +42,11 @@ private val SPAM_B = listOf("offer", "winner", "lottery", "congratulations", "cl
 
 private fun has(t: String, keys: List<String>) = keys.any { t.contains(it) }
 
-private fun classify(sender: String, body: String): String {
+fun classify(sender: String, body: String): String {
     val s = sender.uppercase(Locale.ROOT)
     val b = body.lowercase(Locale.ROOT)
     if (s.endsWith("-P")) return "Spam"
+    if (b.contains("http") && has(b, listOf("kyc", "blocked", "suspend", "expire", "verify your", "update your pan", "claim", "prize", "lottery", "winner"))) return "Fraud"
     if (has(s, GOV_S) || has(b, GOV_B)) return "Govt"
     if (has(b, OTP_B)) return "OTP"
     val txn = has(b, TXN_B)
@@ -67,7 +68,9 @@ private fun loadSms(ctx: Context): List<PmMsg> {
             while (c.moveToNext() && out.size < 500) {
                 val sender = c.getString(1) ?: "Unknown"
                 val body = c.getString(2) ?: ""
-                out.add(PmMsg(c.getLong(0), sender, body, c.getLong(3), classify(sender, body)))
+                val cat = classify(sender, body)
+                val dt = c.getLong(3)
+                if (!(cat == "OTP" && MsgPrefs.otpExpired(ctx, dt))) out.add(PmMsg(c.getLong(0), sender, body, dt, cat))
             }
         }
     } catch (_: Exception) {}
@@ -79,6 +82,7 @@ private fun catColor(c: String) = when (c) {
     "Govt" -> Color(0xFFEF6C00)
     "OTP" -> Color(0xFF6A1B9A)
     "Spam" -> Color(0xFFC62828)
+    "Fraud" -> Color(0xFFAD1457)
     else -> Color(0xFF757575)
 }
 
@@ -87,6 +91,7 @@ private fun catIcon(c: String) = when (c) {
     "Govt" -> "🏛️"
     "OTP" -> "🔐"
     "Spam" -> "🚫"
+    "Fraud" -> "⚠️"
     "Other" -> "💬"
     else -> "📩"
 }
@@ -97,7 +102,7 @@ fun MessagesTab() {
     var granted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED)
     }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted = it[Manifest.permission.READ_SMS] == true }
     if (!granted) {
         Column(
             Modifier.fillMaxSize().padding(24.dp),
@@ -108,7 +113,7 @@ fun MessagesTab() {
             Spacer(Modifier.height(12.dp))
             Text("मैसेज देखने के लिए अनुमति दें", fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Spacer(Modifier.height(16.dp))
-            Button(onClick = { launcher.launch(Manifest.permission.READ_SMS) }) { Text("Allow SMS access") }
+            Button(onClick = { launcher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS)) }) { Text("Allow SMS access") }
         }
         return
     }
@@ -126,9 +131,14 @@ fun MessagesTab() {
     val df = remember { SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()) }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        Text("Messages", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+        var showSettings by remember { mutableStateOf(false) }
+        if (showSettings) MessageSettingsDialog { showSettings = false }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Messages", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
+            TextButton(onClick = { showSettings = true }) { Text("⚙️", fontSize = 20.sp) }
+        }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(listOf("All", "Bank", "Govt", "OTP", "Other", "Spam")) { f ->
+            items(listOf("All", "Bank", "Govt", "OTP", "Fraud", "Other", "Spam")) { f ->
                 val n = if (f == "All") list.count { it.cat != "Spam" } else (counts[f] ?: 0)
                 FilterChip(
                     selected = filter == f,
