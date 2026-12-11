@@ -197,11 +197,13 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         if (need.isNotEmpty()) permLauncher.launch(need.toTypedArray())
 
         val start = intent?.data?.schemeSpecificPart ?: ""
+        val smsTo = intent?.getStringExtra("sms_to") ?: ""
         setContent {
             PragyaTheme {
                 AppLockGate()
                 AppRoot(
                     startNumber = start,
+                    smsTo = smsTo,
                     tick = tick.value,
                     isDefault = isDefaultDialer(),
                     onCall = { placeCall(it) },
@@ -300,10 +302,13 @@ fun AppRoot(
     tick: Int,
     isDefault: Boolean,
     onCall: (String) -> Unit,
-    onSetDefault: () -> Unit
+    onSetDefault: () -> Unit,
+    smsTo: String = ""
 ) {
     val ctx = LocalContext.current
-    var tab by remember { mutableStateOf(0) }
+    var tab by remember { mutableStateOf(if (smsTo.isNotEmpty()) 4 else 0) }
+    var smsOpen by remember { mutableStateOf(smsTo) }
+    if (smsOpen.isNotEmpty()) SmsChatDialog(smsOpen) { smsOpen = "" }
     var number by remember { mutableStateOf(startNumber) }
     var contacts by remember { mutableStateOf(emptyList<Contact>()) }
     var log by remember { mutableStateOf(emptyList<LogEntry>()) }
