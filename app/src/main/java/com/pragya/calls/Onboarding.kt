@@ -36,6 +36,10 @@ object Profile {
     fun isDone(c: Context) = prefs(c).getBoolean("done", false)
     fun name(c: Context) = prefs(c).getString("name", "") ?: ""
     fun email(c: Context) = prefs(c).getString("email", "") ?: ""
+    fun phone(c: Context) = prefs(c).getString("phone", "") ?: ""
+    fun savePhone(c: Context, phone: String) {
+        prefs(c).edit().putString("phone", phone).apply()
+    }
     fun save(c: Context, name: String, email: String) {
         prefs(c).edit()
             .putString("name", name)
@@ -64,33 +68,44 @@ fun OnboardingGate() {
     val s = MaterialTheme.colorScheme
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+    var mode by remember { mutableStateOf("email") }
+    var emailPicked by remember { mutableStateOf(false) }
     var agree by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var asked by rememberSaveable { mutableStateOf(false) }
+    var phoneAsked by rememberSaveable { mutableStateOf(false) }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
         val data = r.data
         if (r.resultCode == Activity.RESULT_OK && data != null) {
             @Suppress("DEPRECATION")
             val cred = data.getParcelableExtra<Credential>(Credential.EXTRA_KEY)
-            cred?.id?.let { email = it; error = "" }
-            cred?.name?.let { if (name.isBlank()) name = it }
+            if (mode == "phone") {
+                cred?.id?.let { phone = it }
+            } else {
+                cred?.id?.let { email = it; error = ""; emailPicked = true }
+                cred?.name?.let { if (name.isBlank()) name = it }
+            }
         }
     }
 
-    fun pickEmail() {
+    fun pick(m: String) {
+        mode = m
         try {
-            val req = HintRequest.Builder()
+            val b = HintRequest.Builder()
                 .setHintPickerConfig(CredentialPickerConfig.Builder().setShowCancelButton(true).build())
-                .setEmailAddressIdentifierSupported(true)
-                .build()
-            val pi = Credentials.getClient(ctx).getHintPickerIntent(req)
+            if (m == "phone") b.setPhoneNumberIdentifierSupported(true) else b.setEmailAddressIdentifierSupported(true)
+            val pi = Credentials.getClient(ctx).getHintPickerIntent(b.build())
             launcher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
         } catch (e: Exception) { }
     }
 
     LaunchedEffect(Unit) {
-        if (!asked) { asked = true; pickEmail() }
+        if (!asked) { asked = true; pick("email") }
+    }
+    LaunchedEffect(emailPicked) {
+        if (emailPicked && phone.isBlank() && !phoneAsked) { phoneAsked = true; pick("phone") }
     }
 
     Dialog(
@@ -123,9 +138,21 @@ fun OnboardingGate() {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(Modifier.height(8.dp))
-                TextButton(onClick = { pickEmail() }) {
+                TextButton(onClick = { pick("email") }) {
                     Text("Pick email from this phone", fontWeight = FontWeight.Black)
+                }
+                Spacer(Modifier.height(4.dp))
+                OutlinedTextField(
+                    value = phone,
+                    onValueChange = { phone = it },
+                    label = { Text("Enter your mobile number", fontWeight = FontWeight.Black) },
+                    textStyle = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Black),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                TextButton(onClick = { pick("phone") }) {
+                    Text("Pick my number from this phone", fontWeight = FontWeight.Black)
                 }
 
                 Spacer(Modifier.height(8.dp))
@@ -157,7 +184,11 @@ fun OnboardingGate() {
                         if (nm.isEmpty()) error = "Enter your name"
                         else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(em).matches()) error = "Enter a valid email ID"
                         else if (!agree) error = "Tick the box to continue"
-                        else { Profile.save(ctx, nm, em); done = true }
+                        else {
+                            Profile.save(ctx, nm, em)
+                            Profile.savePhone(ctx, phone.trim())
+                            done = true
+                        }
                     },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(16.dp)
