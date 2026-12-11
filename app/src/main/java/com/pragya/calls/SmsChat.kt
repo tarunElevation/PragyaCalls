@@ -25,6 +25,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -37,7 +40,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-data class ChatMsg(val id: Long, val body: String, val date: Long, val sent: Boolean)
+data class ChatMsg(val id: Long, val body: String, val date: Long, val sent: Boolean, val img: String? = null)
 
 @Suppress("DEPRECATION")
 private fun smsManager(ctx: Context): SmsManager =
@@ -88,7 +91,7 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
     var text by remember { mutableStateOf("") }
     var tick by remember { mutableStateOf(0) }
     val isDef = remember(tick) { SmsStore.isDefault(ctx) }
-    val msgs = remember(tick, to) { if (to.isBlank()) emptyList() else SmsStore.thread(ctx, to) }
+    val msgs = remember(tick, to) { if (to.isBlank()) emptyList() else MmsStore.merged(ctx, to) }
     val listState = rememberLazyListState()
     val df = remember { SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()) }
     LaunchedEffect(msgs.size) { if (msgs.isNotEmpty()) listState.scrollToItem(msgs.size - 1) }
@@ -165,7 +168,13 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                                     .background(if (m.sent) Color(0xFF1B5E20) else s.surfaceVariant, RoundedCornerShape(16.dp))
                                     .padding(10.dp)
                             ) {
-                                Text(m.body, fontSize = 14.sp, color = if (m.sent) Color.White else s.onSurfaceVariant)
+                                Column {
+if (m.img != null) {
+val bmp = remember(m.img) { loadMmsImg(ctx, m.img) }
+if (bmp != null) androidx.compose.foundation.Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.width(200.dp))
+}
+if (m.body.isNotBlank()) Text(m.body, fontSize = 14.sp, color = if (m.sent) Color.White else s.onSurfaceVariant)
+}
                                 Text(
                                     df.format(Date(m.date)), fontSize = 10.sp,
                                     color = if (m.sent) Color(0xFFB9F6CA) else s.onSurfaceVariant.copy(alpha = 0.7f)
