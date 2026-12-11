@@ -68,7 +68,7 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         Avatar("P", 96.dp)
         Spacer(Modifier.height(8.dp))
         Text(L("PragyaCalls"), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
-        Text(L("Version $ver"), fontSize = 14.sp, color = s.onSurfaceVariant)
+        Text(L("Version") + " $ver", fontSize = 14.sp, color = s.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = { launchTaru(ctx, "home") }, shape = RoundedCornerShape(28.dp),

@@ -94,7 +94,7 @@ fun FirstRunGate() {
                     color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             },
             text = {
-                Text(L("Help videos, new updates and quick support, all on our channel."),
+                Text(L("Pragya is free for everyone. Support us by subscribing ❤️"),
                     fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFFB8BCC8),
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             },

@@ -69,7 +69,7 @@ fun ShieldSettingsCard(
                 fontSize = 10.sp, color = cs.onSurfaceVariant
             )
             OutlinedButton(onClick = onWhitelist, modifier = Modifier.fillMaxWidth().height(40.dp)) {
-                Text(L("Whitelist ($whiteCount)"))
+                Text(L("Whitelist") + " ($whiteCount)")
             }
         }
     }

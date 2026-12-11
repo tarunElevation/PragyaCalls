@@ -178,7 +178,7 @@ fun UpdateGate() {
         val progress = gateProgress.intValue
         AlertDialog(
             onDismissRequest = { if (!busy) gateDismissed.value = true },
-            title = { Text("NEW UPDATE AVAILABLE · v${update.name}") },
+            title = { Text(L("NEW UPDATE AVAILABLE") + " · v${update.name}") },
             text = {
                 Column {
                     if (busy) {

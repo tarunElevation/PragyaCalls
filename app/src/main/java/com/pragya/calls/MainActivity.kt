@@ -758,7 +758,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
 }
         if (shown.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-                Text("No ${labels[filter].lowercase()} calls", color = s.onSurfaceVariant)
+                Text("${L(labels[filter])}: " + L("No calls"), color = s.onSurfaceVariant)
             }
         } else LazyColumn(Modifier.fillMaxSize()) {
             itemsIndexed(
@@ -995,7 +995,7 @@ fun AboutTabOld(isDefault: Boolean, onSetDefault: () -> Unit) {
         Avatar("P", 96.dp)
         Spacer(Modifier.height(16.dp))
         Text(L("PragyaCalls"), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
-        Text(L("Version $ver"), fontSize = 15.sp, color = s.onSurfaceVariant)
+        Text(L("Version") + " $ver", fontSize = 15.sp, color = s.onSurfaceVariant)
         Spacer(Modifier.height(24.dp))
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(s.surfaceVariant).padding(18.dp)
