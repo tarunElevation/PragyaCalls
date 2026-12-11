@@ -25,7 +25,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-fun loadPhoto(ctx: Context, number: String): ImageBitmap? {
+fun loadPhoto(ctx: Context, number: String): ImageBitmap? =
+    loadPhoto0(ctx, number) ?: try { loadWaPhotoNum(ctx, number)?.asImageBitmap() } catch (_: Exception) { null }
+
+private fun loadPhoto0(ctx: Context, number: String): ImageBitmap? {
     if (number.isBlank()) return null
     return try {
         val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))

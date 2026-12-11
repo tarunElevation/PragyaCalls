@@ -13,7 +13,10 @@ import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-fun loadPhotoX(ctx: Context, number: String): ImageBitmap? {
+fun loadPhotoX(ctx: Context, number: String): ImageBitmap? =
+    loadPhotoX0(ctx, number) ?: try { loadWaPhotoNum(ctx, number)?.asImageBitmap() } catch (_: Exception) { null }
+
+private fun loadPhotoX0(ctx: Context, number: String): ImageBitmap? {
     if (number.isBlank()) return null
     return try {
         val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
@@ -54,7 +57,7 @@ fun PhotoAvatar(name: String, number: String, size: Dp, modifier: Modifier = Mod
     LaunchedEffect(key) {
         if (key.isNotEmpty() && !photoCache.containsKey(key)) {
             val p = withContext(Dispatchers.IO) { loadPhotoX(ctx, number) }
-            photoCache[key] = p
+            if (p != null) photoCache[key] = p
             photo = p
         }
     }
