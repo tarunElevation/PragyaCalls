@@ -26,8 +26,10 @@ class WaPhotoService : NotificationListenerService() {
             val icon = n.getLargeIcon() ?: return
             val d = icon.loadDrawable(this) ?: return
             val bmp = toBmp(d) ?: return
-            val id = findId(title) ?: return
-            save(id, bmp)
+            val id = findId(title)
+            if (id != null) { save(id, bmp); return }
+            val num = numFrom(title, n.shortcutId, sbn.tag) ?: return
+            saveNum(num, bmp)
         } catch (e: Exception) {
         }
     }
@@ -64,10 +66,31 @@ class WaPhotoService : NotificationListenerService() {
         return null
     }
 
+    private fun numFrom(title: String, shortcut: String?, tag: String?): String? {
+        for (s in listOf(shortcut, tag)) {
+            val m = s?.let { Regex("^(\\d{10,15})@s\\.whatsapp\\.net").find(it) }
+            if (m != null) return m.groupValues[1].takeLast(10)
+        }
+        val isNum = title.count { it.isDigit() } >= 10 && title.all { it.isDigit() || it in "+ -()" }
+        return if (isNum) title.filter { it.isDigit() }.takeLast(10) else null
+    }
+
+    private fun saveNum(num: String, b: Bitmap) {
+        val dir = File(filesDir, "wa_photos_num")
+        dir.mkdirs()
+        FileOutputStream(File(dir, "$num.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     private fun save(id: Long, b: Bitmap) {
         val dir = File(filesDir, "wa_photos")
         dir.mkdirs()
         FileOutputStream(File(dir, "$id.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+}
+fun loadWaPhotoNum(ctx: android.content.Context, number: String): Bitmap? {
+    val d = number.filter { it.isDigit() }.takeLast(10)
+    if (d.length < 10) return null
+    val f = File(File(ctx.filesDir, "wa_photos_num"), "$d.png")
+    return try { if (f.exists()) android.graphics.BitmapFactory.decodeFile(f.path) else null } catch (_: Exception) { null }
 }
 // ENDA

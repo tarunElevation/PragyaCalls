@@ -39,7 +39,7 @@ private fun wipeAppData(ctx: Context) {
         File(ctx.getExternalFilesDir(null), "PragyaRecordings").listFiles()?.forEach { it.delete() }
     } catch (e: Exception) { }
     try {
-        File(ctx.filesDir, "wa_photos").deleteRecursively()
+        File(ctx.filesDir, "wa_photos").deleteRecursively(); File(ctx.filesDir, "wa_photos_num").deleteRecursively()
         ctx.filesDir.listFiles()?.filter { it.name.startsWith("ccphoto_") }?.forEach { it.delete() }
     } catch (e: Exception) { }
     try {
