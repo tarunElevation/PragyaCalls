@@ -202,4 +202,5 @@ val HI_TEXT: Map<String, String> = mapOf(
     "Photo saved" to "फ़ोटो सेव हो गई",
     "Could not save. Check internet." to "सेव नहीं हुआ। इंटरनेट जाँचें।",
     "Remove my photo" to "मेरी फ़ोटो हटाएँ",
+    "Photo set by caller" to "फ़ोटो कॉलर ने लगाई है",
 )

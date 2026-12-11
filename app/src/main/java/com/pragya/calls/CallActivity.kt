@@ -125,6 +125,7 @@ fun CallScreen(onClose: () -> Unit) {
     var contactName by remember { mutableStateOf<String?>(null) }
     var lastNumber by remember { mutableStateOf("") }
     var photo by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    var byCaller by remember { mutableStateOf(false) }
     val number = call?.details?.handle?.schemeSpecificPart ?: ""
 
     LaunchedEffect(number) {
@@ -132,6 +133,7 @@ fun CallScreen(onClose: () -> Unit) {
             lastNumber = number
             contactName = withContext(Dispatchers.IO) { Util.lookupName(ctx, number) }
             photo = withContext(Dispatchers.IO) { loadPhotoX(ctx, number) }
+            byCaller = photo != null && contactName == null && withContext(Dispatchers.IO) { pragyaPhotoOnly(ctx, number) }
         }
     }
     LaunchedEffect(state) {
@@ -221,6 +223,7 @@ fun CallScreen(onClose: () -> Unit) {
                     },
                     contentAlignment = Alignment.Center
                 ) { ContactPhoto(photo, title, 96.dp, Modifier.scale(scale)) }
+                if (byCaller) Text(L("Photo set by caller"), fontSize = 11.sp, color = s.onSurfaceVariant)
                 Spacer(Modifier.height(14.dp))
                 Text(title, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 1)
                 if (contactName != null) {

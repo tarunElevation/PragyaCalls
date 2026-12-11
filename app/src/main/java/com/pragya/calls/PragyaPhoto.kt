@@ -81,6 +81,7 @@ object MyPhoto {
 fun loadPragyaPhoto(ctx: Context, number: String): Bitmap? {
     val n = MyPhoto.num10(number)
     if (n.length != 10) return null
+    if (isSpam(ctx, number)) return null
     val dir = File(ctx.filesDir, "pragya_photos").apply { mkdirs() }
     val f = File(dir, "$n.jpg")
     val miss = File(dir, "$n.none")
@@ -100,4 +101,11 @@ fun loadPragyaPhoto(ctx: Context, number: String): Bitmap? {
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
         }
     } catch (_: Exception) { if (f.exists()) BitmapFactory.decodeFile(f.path) else null }
+}
+
+fun pragyaPhotoOnly(ctx: Context, number: String): Boolean {
+    val n = MyPhoto.num10(number)
+    if (n.length != 10) return false
+    if (File(File(ctx.filesDir, "wa_photos_num"), "$n.png").exists()) return false
+    return File(File(ctx.filesDir, "pragya_photos"), "$n.jpg").exists()
 }
