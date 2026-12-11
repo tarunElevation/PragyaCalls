@@ -317,6 +317,7 @@ fun AppRoot(
     UpdateGate()
     OnboardingGate()
     FirstRunGate()
+    FirstRunGate()
     LocationConsentDialog()
     Scaffold(
         topBar = { TopBar(isDarkNow()) { ThemePrefs.set(ctx, it) } },
