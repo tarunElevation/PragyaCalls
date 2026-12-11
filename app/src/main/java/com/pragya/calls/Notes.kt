@@ -20,7 +20,7 @@ fun CallNoteBox(number: String) {
     OutlinedTextField(
         value = note,
         onValueChange = { note = it; sp.edit().putString(key, it).apply() },
-        label = { Text("\u270D Call note") },
+        label = { Text(L("\u270D Call note")) },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         maxLines = 4

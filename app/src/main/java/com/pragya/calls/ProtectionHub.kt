@@ -136,9 +136,9 @@ fun ProtectionHub() {
                     Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text("How protection works", fontWeight = FontWeight.Bold)
+                    Text(L("How protection works"), fontWeight = FontWeight.Bold)
                     Text(
-                        "\u2022 Whitelisted numbers always ring.\n" +
+                        L("\u2022 Whitelisted numbers always ring.\n") +
                             "\u2022 Block list and spam reports are rejected (if their switch is on).\n" +
                             "\u2022 Block unknown also rejects numbers not in your contacts.\n" +
                             "\u2022 Silence foreign mutes calls from outside +91.\n" +

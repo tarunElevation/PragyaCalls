@@ -39,7 +39,7 @@ fun ShieldBanner(screeningEnabled: Boolean, lastCheck: Long) {
             ) { Text(if (screeningEnabled) "\uD83D\uDEE1\uFE0F" else "\u26A0\uFE0F", fontSize = 34.sp) }
             Spacer(Modifier.width(14.dp))
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("PRAGYA SHIELD", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(L("PRAGYA SHIELD"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 Text(
                     if (screeningEnabled) "\u2714 Your phone is protected" else "\u26A0 Protection is off",
                     fontSize = 15.sp, fontWeight = FontWeight.Bold,
@@ -52,10 +52,10 @@ fun ShieldBanner(screeningEnabled: Boolean, lastCheck: Long) {
                 Box(
                     Modifier.clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.12f))
                         .padding(horizontal = 8.dp, vertical = 2.dp)
-                ) { Text("\uD83D\uDD52 " + lastText, color = soft, fontSize = 11.sp) }
+                ) { Text(L("\uD83D\uDD52 ") + lastText, color = soft, fontSize = 11.sp) }
             }
         }
-        Text("Never share OTP, UPI PIN, CVV or passwords on a call.", color = soft, fontSize = 10.sp)
+        Text(L("Never share OTP, UPI PIN, CVV or passwords on a call."), color = soft, fontSize = 10.sp)
     }
 }
 

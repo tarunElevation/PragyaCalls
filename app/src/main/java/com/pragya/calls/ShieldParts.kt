@@ -28,7 +28,7 @@ fun ShieldNumberDialog(
     val cs = MaterialTheme.colorScheme
     AlertDialog(
         onDismissRequest = onClose,
-        confirmButton = { TextButton(onClick = onClose) { Text("Done") } },
+        confirmButton = { TextButton(onClick = onClose) { Text(L("Done")) } },
         title = { Text(title) },
         text = {
             Column(
@@ -41,20 +41,20 @@ fun ShieldNumberDialog(
                     onValueChange = { text = it.take(24) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    label = { Text("Phone number") }
+                    label = { Text(L("Phone number")) }
                 )
                 Button(
                     onClick = { onChange(numbers + text.trim()); text = "" },
                     enabled = shieldKey(text).length >= 7,
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("Add") }
+                ) { Text(L("Add")) }
                 if (numbers.isEmpty()) {
-                    Text("No numbers saved yet.", color = cs.onSurfaceVariant)
+                    Text(L("No numbers saved yet."), color = cs.onSurfaceVariant)
                 }
                 numbers.sorted().forEach { n ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(n, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { onChange(numbers - n) }) { Text("Remove") }
+                        TextButton(onClick = { onChange(numbers - n) }) { Text(L("Remove")) }
                     }
                 }
             }

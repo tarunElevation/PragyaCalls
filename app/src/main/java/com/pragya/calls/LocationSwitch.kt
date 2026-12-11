@@ -26,8 +26,8 @@ fun LocationSwitch() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Share location during call", fontSize = 16.sp, color = sc.onBackground)
-            Text("Only your choice is saved for now; location is not sent", fontSize = 12.sp, color = sc.onSurfaceVariant)
+            Text(L("Share location during call"), fontSize = 16.sp, color = sc.onBackground)
+            Text(L("Only your choice is saved for now; location is not sent"), fontSize = 12.sp, color = sc.onSurfaceVariant)
         }
         Switch(
             checked = on,

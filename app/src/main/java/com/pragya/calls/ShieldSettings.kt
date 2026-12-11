@@ -39,8 +39,8 @@ fun ShieldSettingsCard(
                 ShIcon("\u2699\uFE0F", Color(0xFF7B4FD6))
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text("Protection settings", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("Customize your security preferences", fontSize = 11.sp, color = cs.onSurfaceVariant)
+                    Text(L("Protection settings"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(L("Customize your security preferences"), fontSize = 11.sp, color = cs.onSurfaceVariant)
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -65,11 +65,11 @@ fun ShieldSettingsCard(
                 }
             }
             Text(
-                "Block unknown needs the Contacts permission. Silence foreign needs Android 10 or newer.",
+                L("Block unknown needs the Contacts permission. Silence foreign needs Android 10 or newer."),
                 fontSize = 10.sp, color = cs.onSurfaceVariant
             )
             OutlinedButton(onClick = onWhitelist, modifier = Modifier.fillMaxWidth().height(40.dp)) {
-                Text("Whitelist ($whiteCount)")
+                Text(L("Whitelist ($whiteCount)"))
             }
         }
     }

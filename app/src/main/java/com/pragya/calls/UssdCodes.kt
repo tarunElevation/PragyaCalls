@@ -41,10 +41,10 @@ fun UssdCodesCard() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Dialpad, contentDescription = null, tint = cs.primary)
                 Spacer(Modifier.width(10.dp))
-                Text("Useful USSD codes (India)", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text(L("Useful USSD codes (India)"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
             }
             Text(
-                "Tap a code to open the dialer. You press call yourself.",
+                L("Tap a code to open the dialer. You press call yourself."),
                 fontSize = 12.sp, color = cs.onSurfaceVariant
             )
             USSD_LIST.forEach { (code, use) ->
@@ -68,11 +68,11 @@ fun UssdCodesCard() {
                 }
             }
             Text(
-                "Never dial a code that a stranger tells you on a call. Some codes forward your calls to them.",
+                L("Never dial a code that a stranger tells you on a call. Some codes forward your calls to them."),
                 fontSize = 12.sp, color = cs.error
             )
             Text(
-                "Not every bank or operator supports every code, and codes can change. If one fails, use your operator's app.",
+                L("Not every bank or operator supports every code, and codes can change. If one fails, use your operator's app."),
                 fontSize = 11.sp, color = cs.onSurfaceVariant
             )
         }

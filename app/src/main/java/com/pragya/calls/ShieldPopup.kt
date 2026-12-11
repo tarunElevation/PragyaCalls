@@ -58,12 +58,12 @@ fun ShieldPopup(
             elevation = CardDefaults.cardElevation(8.dp)
         ) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("\uD83D\uDEE1 Pragya Shield", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D5B))
+                Text(L("\uD83D\uDEE1 Pragya Shield"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D5B))
                 if (suspicious) {
-                    Text("\u26A0 This number may be spam", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC62828))
+                    Text(L("\u26A0 This number may be spam"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC62828))
                     val reason = warn ?: if (spam) "You reported this number as spam before" else "Numbers starting with 140 are usually telemarketing calls"
                     Text(reason, fontSize = 13.sp, color = dark)
-                    if (community >= 1) Text("\uD83D\uDC65 $community community reports", fontSize = 12.sp, color = dark)
+                    if (community >= 1) Text(L("\uD83D\uDC65 $community community reports"), fontSize = 12.sp, color = dark)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = {
@@ -77,8 +77,8 @@ fun ShieldPopup(
                                 onBlocked()
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE5484D))
-                        ) { Text("Block", color = Color.White) }
-                        OutlinedButton(onClick = { visible = false }) { Text("Ignore", color = dark) }
+                        ) { Text(L("Block"), color = Color.White) }
+                        OutlinedButton(onClick = { visible = false }) { Text(L("Ignore"), color = dark) }
                     }
                 } else {
                     Text(
@@ -86,7 +86,7 @@ fun ShieldPopup(
                         else "\u2754 Unknown number — no spam signs found",
                         fontSize = 13.sp, color = dark
                     )
-                    Text("Never share OTP, UPI PIN, CVV or password with anyone.", fontSize = 11.sp, color = Color(0xFF555555))
+                    Text(L("Never share OTP, UPI PIN, CVV or password with anyone."), fontSize = 11.sp, color = Color(0xFF555555))
                 }
             }
         }

@@ -90,9 +90,9 @@ fun AppLockGate() {
         ) {
             Box(Modifier.fillMaxSize().background(Color(0xFF0E1015)), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("PragyaCalls is locked", fontSize = 20.sp, color = Color.White)
+                    Text(L("PragyaCalls is locked"), fontSize = 20.sp, color = Color.White)
                     Spacer(Modifier.height(20.dp))
-                    Button(onClick = { ask() }) { Text("Unlock") }
+                    Button(onClick = { ask() }) { Text(L("Unlock")) }
                 }
             }
         }

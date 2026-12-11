@@ -53,7 +53,7 @@ fun CallerProtectionCard(
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             Text(
-                "🛡 Pragya Shield",
+                L("🛡 Pragya Shield"),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = cs.primary
@@ -69,7 +69,7 @@ fun CallerProtectionCard(
 
             if (spam) {
                 Text(
-                    "This number was reported locally. It is not a community-wide verification.",
+                    L("This number was reported locally. It is not a community-wide verification."),
                     fontSize = 11.sp,
                     color = cs.onSurfaceVariant
                 )

@@ -36,13 +36,13 @@ fun ShieldCheckerCard() {
                 ShIcon("\uD83D\uDD0D", Color(0xFF7B4FD6))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Smart number checker", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("Checks your lists on this phone", fontSize = 11.sp, color = cs.onSurfaceVariant)
+                    Text(L("Smart number checker"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(L("Checks your lists on this phone"), fontSize = 11.sp, color = cs.onSurfaceVariant)
                 }
                 Box(
                     Modifier.clip(RoundedCornerShape(10.dp)).background(cs.primary.copy(alpha = 0.12f))
                         .padding(horizontal = 8.dp, vertical = 2.dp)
-                ) { Text("Offline", fontSize = 10.sp, color = cs.primary) }
+                ) { Text(L("Offline"), fontSize = 10.sp, color = cs.primary) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BasicTextField(
@@ -57,7 +57,7 @@ fun ShieldCheckerCard() {
                         .padding(horizontal = 14.dp),
                     decorationBox = { inner ->
                         Box(contentAlignment = Alignment.CenterStart) {
-                            if (number.isEmpty()) Text("Enter phone number\u2026", fontSize = 14.sp, color = cs.onSurfaceVariant)
+                            if (number.isEmpty()) Text(L("Enter phone number\u2026"), fontSize = 14.sp, color = cs.onSurfaceVariant)
                             inner()
                         }
                     }
@@ -67,14 +67,14 @@ fun ShieldCheckerCard() {
                     onClick = { info = lookupNumber(ctx, number) },
                     modifier = Modifier.height(44.dp),
                     contentPadding = PaddingValues(horizontal = 18.dp)
-                ) { Text("Check") }
+                ) { Text(L("Check")) }
             }
             info?.let { r ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("\uD83D\uDC64 " + (r.name ?: "Unknown (not saved)"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("\uD83D\uDCCD " + (r.place ?: "Location unknown"), fontSize = 13.sp, color = cs.onSurfaceVariant)
+                    Text(L("\uD83D\uDC64 ") + (r.name ?: "Unknown (not saved)"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(L("\uD83D\uDCCD ") + (r.place ?: "Location unknown"), fontSize = 13.sp, color = cs.onSurfaceVariant)
                     Text(
-                        "\uD83D\uDCF6 " + (r.carrier?.let { "Probable: $it (may have changed)" } ?: "Carrier unknown"),
+                        L("\uD83D\uDCF6 ") + (r.carrier?.let { "Probable: $it (may have changed)" } ?: "Carrier unknown"),
                         fontSize = 13.sp,
                         color = cs.onSurfaceVariant
                     )
@@ -87,7 +87,7 @@ fun ShieldCheckerCard() {
                         fontSize = 13.sp,
                         color = if (r.spam || r.warning != null) cs.error else cs.onSurface
                     )
-                    Text("Estimated from number pattern, identity not verified.", fontSize = 11.sp, color = cs.onSurfaceVariant)
+                    Text(L("Estimated from number pattern, identity not verified."), fontSize = 11.sp, color = cs.onSurfaceVariant)
                 }
             }
         }

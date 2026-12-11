@@ -110,11 +110,11 @@ fun RecordingsDialog(number: String, title: String, onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-        title = { Text("Recordings") },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(L("Close")) } },
+        title = { Text(L("Recordings")) },
         text = {
             if (files.isEmpty()) {
-                Text("No recordings yet")
+                Text(L("No recordings yet"))
             } else {
                 LazyColumn(Modifier.heightIn(max = 380.dp)) {
                     items(files) { f ->

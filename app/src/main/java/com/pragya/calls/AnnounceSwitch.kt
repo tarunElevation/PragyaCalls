@@ -27,8 +27,8 @@ fun AnnounceSwitch() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Call announcer", fontSize = 16.sp, color = sc.onBackground)
-            Text("Speak the saved name when a call comes in", fontSize = 12.sp, color = sc.onSurfaceVariant)
+            Text(L("Call announcer"), fontSize = 16.sp, color = sc.onBackground)
+            Text(L("Speak the saved name when a call comes in"), fontSize = 12.sp, color = sc.onSurfaceVariant)
         }
         Switch(
             checked = on,

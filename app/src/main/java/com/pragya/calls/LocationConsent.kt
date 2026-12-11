@@ -26,21 +26,21 @@ fun LocationConsentDialog() {
     if (!show) return
     AlertDialog(
         onDismissRequest = { },
-        title = { Text("Location during call") },
-        text = { Text("Your location will be shown to the person you call if they have Pragya Calls. It is shared only during the call.") },
+        title = { Text(L("Location during call")) },
+        text = { Text(L("Your location will be shown to the person you call if they have Pragya Calls. It is shared only during the call.")) },
         confirmButton = {
             TextButton(onClick = {
                 LocationConsent.markShown(ctx)
                 LocationConsent.setEnabled(ctx, true)
                 show = false
-            }) { Text("Allow") }
+            }) { Text(L("Allow")) }
         },
         dismissButton = {
             TextButton(onClick = {
                 LocationConsent.markShown(ctx)
                 LocationConsent.setEnabled(ctx, false)
                 show = false
-            }) { Text("Not now") }
+            }) { Text(L("Not now")) }
         }
     )
 }

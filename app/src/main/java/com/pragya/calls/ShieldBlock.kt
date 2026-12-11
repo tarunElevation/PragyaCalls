@@ -28,11 +28,11 @@ fun ShieldBlockCard(blocked: Set<String>, onOpen: () -> Unit) {
                 ShIcon("\uD83D\uDEAB", Color(0xFFE53935))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("My block list", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(L("My block list"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Text(blocked.size.toString() + " saved", fontSize = 11.sp, color = cs.onSurfaceVariant)
                 }
                 TextButton(onClick = onOpen, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                    Text("View all", fontSize = 12.sp)
+                    Text(L("View all"), fontSize = 12.sp)
                 }
             }
             if (top.isNotEmpty()) {
@@ -48,7 +48,7 @@ fun ShieldBlockCard(blocked: Set<String>, onOpen: () -> Unit) {
                     }
                 }
             }
-            Button(onClick = onOpen, modifier = Modifier.fillMaxWidth().height(40.dp)) { Text("+ Block number") }
+            Button(onClick = onOpen, modifier = Modifier.fillMaxWidth().height(40.dp)) { Text(L("+ Block number")) }
         }
     }
 }

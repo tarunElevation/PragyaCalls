@@ -221,18 +221,18 @@ fun UpdateGate() {
             },
             dismissButton = {
                 TextButton(enabled = !busy, onClick = { gateDismissed.value = true }) {
-                    Text("Later")
+                    Text(L("Later"))
                 }
             }
         )
     } else if (message != null) {
         AlertDialog(
             onDismissRequest = { gateDismissed.value = true },
-            title = { Text("PragyaCalls Update Check") },
+            title = { Text(L("PragyaCalls Update Check")) },
             text = { Text(message) },
             confirmButton = {
                 TextButton(onClick = { gateDismissed.value = true }) {
-                    Text("OK")
+                    Text(L("OK"))
                 }
             }
         )

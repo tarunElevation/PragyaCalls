@@ -106,7 +106,7 @@ fun CallSummaryScreenOld(name: String, number: String, seconds: Long, onClose: (
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Call ended", fontSize = 16.sp, fontWeight = FontWeight.Black, color = s.onSurfaceVariant)
+            Text(L("Call ended"), fontSize = 16.sp, fontWeight = FontWeight.Black, color = s.onSurfaceVariant)
             Box(Modifier.size(40.dp).clip(CircleShape).clickable { onClose() }, contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
                     val w = 3.dp.toPx()
@@ -115,7 +115,7 @@ fun CallSummaryScreenOld(name: String, number: String, seconds: Long, onClose: (
                     drawArc(color = ringBg, startAngle = 0f, sweepAngle = 360f, useCenter = false, topLeft = tl, size = sz, style = Stroke(w))
                     drawArc(color = ringColor, startAngle = -90f, sweepAngle = 360f * progress.value, useCenter = false, topLeft = tl, size = sz, style = Stroke(w, cap = StrokeCap.Round))
                 }
-                Text("\u2715", fontSize = 18.sp, fontWeight = FontWeight.Black, color = s.onBackground)
+                Text(L("\u2715"), fontSize = 18.sp, fontWeight = FontWeight.Black, color = s.onBackground)
             }
         }
 
@@ -137,11 +137,11 @@ fun CallSummaryScreenOld(name: String, number: String, seconds: Long, onClose: (
             Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(s.background).padding(10.dp)) {
-                    Text("Duration", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = s.onSurfaceVariant)
+                    Text(L("Duration"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = s.onSurfaceVariant)
                     Text(durText, fontSize = 16.sp, fontWeight = FontWeight.Black, color = s.onBackground)
                 }
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(s.background).padding(10.dp)) {
-                    Text("Time", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = s.onSurfaceVariant)
+                    Text(L("Time"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = s.onSurfaceVariant)
                     Text(endTime, fontSize = 16.sp, fontWeight = FontWeight.Black, color = s.onBackground)
                 }
             }
@@ -160,7 +160,7 @@ fun CallSummaryScreenOld(name: String, number: String, seconds: Long, onClose: (
                     onClose()
                 },
             contentAlignment = Alignment.Center
-        ) { Text("\uD83D\uDCDE  Call again", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black) }
+        ) { Text(L("\uD83D\uDCDE  Call again"), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black) }
 
         Spacer(Modifier.height(12.dp))
 
@@ -207,7 +207,7 @@ fun CallSummaryScreen(name: String, number: String, seconds: Long, onClose: () -
             .verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 22.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Call ended", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB0B0B8))
+            Text(L("Call ended"), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB0B0B8))
             Box(Modifier.size(40.dp).clip(CircleShape).clickable { onClose() }, contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
                     val w = 3.dp.toPx()
@@ -216,7 +216,7 @@ fun CallSummaryScreen(name: String, number: String, seconds: Long, onClose: () -
                     drawArc(color = ringBg, startAngle = 0f, sweepAngle = 360f, useCenter = false, topLeft = tl, size = sz, style = Stroke(w))
                     drawArc(color = ringColor, startAngle = -90f, sweepAngle = 360f * progress.value, useCenter = false, topLeft = tl, size = sz, style = Stroke(w, cap = StrokeCap.Round))
                 }
-                Text("\u2715", fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(L("\u2715"), fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
             }
         }
 
@@ -245,15 +245,15 @@ fun CallSummaryScreen(name: String, number: String, seconds: Long, onClose: () -
                     modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xFF2A2A34))
                         .padding(horizontal = 14.dp, vertical = 4.dp))
             }
-            areaOf(number)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 13.sp, color = Color(0xFFB0B0B8), modifier = Modifier.padding(top = 6.dp)) }
+            areaOf(number)?.let { a -> Text(L("\uD83D\uDCCD ") + a, fontSize = 13.sp, color = Color(0xFFB0B0B8), modifier = Modifier.padding(top = 6.dp)) }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(Color(0xFF2A2A34)).padding(12.dp)) {
-                    Text("Duration", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB0B0B8))
+                    Text(L("Duration"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB0B0B8))
                     Text(durText, fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White)
                 }
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(Color(0xFF2A2A34)).padding(12.dp)) {
-                    Text("Time", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB0B0B8))
+                    Text(L("Time"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB0B0B8))
                     Text(endTime, fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White)
                 }
             }
@@ -275,7 +275,7 @@ fun CallSummaryScreen(name: String, number: String, seconds: Long, onClose: () -
                     onClose()
                 },
             contentAlignment = Alignment.Center
-        ) { Text("\uD83D\uDCDE  Call again", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black) }
+        ) { Text(L("\uD83D\uDCDE  Call again"), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black) }
 
         Spacer(Modifier.height(12.dp))
 

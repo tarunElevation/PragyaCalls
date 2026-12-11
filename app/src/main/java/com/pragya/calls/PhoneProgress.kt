@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.sp
 fun PhoneProgress(progress: Int) {
     if (progress < 0) {
         Column {
-            Text("DOWNLOADING...")
+            Text(L("DOWNLOADING..."))
             LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
         }
         return
@@ -61,7 +61,7 @@ fun PhoneProgress(progress: Int) {
                 .background(Color(0xFF7B4FD6))
         )
         Text(
-            "$p%",
+            L("$p%"),
             modifier = Modifier.offset(x = lx, y = 50.dp).width(lab),
             textAlign = TextAlign.Center,
             fontSize = 14.sp,

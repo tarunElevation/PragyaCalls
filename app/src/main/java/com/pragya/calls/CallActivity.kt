@@ -227,10 +227,10 @@ fun CallScreen(onClose: () -> Unit) {
                     Text(lastNumber, fontSize = 14.sp, color = s.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(4.dp))
-                if (contactName == null && lastNumber.isNotEmpty()) Text("\u2753 Unknown number", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
+                if (contactName == null && lastNumber.isNotEmpty()) Text(L("\u2753 Unknown number"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
                 callWarning(lastNumber)?.let { w -> Text(w, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFA000)) }
                 ScamTip(contactName == null && lastNumber.isNotEmpty())
-                areaOf(lastNumber)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 14.sp, color = s.onSurfaceVariant) }
+                areaOf(lastNumber)?.let { a -> Text(L("\uD83D\uDCCD ") + a, fontSize = 14.sp, color = s.onSurfaceVariant) }
                 Text(status + (if (spamTick >= 0 && isSpam(ctx, number)) "  \u26A0 Spam" else ""), fontSize = 18.sp, color = s.onSurfaceVariant)
                 ChatRow(lastNumber)
                 Spacer(Modifier.height(18.dp))
@@ -418,9 +418,9 @@ fun MoreMenu(items: List<Pair<String, () -> Unit>>) {
                         )
                     },
                 contentAlignment = Alignment.Center
-            ) { Text("\u22EE", fontSize = 28.sp, color = sc.onSurfaceVariant) }
+            ) { Text(L("\u22EE"), fontSize = 28.sp, color = sc.onSurfaceVariant) }
             Spacer(Modifier.height(6.dp))
-            Text("More", fontSize = 12.sp, color = sc.onBackground)
+            Text(L("More"), fontSize = 12.sp, color = sc.onBackground)
         }
         androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             items.forEach { (label, act) ->
@@ -445,8 +445,8 @@ fun AutoRecordSwitch() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Auto record all calls", fontSize = 16.sp, color = sc.onBackground)
-            Text("Starts with a beep when a call connects", fontSize = 12.sp, color = sc.onSurfaceVariant)
+            Text(L("Auto record all calls"), fontSize = 16.sp, color = sc.onBackground)
+            Text(L("Starts with a beep when a call connects"), fontSize = 12.sp, color = sc.onSurfaceVariant)
         }
         androidx.compose.material3.Switch(
             checked = on,

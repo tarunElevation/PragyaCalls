@@ -67,13 +67,13 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         Avatar("P", 96.dp)
         Spacer(Modifier.height(8.dp))
-        Text("PragyaCalls", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
-        Text("Version $ver", fontSize = 14.sp, color = s.onSurfaceVariant)
+        Text(L("PragyaCalls"), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
+        Text(L("Version $ver"), fontSize = 14.sp, color = s.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
         Button(
             onClick = { launchTaru(ctx, "home") }, shape = RoundedCornerShape(28.dp),
             modifier = Modifier.fillMaxWidth().height(56.dp)
-        ) { Text("🔁 TARU Transfer", fontSize = 16.sp) }
+        ) { Text(L("🔁 TARU Transfer"), fontSize = 16.sp) }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TaruFeature("✅", "Select & Share", Modifier.weight(1f)) { launchTaru(ctx, "select_share") }
@@ -87,7 +87,7 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
             Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(s.surfaceVariant).padding(18.dp)
         ) {
             Text(
-                "📞 Call screen with Accept / Decline\n🕘 Recents with filters\n👤 Contacts with search\n🔢 Keypad with DTMF\n🎤 Mute · 🔊 Speaker · ⏸ Hold",
+                L("📞 Call screen with Accept / Decline\n🕘 Recents with filters\n👤 Contacts with search\n🔢 Keypad with DTMF\n🎤 Mute · 🔊 Speaker · ⏸ Hold"),
                 color = s.onSurfaceVariant,
                 fontSize = 15.sp,
                 lineHeight = 26.sp
@@ -95,10 +95,10 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
         if (isDefault) {
-            Text("✅ Default dialer", color = s.primary, fontSize = 15.sp)
+            Text(L("✅ Default dialer"), color = s.primary, fontSize = 15.sp)
         } else {
             Text(
-                "Set as default dialer",
+                L("Set as default dialer"),
                 color = s.primary,
                 fontSize = 15.sp,
                 modifier = Modifier.clickable { onSetDefault() }.padding(8.dp)
@@ -109,8 +109,9 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
             onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/+ZTPKdvtRXy44MzNl")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF229ED9), contentColor = androidx.compose.ui.graphics.Color.White)
-        ) { Text("✈ JOIN TELEGRAM", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+        ) { Text(L("✈ JOIN TELEGRAM"), fontSize = 16.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(16.dp))
+        LanguageCard()
         YoutubeHelpCard()
         Spacer(Modifier.height(16.dp))
         NativeAdCard()
@@ -124,7 +125,7 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         LocationSwitch()
         Spacer(Modifier.height(16.dp))
         Text(
-            "Created by T@run Chauhan", fontSize = 16.sp,
+            L("Created by T@run Chauhan"), fontSize = 16.sp,
             fontWeight = FontWeight.Medium, color = s.onBackground
         )
     }

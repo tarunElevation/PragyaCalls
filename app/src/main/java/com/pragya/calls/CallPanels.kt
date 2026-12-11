@@ -96,7 +96,7 @@ fun ActivePanel(
                         contentAlignment = Alignment.Center
                     ) { Icon(Icons.Filled.CallEnd, "End", tint = Color.White, modifier = Modifier.size(30.dp)) }
                     Spacer(Modifier.height(6.dp))
-                    Text("End", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Text(L("End"), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 }
             }
         }
@@ -104,8 +104,8 @@ fun ActivePanel(
     link?.let { l ->
         AlertDialog(
             onDismissRequest = { link = null },
-            confirmButton = { TextButton(onClick = { VideoCall.join(ctx, l); link = null }) { Text("Join") } },
-            text = { Text("Video call link sent") }
+            confirmButton = { TextButton(onClick = { VideoCall.join(ctx, l); link = null }) { Text(L("Join")) } },
+            text = { Text(L("Video call link sent")) }
         )
     }
 }
@@ -144,7 +144,7 @@ fun IncomingScreen(
                             Icon(Icons.Filled.CallEnd, "Decline", tint = Color.White, modifier = Modifier.size(26.dp))
                         }
                         Spacer(Modifier.height(4.dp))
-                        Text("Decline", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(L("Decline"), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.width(18.dp))
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -152,17 +152,17 @@ fun IncomingScreen(
                             Icon(Icons.Filled.Call, "Accept", tint = Color.White, modifier = Modifier.size(26.dp))
                         }
                         Spacer(Modifier.height(4.dp))
-                        Text("Accept", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(L("Accept"), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
             Spacer(Modifier.height(12.dp))
             ShieldPopup(number = number, contactName = contactName, modifier = Modifier.fillMaxWidth(), onBlocked = onBlocked)
             Spacer(Modifier.height(12.dp))
-            if (contactName == null && number.isNotEmpty()) Text("\u2753 Unknown number", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
+            if (contactName == null && number.isNotEmpty()) Text(L("\u2753 Unknown number"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
             callWarning(number)?.let { w -> Text(w, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFA000)) }
             ScamTip(contactName == null && number.isNotEmpty())
-            areaOf(number)?.let { a -> Text("\uD83D\uDCCD " + a, fontSize = 14.sp, color = Color(0xFFBDBDBD)) }
+            areaOf(number)?.let { a -> Text(L("\uD83D\uDCCD ") + a, fontSize = 14.sp, color = Color(0xFFBDBDBD)) }
             ChatRow(number)
         }
     }

@@ -193,13 +193,13 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
         if (part == 4) { Item2("📤", "Share") { doShare() } } else if (part == 3) Box {
             Item2("\u22EE", "More") { moreOpen = true }
             DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
-                DropdownMenuItem(text = { Text("QR code") }, onClick = { moreOpen = false; showQr = true })
+                DropdownMenuItem(text = { Text(L("QR code")) }, onClick = { moreOpen = false; showQr = true })
             }
         } else if (part == 0 || part == 2) Box {
             Item2("\u22EE", "More") { moreOpen = true }
             DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
-                DropdownMenuItem(text = { Text("Share") }, onClick = { moreOpen = false; doShare() })
-                DropdownMenuItem(text = { Text("QR code") }, onClick = { moreOpen = false; showQr = true })
+                DropdownMenuItem(text = { Text(L("Share")) }, onClick = { moreOpen = false; doShare() })
+                DropdownMenuItem(text = { Text(L("QR code")) }, onClick = { moreOpen = false; showQr = true })
             }
         }
         
@@ -208,20 +208,20 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
     if (showEdit) {
         AlertDialog(
             onDismissRequest = { showEdit = false },
-            title = { Text("Edit contact") },
+            title = { Text(L("Edit contact")) },
             text = {
                 Column {
-                    OutlinedTextField(value = eName, onValueChange = { eName = it }, label = { Text("Name") }, singleLine = true)
+                    OutlinedTextField(value = eName, onValueChange = { eName = it }, label = { Text(L("Name")) }, singleLine = true)
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(value = eNum, onValueChange = { eNum = it }, label = { Text("Number") }, singleLine = true)
+                    OutlinedTextField(value = eNum, onValueChange = { eNum = it }, label = { Text(L("Number")) }, singleLine = true)
 Spacer(Modifier.height(8.dp))
-OutlinedTextField(value = eIg, onValueChange = { eIg = it }, label = { Text("Instagram ID") }, singleLine = true)
+OutlinedTextField(value = eIg, onValueChange = { eIg = it }, label = { Text(L("Instagram ID")) }, singleLine = true)
 Spacer(Modifier.height(8.dp))
-OutlinedTextField(value = eFb, onValueChange = { eFb = it }, label = { Text("Facebook ID") }, singleLine = true)
+OutlinedTextField(value = eFb, onValueChange = { eFb = it }, label = { Text(L("Facebook ID")) }, singleLine = true)
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(value = eEm, onValueChange = { eEm = it }, label = { Text("Email") }, singleLine = true)
+                    OutlinedTextField(value = eEm, onValueChange = { eEm = it }, label = { Text(L("Email")) }, singleLine = true)
                     Spacer(Modifier.height(8.dp))
-                    androidx.compose.material3.OutlinedButton(onClick = { photoPick.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text("Change photo") }
+                    androidx.compose.material3.OutlinedButton(onClick = { photoPick.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text(L("Change photo")) }
                 }
             },
             confirmButton = {
@@ -233,22 +233,22 @@ ctxS.getSharedPreferences("pragya_social", 0).edit().putString("ig_" + c.id, eIg
                             run { savedName = eName.trim(); Toast.makeText(ctx, "Saved", Toast.LENGTH_SHORT).show(); onSaved(eName.trim()) }
                         else Toast.makeText(ctx, "Could not save", Toast.LENGTH_SHORT).show()
                     }
-                }) { Text("Save") }
+                }) { Text(L("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showEdit = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showEdit = false }) { Text(L("Cancel")) } }
         )
     }
     if (showQr) {
         AlertDialog(
             onDismissRequest = { showQr = false },
-            confirmButton = { TextButton(onClick = { showQr = false }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { showQr = false }) { Text(L("Close")) } },
             title = { Text(c.name) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     val bmp = remember(c.id) { qrBitmap(vcard(c.name, numbers)) }
                     Image(bmp.asImageBitmap(), "QR", Modifier.size(240.dp))
                     Spacer(Modifier.height(8.dp))
-                    Text("Scan with camera to save this contact", fontSize = 12.sp, textAlign = TextAlign.Center)
+                    Text(L("Scan with camera to save this contact"), fontSize = 12.sp, textAlign = TextAlign.Center)
                 }
             }
         )
@@ -256,7 +256,7 @@ ctxS.getSharedPreferences("pragya_social", 0).edit().putString("ig_" + c.id, eIg
     if (showDel) {
         AlertDialog(
             onDismissRequest = { showDel = false },
-            title = { Text("Delete contact?") },
+            title = { Text(L("Delete contact?")) },
             text = { Text(c.name + " will be removed from your phone.") },
             confirmButton = {
                 TextButton(onClick = {
@@ -273,9 +273,9 @@ ctxS.getSharedPreferences("pragya_social", 0).edit().putString("ig_" + c.id, eIg
                             }
                         } catch (e: Exception) { Toast.makeText(ctx, "Failed: " + e.message, Toast.LENGTH_LONG).show() }
                     }
-                }) { Text("Delete") }
+                }) { Text(L("Delete")) }
             },
-            dismissButton = { TextButton(onClick = { showDel = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDel = false }) { Text(L("Cancel")) } }
         )
     }
 }

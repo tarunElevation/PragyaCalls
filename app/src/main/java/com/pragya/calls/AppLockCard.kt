@@ -41,8 +41,8 @@ fun AppLockCard() {
         colors = CardDefaults.cardColors(containerColor = s.surfaceVariant)
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text("App Lock", fontSize = 16.sp, color = s.onSurface)
-            Text("Ask for identity when opening PragyaCalls. Incoming calls are never locked.", fontSize = 12.sp, color = s.onSurfaceVariant)
+            Text(L("App Lock"), fontSize = 16.sp, color = s.onSurface)
+            Text(L("Ask for identity when opening PragyaCalls. Incoming calls are never locked."), fontSize = 12.sp, color = s.onSurfaceVariant)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Opt("None", "none", Modifier.weight(1f))

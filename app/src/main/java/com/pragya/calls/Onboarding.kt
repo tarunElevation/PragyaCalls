@@ -53,7 +53,7 @@ object Profile {
 @Composable
 private fun FeatureRow(text: String, color: Color) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("\u2714", fontSize = 16.sp, fontWeight = FontWeight.Black, color = color)
+        Text(L("\u2714"), fontSize = 16.sp, fontWeight = FontWeight.Black, color = color)
         Spacer(Modifier.width(10.dp))
         Text(text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
@@ -115,15 +115,15 @@ fun OnboardingGate() {
         Surface(Modifier.fillMaxSize(), color = s.background) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
                 Spacer(Modifier.height(24.dp))
-                Text("Welcome to Pragya Calls", fontSize = 26.sp, fontWeight = FontWeight.Black, color = s.onBackground)
+                Text(L("Welcome to Pragya Calls"), fontSize = 26.sp, fontWeight = FontWeight.Black, color = s.onBackground)
                 Spacer(Modifier.height(6.dp))
-                Text("Set up your profile to get started", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = s.onSurfaceVariant)
+                Text(L("Set up your profile to get started"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = s.onSurfaceVariant)
                 Spacer(Modifier.height(20.dp))
 
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it; error = "" },
-                    label = { Text("Enter your name", fontWeight = FontWeight.Black) },
+                    label = { Text(L("Enter your name"), fontWeight = FontWeight.Black) },
                     textStyle = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Black),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -132,32 +132,32 @@ fun OnboardingGate() {
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it; error = "" },
-                    label = { Text("Enter your email ID", fontWeight = FontWeight.Black) },
+                    label = { Text(L("Enter your email ID"), fontWeight = FontWeight.Black) },
                     textStyle = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Black),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth()
                 )
                 TextButton(onClick = { pick("email") }) {
-                    Text("Pick email from this phone", fontWeight = FontWeight.Black)
+                    Text(L("Pick email from this phone"), fontWeight = FontWeight.Black)
                 }
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(
                     value = phone,
                     onValueChange = { phone = it },
-                    label = { Text("Enter your mobile number", fontWeight = FontWeight.Black) },
+                    label = { Text(L("Enter your mobile number"), fontWeight = FontWeight.Black) },
                     textStyle = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Black),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth()
                 )
                 TextButton(onClick = { pick("phone") }) {
-                    Text("Pick my number from this phone", fontWeight = FontWeight.Black)
+                    Text(L("Pick my number from this phone"), fontWeight = FontWeight.Black)
                 }
 
                 Spacer(Modifier.height(8.dp))
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(s.surfaceVariant).padding(14.dp)) {
-                    Text("Free for you", fontSize = 16.sp, fontWeight = FontWeight.Black, color = s.onSurfaceVariant)
+                    Text(L("Free for you"), fontSize = 16.sp, fontWeight = FontWeight.Black, color = s.onSurfaceVariant)
                     Spacer(Modifier.height(6.dp))
                     FeatureRow("Spam call warning", Color(0xFF2EB67D))
                     FeatureRow("Caller name from your contacts", Color(0xFF2EB67D))
@@ -168,7 +168,7 @@ fun OnboardingGate() {
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = agree, onCheckedChange = { agree = it; error = "" })
-                    Text("I agree to share my name and email with Pragya Calls", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(L("I agree to share my name and email with Pragya Calls"), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
 
                 if (error.isNotEmpty()) {
@@ -192,7 +192,7 @@ fun OnboardingGate() {
                     },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(16.dp)
-                ) { Text("Continue", fontSize = 18.sp, fontWeight = FontWeight.Black) }
+                ) { Text(L("Continue"), fontSize = 18.sp, fontWeight = FontWeight.Black) }
                 Spacer(Modifier.height(24.dp))
             }
         }

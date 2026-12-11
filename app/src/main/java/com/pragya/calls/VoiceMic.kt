@@ -99,18 +99,18 @@ fun MicButton(contacts: List<Contact>, onNumber: (String) -> Unit) {
     pending?.let { k ->
         AlertDialog(
             onDismissRequest = { pending = null },
-            title = { Text("Emergency") },
+            title = { Text(L("Emergency")) },
             text = { Text(if (k == "police") "Do you want me to call the police?" else "Do you want me to call an ambulance?") },
             confirmButton = {
-                TextButton(onClick = { pending = null; callNow(if (k == "police") "112" else "108") }) { Text("Yes, call") }
+                TextButton(onClick = { pending = null; callNow(if (k == "police") "112" else "108") }) { Text(L("Yes, call")) }
             },
             dismissButton = {
                 Row {
                     TextButton(onClick = {
                         val q = if (k == "police") "police station" else "hospital"
                         try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(q))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
-                    }) { Text("Map") }
-                    TextButton(onClick = { pending = null }) { Text("No") }
+                    }) { Text(L("Map")) }
+                    TextButton(onClick = { pending = null }) { Text(L("No")) }
                 }
             }
         )

@@ -131,13 +131,13 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "\u2190",
+                    L("\u2190"),
                     color = Color.White,
                     fontSize = 24.sp,
                     modifier = Modifier.clickable { onBack() }.padding(8.dp)
                 )
                 Text(
-                    "IN YOUR CONTACTS",
+                    L("IN YOUR CONTACTS"),
                     color = Color.White,
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center,
@@ -163,20 +163,20 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Phone", fontSize = 12.sp, color = s.onSurfaceVariant)
+                        Text(L("Phone"), fontSize = 12.sp, color = s.onSurfaceVariant)
                         Text(n, fontSize = 18.sp, color = s.onBackground)
                     }
-                    Text("\uD83D\uDCDE", fontSize = 22.sp)
+                    Text(L("\uD83D\uDCDE"), fontSize = 22.sp)
                 }
             }
         }
 
         // More info
         Card {
-            Text("More info", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, color = s.onBackground)
+            Text(L("More info"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, color = s.onBackground)
             Spacer(Modifier.height(6.dp))
             if (info.isEmpty()) {
-                Text("No extra info saved in this contact.", fontSize = 14.sp, color = s.onSurfaceVariant)
+                Text(L("No extra info saved in this contact."), fontSize = 14.sp, color = s.onSurfaceVariant)
             } else {
                 info.forEach { (k, v) ->
                     Text(k, fontSize = 12.sp, color = s.onSurfaceVariant)
@@ -188,14 +188,14 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
 
         // Email
         Card {
-            Text("Email", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, color = s.onBackground)
+            Text(L("Email"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, color = s.onBackground)
             Spacer(Modifier.height(6.dp))
             if (emails.isEmpty()) {
-                Text("No email saved.", fontSize = 14.sp, color = s.onSurfaceVariant)
+                Text(L("No email saved."), fontSize = 14.sp, color = s.onSurfaceVariant)
             } else {
                 emails.forEach { e ->
                     Text(
-                        "\u2709  " + e,
+                        L("\u2709  ") + e,
                         fontSize = 16.sp,
                         color = s.onBackground,
                         modifier = Modifier.fillMaxWidth().clickable { openUrl(ctx, "mailto:" + e) }.padding(vertical = 6.dp)
@@ -213,7 +213,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     WaLogo()
-                    Text("WhatsApp", fontSize = 12.sp, color = s.onBackground)
+                    Text(L("WhatsApp"), fontSize = 12.sp, color = s.onBackground)
                 }
                 Box(Modifier.width(1.dp).height(44.dp).background(s.onSurfaceVariant))
                 Column(
@@ -224,7 +224,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     IgLogo()
-                    Text("Instagram", fontSize = 12.sp, color = s.onBackground)
+                    Text(L("Instagram"), fontSize = 12.sp, color = s.onBackground)
                     Text(
                         if (ig.isBlank()) "Add ID" else "@" + ig + " \u270E",
                         fontSize = 11.sp,
@@ -238,17 +238,17 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     TgLogo()
-                    Text("Telegram", fontSize = 12.sp, color = s.onBackground)
+                    Text(L("Telegram"), fontSize = 12.sp, color = s.onBackground)
                 }
             }
         }
 
         // Call history
         Card {
-            Text("Call History", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, color = s.onBackground)
+            Text(L("Call History"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, color = s.onBackground)
             Spacer(Modifier.height(6.dp))
             if (log.isEmpty()) {
-                Text("No calls yet.", fontSize = 14.sp, color = s.onSurfaceVariant)
+                Text(L("No calls yet."), fontSize = 14.sp, color = s.onSurfaceVariant)
             } else {
                 log.forEach { e ->
                     val type = when (e.type) { 1 -> "Incoming"; 2 -> "Outgoing"; 3 -> "Missed"; else -> "Other" }
@@ -267,7 +267,7 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
     if (showIg) {
         AlertDialog(
             onDismissRequest = { showIg = false },
-            title = { Text("Instagram username") },
+            title = { Text(L("Instagram username")) },
             text = {
                 OutlinedTextField(value = tmp, onValueChange = { tmp = it }, singleLine = true)
             },
@@ -277,9 +277,9 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
                     prefs.edit().putString(igKey, u).apply()
                     ig = u
                     showIg = false
-                }) { Text("Save") }
+                }) { Text(L("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showIg = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showIg = false }) { Text(L("Cancel")) } }
         )
     }
 }

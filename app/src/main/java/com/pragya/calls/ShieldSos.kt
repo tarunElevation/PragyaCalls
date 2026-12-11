@@ -39,12 +39,12 @@ fun ShieldSosCard() {
     var input by remember { mutableStateOf("") }
     Card(shape = RoundedCornerShape(28.dp)) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Emergency SOS", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text("Add trusted contacts. SOS opens your SMS app with your location ready, you just tap Send.", color = cs.onSurfaceVariant, fontSize = 13.sp)
+            Text(L("Emergency SOS"), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(L("Add trusted contacts. SOS opens your SMS app with your location ready, you just tap Send."), color = cs.onSurfaceVariant, fontSize = 13.sp)
             OutlinedTextField(
                 value = input, onValueChange = { input = it.take(16) },
                 modifier = Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text("Trusted contact number") }, shape = RoundedCornerShape(20.dp)
+                label = { Text(L("Trusted contact number")) }, shape = RoundedCornerShape(20.dp)
             )
             Button(
                 onClick = {
@@ -54,14 +54,14 @@ fun ShieldSosCard() {
                 },
                 enabled = input.filter { it.isDigit() }.length >= 7,
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Add trusted contact") }
+            ) { Text(L("Add trusted contact")) }
             trusted.sorted().forEach { n ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(n, modifier = Modifier.weight(1f))
                     TextButton(onClick = {
                         trusted = trusted - n
                         prefs.edit().putStringSet("trusted_numbers", trusted).apply()
-                    }) { Text("Remove") }
+                    }) { Text(L("Remove")) }
                 }
             }
             Button(
@@ -83,11 +83,11 @@ fun ShieldSosCard() {
                 enabled = trusted.isNotEmpty(),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935), contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth().height(56.dp)
-            ) { Text("Send SOS to trusted contacts", fontWeight = FontWeight.Bold) }
+            ) { Text(L("Send SOS to trusted contacts"), fontWeight = FontWeight.Bold) }
             OutlinedButton(
                 onClick = { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
                 modifier = Modifier.fillMaxWidth().height(52.dp)
-            ) { Text("Call 112") }
+            ) { Text(L("Call 112")) }
         }
     }
 }

@@ -25,6 +25,6 @@ fun TransferButton() {
         },
         modifier = Modifier.fillMaxWidth().height(52.dp)
     ) {
-        Text("🔁 TARU Transfer", fontSize = 16.sp)
+        Text(L("🔁 TARU Transfer"), fontSize = 16.sp)
     }
 }

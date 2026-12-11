@@ -187,6 +187,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Lang.init(this)
         MobileAds.initialize(this) {}
         val need = listOf(
             Manifest.permission.CALL_PHONE,
@@ -213,7 +214,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 if (msg != null) {
                     AlertDialog(
                         onDismissRequest = { dialogMsg.value = null },
-                        confirmButton = { TextButton(onClick = { dialogMsg.value = null }) { Text("OK") } },
+                        confirmButton = { TextButton(onClick = { dialogMsg.value = null }) { Text(L("OK")) } },
                         title = { Text(msg.first) },
                         text = { Text(msg.second) }
                     )
@@ -396,7 +397,7 @@ fun TopBar(dark: Boolean, onToggle: (Boolean) -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            "PragyaCalls",
+            L("PragyaCalls"),
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = s.onBackground,
@@ -471,7 +472,7 @@ fun KeypadTab(
                 ) { Text("✆", fontSize = 14.sp, color = Color.White) }
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "Contacts",
+                    L("Contacts"),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -532,7 +533,7 @@ fun KeypadTab(
                         .padding(8.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("⚠ Set as default dialer", color = s.onTertiaryContainer, fontSize = 12.sp)
+                    Text(L("⚠ Set as default dialer"), color = s.onTertiaryContainer, fontSize = 12.sp)
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -548,7 +549,7 @@ fun KeypadTab(
                 ) {
                     Text("➕", fontSize = 16.sp)
                     Spacer(Modifier.width(6.dp))
-                    Text("Save contact", fontSize = 14.sp, color = s.onPrimaryContainer)
+                    Text(L("Save contact"), fontSize = 14.sp, color = s.onPrimaryContainer)
                 }
                 Spacer(Modifier.height(6.dp))
             }
@@ -577,12 +578,12 @@ fun KeypadTab(
                         .border(1.dp, Color(0xFF0183B7).copy(alpha = 0.35f), RoundedCornerShape(18.dp))
                 ) {
                     if (number.isNotEmpty()) DropdownMenuItem(
-                        text = { Text("Copy", fontWeight = FontWeight.Bold, color = Color(0xFF05506B)) },
+                        text = { Text(L("Copy"), fontWeight = FontWeight.Bold, color = Color(0xFF05506B)) },
                         leadingIcon = { Text("📋") },
                         onClick = { clipMgr.setText(androidx.compose.ui.text.AnnotatedString(number)); numMenu = false }
                     )
                     DropdownMenuItem(
-                        text = { Text("Paste", fontWeight = FontWeight.Bold, color = Color(0xFF05506B)) },
+                        text = { Text(L("Paste"), fontWeight = FontWeight.Bold, color = Color(0xFF05506B)) },
                         leadingIcon = { Text("📥") },
                         onClick = {
                             val t = clipMgr.getText()?.text ?: ""
@@ -591,7 +592,7 @@ fun KeypadTab(
                         }
                     )
                     if (number.isNotEmpty()) DropdownMenuItem(
-                        text = { Text("Clear", fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F)) },
+                        text = { Text(L("Clear"), fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F)) },
                         leadingIcon = { Text("🧹") },
                         onClick = { onChange(""); numMenu = false }
                     )
@@ -684,7 +685,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
     if (log.isEmpty()) {
         Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
             Text(
-                "No recent calls.\nIf this stays empty, allow the Call log permission in app settings.",
+                L("No recent calls.\nIf this stays empty, allow the Call log permission in app settings."),
                 textAlign = TextAlign.Center,
                 color = s.onSurfaceVariant
             )
@@ -724,7 +725,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                     modifier = Modifier.clickable { menuAll = true }.padding(horizontal = 10.dp, vertical = 6.dp))
                 DropdownMenu(expanded = menuAll, onDismissRequest = { menuAll = false }) {
                     DropdownMenuItem(
-                        text = { Text("Delete all recents", color = androidx.compose.ui.graphics.Color(0xFFE53935)) },
+                        text = { Text(L("Delete all recents"), color = androidx.compose.ui.graphics.Color(0xFFE53935)) },
                         onClick = { menuAll = false; confirmRecAll = true }
                     )
                 }
@@ -732,7 +733,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
             if (confirmRecAll) {
                 AlertDialog(
                     onDismissRequest = { confirmRecAll = false },
-                    title = { Text("Delete all recents?") },
+                    title = { Text(L("Delete all recents?")) },
                     confirmButton = {
                         TextButton(onClick = {
                             confirmRecAll = false
@@ -749,9 +750,9 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                                     android.widget.Toast.makeText(ctx, "Failed: " + ex.message, android.widget.Toast.LENGTH_LONG).show()
                                 }
                             }
-                        }) { Text("Delete all", color = androidx.compose.ui.graphics.Color(0xFFE53935)) }
+                        }) { Text(L("Delete all"), color = androidx.compose.ui.graphics.Color(0xFFE53935)) }
                     },
-                    dismissButton = { TextButton(onClick = { confirmRecAll = false }) { Text("Cancel") } }
+                    dismissButton = { TextButton(onClick = { confirmRecAll = false }) { Text(L("Cancel")) } }
                 )
             }
 }
@@ -885,10 +886,10 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = s.onBackground),
                                 border = androidx.compose.foundation.BorderStroke(1.dp, s.onSurfaceVariant.copy(alpha = 0.5f))
-                            ) { Text("\u22EE", fontSize = 18.sp) }
+                            ) { Text(L("\u22EE"), fontSize = 18.sp) }
                             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("Delete", color = cDel) },
+                                    text = { Text(L("Delete"), color = cDel) },
                                     onClick = {
                                         menuOpen = false
                                         val perm = "android.permission.WRITE_CALL_LOG"
@@ -937,7 +938,7 @@ fun ContactsList(contacts: List<Contact>, onOpen: (Contact) -> Unit, onCall: (St
         OutlinedTextField(
             value = q,
             onValueChange = { q = it },
-            placeholder = { Text("Search contacts") },
+            placeholder = { Text(L("Search contacts")) },
             trailingIcon = { SearchMic { q = it } },
             singleLine = true,
             shape = RoundedCornerShape(28.dp),
@@ -946,7 +947,7 @@ fun ContactsList(contacts: List<Contact>, onOpen: (Contact) -> Unit, onCall: (St
         if (shown.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                 Text(
-                    "No contacts found.\nAllow the Contacts permission if this stays empty.",
+                    L("No contacts found.\nAllow the Contacts permission if this stays empty."),
                     textAlign = TextAlign.Center,
                     color = s.onSurfaceVariant
                 )
@@ -993,14 +994,14 @@ fun AboutTabOld(isDefault: Boolean, onSetDefault: () -> Unit) {
         Spacer(Modifier.height(24.dp))
         Avatar("P", 96.dp)
         Spacer(Modifier.height(16.dp))
-        Text("PragyaCalls", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
-        Text("Version $ver", fontSize = 15.sp, color = s.onSurfaceVariant)
+        Text(L("PragyaCalls"), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
+        Text(L("Version $ver"), fontSize = 15.sp, color = s.onSurfaceVariant)
         Spacer(Modifier.height(24.dp))
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(s.surfaceVariant).padding(18.dp)
         ) {
             Text(
-                "📞 Apni call screen\n🕘 Recents (call history)\n👤 Contacts + search\n🔢 IVR keypad (DTMF)\n🎤 Mute · 🔊 Speaker · ⏸ Hold",
+                L("📞 Apni call screen\n🕘 Recents (call history)\n👤 Contacts + search\n🔢 IVR keypad (DTMF)\n🎤 Mute · 🔊 Speaker · ⏸ Hold"),
                 color = s.onSurfaceVariant,
                 fontSize = 15.sp,
                 lineHeight = 26.sp
@@ -1008,10 +1009,10 @@ fun AboutTabOld(isDefault: Boolean, onSetDefault: () -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
         if (isDefault) {
-            Text("✅ Default dialer", color = s.primary, fontSize = 15.sp)
+            Text(L("✅ Default dialer"), color = s.primary, fontSize = 15.sp)
         } else {
             Text(
-                "Set as default dialer",
+                L("Set as default dialer"),
                 color = s.primary,
                 fontSize = 15.sp,
                 modifier = Modifier.clickable { onSetDefault() }.padding(8.dp)
@@ -1028,7 +1029,7 @@ fun AboutTabOld(isDefault: Boolean, onSetDefault: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         LocationSwitch()
         Spacer(Modifier.height(16.dp))
-        Text("Created by T@run Chauhan", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = s.onBackground)
+        Text(L("Created by T@run Chauhan"), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = s.onBackground)
     }
 }
 
@@ -1065,7 +1066,7 @@ fun ContactDetail(c: Contact, all: List<Contact>, onBack: () -> Unit, onCall: (S
     ) {
         Row(Modifier.fillMaxWidth()) {
             Text(
-                "\u2190 Back",
+                L("\u2190 Back"),
                 color = s.primary,
                 fontSize = 16.sp,
                 modifier = Modifier.clickable { onBack() }.padding(8.dp)
@@ -1087,20 +1088,20 @@ fun ContactDetail(c: Contact, all: List<Contact>, onBack: () -> Unit, onCall: (S
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Phone", fontSize = 12.sp, color = s.onSurfaceVariant)
+                    Text(L("Phone"), fontSize = 12.sp, color = s.onSurfaceVariant)
                     Text(n, fontSize = 18.sp, color = s.onBackground)
                 }
-                Text("\uD83D\uDCDE", fontSize = 22.sp)
+                Text(L("\uD83D\uDCDE"), fontSize = 22.sp)
             }
             Spacer(Modifier.height(8.dp))
         }
         ChatRow(numbers.first())
         Spacer(Modifier.height(20.dp))
-        Text("Email", fontSize = 13.sp, color = s.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
+        Text(L("Email"), fontSize = 13.sp, color = s.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
         if (emails.isEmpty()) {
             Text(
-                "No email saved. Add it in Google Contacts and it will show here.",
+                L("No email saved. Add it in Google Contacts and it will show here."),
                 fontSize = 14.sp,
                 color = s.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth()
@@ -1119,7 +1120,7 @@ fun ContactDetail(c: Contact, all: List<Contact>, onBack: () -> Unit, onCall: (S
                             }
                         }
                         .padding(16.dp)
-                ) { Text("\u2709  " + e, fontSize = 16.sp, color = s.onBackground) }
+                ) { Text(L("\u2709  ") + e, fontSize = 16.sp, color = s.onBackground) }
                 Spacer(Modifier.height(8.dp))
             }
         }
@@ -1131,7 +1132,7 @@ fun ContactDetail(c: Contact, all: List<Contact>, onBack: () -> Unit, onCall: (S
 fun HeartAvatar(text: String) {
     val ch = text.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "?"
     Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
-        Text("\u2665", fontSize = 50.sp, color = androidx.compose.ui.graphics.Color(0xFFFF8FAB))
+        Text(L("\u2665"), fontSize = 50.sp, color = androidx.compose.ui.graphics.Color(0xFFFF8FAB))
         Text(
             ch,
             fontSize = 20.sp,
@@ -1188,12 +1189,12 @@ fun RecentGroupCard(
             Text("✎", fontSize = 20.sp, color = s.onSurfaceVariant,
                 modifier = Modifier.clickable { onFill(top.number) }.padding(10.dp))
             var confirmTop by remember { mutableStateOf(false) }
-            Text("\uD83D\uDDD1", fontSize = 20.sp, color = androidx.compose.ui.graphics.Color(0xFFE53935),
+            Text(L("\uD83D\uDDD1"), fontSize = 20.sp, color = androidx.compose.ui.graphics.Color(0xFFE53935),
                 modifier = Modifier.clickable { confirmTop = true }.padding(10.dp))
             if (confirmTop) {
                 AlertDialog(
                     onDismissRequest = { confirmTop = false },
-                    title = { Text("Delete all " + g.size + " calls?") },
+                    title = { Text(L("Delete all ") + g.size + " calls?") },
                     text = { Text(title) },
                     confirmButton = {
                         TextButton(onClick = {
@@ -1216,9 +1217,9 @@ fun RecentGroupCard(
                                     if (count > 0) "Call log deleted \u2714 (" + count + ")" else "Not deleted",
                                     android.widget.Toast.LENGTH_SHORT).show()
                             }
-                        }) { Text("Delete all", color = androidx.compose.ui.graphics.Color(0xFFE53935)) }
+                        }) { Text(L("Delete all"), color = androidx.compose.ui.graphics.Color(0xFFE53935)) }
                     },
-                    dismissButton = { TextButton(onClick = { confirmTop = false }) { Text("Cancel") } }
+                    dismissButton = { TextButton(onClick = { confirmTop = false }) { Text(L("Cancel")) } }
                 )
             }
         }
@@ -1273,7 +1274,7 @@ fun RecentGroupCard(
                                 modifier = Modifier.clickable { menu = true }.padding(horizontal = 14.dp, vertical = 8.dp))
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("Delete", color = androidx.compose.ui.graphics.Color(0xFFE53935)) },
+                                    text = { Text(L("Delete"), color = androidx.compose.ui.graphics.Color(0xFFE53935)) },
                                     onClick = {
                                         menu = false
                                         val perm = "android.permission.WRITE_CALL_LOG"
@@ -1307,12 +1308,12 @@ fun RecentGroupCard(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = androidx.compose.ui.graphics.Color(0xFFE53935)),
                     border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFE53935).copy(alpha = 0.6f))
-                ) { Text("Delete all " + g.size + " calls", fontSize = 14.sp) }
+                ) { Text(L("Delete all ") + g.size + " calls", fontSize = 14.sp) }
             }
             if (confirmAll) {
                 AlertDialog(
                     onDismissRequest = { confirmAll = false },
-                    title = { Text("Delete all " + g.size + " calls?") },
+                    title = { Text(L("Delete all ") + g.size + " calls?") },
                     text = { Text(title) },
                     confirmButton = {
                         TextButton(onClick = {
@@ -1335,9 +1336,9 @@ fun RecentGroupCard(
                                     if (count > 0) "Call log deleted \u2714 (" + count + ")" else "Not deleted",
                                     android.widget.Toast.LENGTH_SHORT).show()
                             }
-                        }) { Text("Delete all", color = androidx.compose.ui.graphics.Color(0xFFE53935)) }
+                        }) { Text(L("Delete all"), color = androidx.compose.ui.graphics.Color(0xFFE53935)) }
                     },
-                    dismissButton = { TextButton(onClick = { confirmAll = false }) { Text("Cancel") } }
+                    dismissButton = { TextButton(onClick = { confirmAll = false }) { Text(L("Cancel")) } }
                 )
             }
         }

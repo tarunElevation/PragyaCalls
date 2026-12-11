@@ -43,9 +43,9 @@ fun WaAccessPrompt() {
                 prefs.edit().putBoolean("wa_asked", true).apply()
                 show = false
             },
-            title = { Text("WhatsApp photos") },
+            title = { Text(L("WhatsApp photos")) },
             text = {
-                Text("WhatsApp photos")
+                Text(L("WhatsApp photos"))
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -58,13 +58,13 @@ fun WaAccessPrompt() {
                         )
                     } catch (e: Exception) {
                     }
-                }) { Text("Allow") }
+                }) { Text(L("Allow")) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     prefs.edit().putBoolean("wa_asked", true).apply()
                     show = false
-                }) { Text("Later") }
+                }) { Text(L("Later")) }
             }
         )
     }

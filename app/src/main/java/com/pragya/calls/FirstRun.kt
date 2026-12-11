@@ -70,10 +70,10 @@ fun FirstRunGate() {
     if (ready && !rolesDone && stage == 0) {
         AlertDialog(
             onDismissRequest = { },
-            title = { Text("Set Pragya as your Phone & SMS app") },
-            text = { Text("Calls and messages in one app.\n\nAndroid will ask twice: first Phone, then SMS. Tap Yes both times.") },
-            confirmButton = { TextButton(onClick = { stage = 1 }) { Text("SET UP") } },
-            dismissButton = { TextButton(onClick = { finishRoles() }) { Text("LATER") } }
+            title = { Text(L("Set Pragya as your Phone & SMS app")) },
+            text = { Text(L("Calls and messages in one app.\n\nAndroid will ask twice: first Phone, then SMS. Tap Yes both times.")) },
+            confirmButton = { TextButton(onClick = { stage = 1 }) { Text(L("SET UP")) } },
+            dismissButton = { TextButton(onClick = { finishRoles() }) { Text(L("LATER")) } }
         )
     }
 
@@ -90,11 +90,11 @@ fun FirstRunGate() {
                 ) { Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(38.dp)) }
             },
             title = {
-                Text("Join us on YouTube", fontWeight = FontWeight.ExtraBold, fontSize = 22.sp,
+                Text(L("Join us on YouTube"), fontWeight = FontWeight.ExtraBold, fontSize = 22.sp,
                     color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             },
             text = {
-                Text("Help videos, new updates and quick support, all on our channel.",
+                Text(L("Help videos, new updates and quick support, all on our channel."),
                     fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFFB8BCC8),
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             },
@@ -113,9 +113,9 @@ fun FirstRunGate() {
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF0033), contentColor = Color.White),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth().height(52.dp)
-                    ) { Text("Subscribe", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp) }
+                    ) { Text(L("Subscribe"), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp) }
                     TextButton(onClick = { hide() }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Maybe later", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFF9AA0AE))
+                        Text(L("Maybe later"), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFF9AA0AE))
                     }
                 }
             }

@@ -161,7 +161,7 @@ private fun CcSearch(q: String, onChange: (String) -> Unit) {
             .border(1.dp, s.outline, RoundedCornerShape(22.dp)).padding(horizontal = 16.dp),
         contentAlignment = Alignment.CenterStart
     ) {
-        if (q.isEmpty()) Text("Search contacts", fontSize = 14.sp, color = s.onSurfaceVariant)
+        if (q.isEmpty()) Text(L("Search contacts"), fontSize = 14.sp, color = s.onSurfaceVariant)
         BasicTextField(
             value = q,
             onValueChange = onChange,
@@ -207,11 +207,11 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
     if (emAsk.value) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { emAsk.value = false },
-            title = { Text("Add email") },
+            title = { Text(L("Add email")) },
             text = {
                 androidx.compose.material3.OutlinedTextField(
                     value = emText.value, onValueChange = { emText.value = it },
-                    singleLine = true, placeholder = { Text("name@gmail.com") }
+                    singleLine = true, placeholder = { Text(L("name@gmail.com")) }
                 )
             },
             confirmButton = {
@@ -224,10 +224,10 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                     } else {
                         Toast.makeText(ctx, "Enter a valid email", Toast.LENGTH_SHORT).show()
                     }
-                }) { Text("Save") }
+                }) { Text(L("Save")) }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { emAsk.value = false }) { Text("Cancel") }
+                androidx.compose.material3.TextButton(onClick = { emAsk.value = false }) { Text(L("Cancel")) }
             }
         )
     }
@@ -294,7 +294,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Box(Modifier.size(22.dp)) { BrandIcon("💬") }
                                             Spacer(Modifier.width(12.dp))
-                                            Text("SMS", color = ccTheme(Color.White, Color.Black), fontSize = 15.sp)
+                                            Text(L("SMS"), color = ccTheme(Color.White, Color.Black), fontSize = 15.sp)
                                         }
                                     },
                                     onClick = { msgOpen.value = false; ccSend(ctx, "sms:" + c.number) }
@@ -304,7 +304,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Email, null, tint = Color(0xFFFFB300), modifier = Modifier.size(22.dp))
                                             Spacer(Modifier.width(12.dp))
-                                            Text("Email", color = ccTheme(Color.White, Color.Black), fontSize = 15.sp)
+                                            Text(L("Email"), color = ccTheme(Color.White, Color.Black), fontSize = 15.sp)
                                         }
                                     },
                                     onClick = { msgOpen.value = false; sendEmail() }
@@ -391,7 +391,7 @@ fun ContactsListCards(
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp)) {
             Text(
-                "Contacts", fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                L("Contacts"), fontSize = 26.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.Center)
             )
             Box(
@@ -407,7 +407,7 @@ fun ContactsListCards(
         if (shown.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                 Text(
-                    "No contacts found.\nAllow the Contacts permission if this stays empty.",
+                    L("No contacts found.\nAllow the Contacts permission if this stays empty."),
                     textAlign = TextAlign.Center,
                     color = s.onSurfaceVariant
                 )

@@ -76,14 +76,14 @@ fun RecordNoticeDialog(onForce: () -> Unit, onAllow: () -> Unit) {
                         shape = RoundedCornerShape(24.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color(0xFF14161C)),
                         modifier = Modifier.fillMaxWidth().height(48.dp)
-                    ) { Text("Allow microphone", fontWeight = FontWeight.SemiBold) }
+                    ) { Text(L("Allow microphone"), fontWeight = FontWeight.SemiBold) }
                 } else if (n.canForce) {
                     Button(
                         onClick = { RecordNotice.current.value = null; onForce() },
                         shape = RoundedCornerShape(24.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color(0xFF14161C)),
                         modifier = Modifier.fillMaxWidth().height(48.dp)
-                    ) { Text("Record anyway", fontWeight = FontWeight.SemiBold) }
+                    ) { Text(L("Record anyway"), fontWeight = FontWeight.SemiBold) }
                 }
                 Spacer(Modifier.height(6.dp))
                 TextButton(onClick = { RecordNotice.current.value = null }) {

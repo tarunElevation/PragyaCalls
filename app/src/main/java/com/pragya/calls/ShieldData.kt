@@ -74,9 +74,9 @@ fun ShieldDataCard() {
     if (askDelete) {
         AlertDialog(
             onDismissRequest = { askDelete = false },
-            title = { Text("Delete all app data?") },
+            title = { Text(L("Delete all app data?")) },
             text = {
-                Text("This removes everything PragyaCalls saved on this phone: block list, whitelist, spam reports, notes, recordings, photos and settings. Your phone contacts and call log are not touched. This cannot be undone.")
+                Text(L("This removes everything PragyaCalls saved on this phone: block list, whitelist, spam reports, notes, recordings, photos and settings. Your phone contacts and call log are not touched. This cannot be undone."))
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -84,9 +84,9 @@ fun ShieldDataCard() {
                     wipeAppData(ctx)
                     Toast.makeText(ctx, "App data deleted", Toast.LENGTH_LONG).show()
                     findActivity(ctx)?.finishAffinity()
-                }) { Text("Delete everything", color = cs.error) }
+                }) { Text(L("Delete everything"), color = cs.error) }
             },
-            dismissButton = { TextButton(onClick = { askDelete = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { askDelete = false }) { Text(L("Cancel")) } }
         )
     }
 
@@ -95,15 +95,15 @@ fun ShieldDataCard() {
             Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Report a false positive", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text(L("Report a false positive"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
             Text(
-                "Marked a good number as spam or blocked it by mistake? Fix it here. This stays on this phone.",
+                L("Marked a good number as spam or blocked it by mistake? Fix it here. This stays on this phone."),
                 fontSize = 12.sp, color = cs.onSurfaceVariant
             )
             OutlinedTextField(
                 value = num, onValueChange = { num = it.take(24) },
                 modifier = Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text("Phone number") }
+                label = { Text(L("Phone number")) }
             )
             Button(
                 onClick = {
@@ -112,17 +112,17 @@ fun ShieldDataCard() {
                     Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
                 },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Not spam, allow this number") }
+            ) { Text(L("Not spam, allow this number")) }
 
             HorizontalDivider(Modifier.padding(vertical = 4.dp))
 
-            Text("Delete my data", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text(L("Delete my data"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
             Text(
-                "Removes everything PragyaCalls saved on this phone. Phone contacts and call log are not touched.",
+                L("Removes everything PragyaCalls saved on this phone. Phone contacts and call log are not touched."),
                 fontSize = 12.sp, color = cs.onSurfaceVariant
             )
             OutlinedButton(onClick = { askDelete = true }, modifier = Modifier.fillMaxWidth()) {
-                Text("Delete all app data", color = cs.error)
+                Text(L("Delete all app data"), color = cs.error)
             }
         }
     }

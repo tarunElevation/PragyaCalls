@@ -24,11 +24,11 @@ fun YoutubeHelpCard() {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(14.dp)) {
-            Text("📺 NEED HELP? FACING A PROBLEM WITH THE APP?", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+            Text(L("📺 NEED HELP? FACING A PROBLEM WITH THE APP?"), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
             Spacer(Modifier.height(6.dp))
-            Text("WATCH OUR STEP-BY-STEP VIDEO GUIDES ON YOUTUBE", color = Color(0xFF43D9A3), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+            Text(L("WATCH OUR STEP-BY-STEP VIDEO GUIDES ON YOUTUBE"), color = Color(0xFF43D9A3), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
             Spacer(Modifier.height(4.dp))
-            Text("Learn every feature, setup help and tips.", fontSize = 12.sp)
+            Text(L("Learn every feature, setup help and tips."), fontSize = 12.sp)
             Spacer(Modifier.height(12.dp))
             Button(
                 onClick = {
@@ -42,7 +42,7 @@ fun YoutubeHelpCard() {
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF0000), contentColor = Color.White),
                 shape = RoundedCornerShape(28.dp),
                 modifier = Modifier.fillMaxWidth().height(52.dp)
-            ) { Text("▶️ WATCH ON YOUTUBE", fontWeight = FontWeight.ExtraBold) }
+            ) { Text(L("▶️ WATCH ON YOUTUBE"), fontWeight = FontWeight.ExtraBold) }
         }
     }
 }

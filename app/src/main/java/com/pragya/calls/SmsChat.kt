@@ -120,7 +120,7 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                     TextButton(onClick = onClose) { Text("←", fontSize = 22.sp) }
                     if (address0.isEmpty()) {
                         OutlinedTextField(
-                            to, { to = it }, label = { Text("To (number)") }, singleLine = true,
+                            to, { to = it }, label = { Text(L("To (number)")) }, singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                             modifier = Modifier.weight(1f)
                         )
@@ -134,7 +134,7 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                         colors = CardDefaults.cardColors(containerColor = Color(0x33FFB74D))
                     ) {
                         Column(Modifier.padding(12.dp)) {
-                            Text("⚠️ Set Pragya as default SMS app to send messages", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text(L("⚠️ Set Pragya as default SMS app to send messages"), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(6.dp))
                             Button(onClick = {
                                 try {
@@ -150,7 +150,7 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                                         )
                                     }
                                 } catch (_: Exception) {}
-                            }) { Text("Set as default SMS app") }
+                            }) { Text(L("Set as default SMS app")) }
                         }
                     }
                 }
@@ -176,7 +176,7 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                 }
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.Bottom) {
                     OutlinedTextField(
-                        text, { text = it }, placeholder = { Text("Message") },
+                        text, { text = it }, placeholder = { Text(L("Message")) },
                         modifier = Modifier.weight(1f), maxLines = 4
                     )
                     Spacer(Modifier.width(8.dp))
