@@ -134,7 +134,7 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                         colors = CardDefaults.cardColors(containerColor = Color(0x33FFB74D))
                     ) {
                         Column(Modifier.padding(12.dp)) {
-                            Text("⚠️ मैसेज भेजने के लिए Pragya को डिफ़ॉल्ट SMS ऐप बनाएँ", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("⚠️ Set Pragya as default SMS app to send messages", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(6.dp))
                             Button(onClick = {
                                 try {
@@ -182,7 +182,7 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                     Spacer(Modifier.width(8.dp))
                     Button(onClick = {
                         if (!isDef) {
-                            Toast.makeText(ctx, "पहले डिफ़ॉल्ट SMS ऐप बनाएँ", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, "Set Pragya as default SMS app first", Toast.LENGTH_SHORT).show()
                         } else if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
                             doSend()
                         } else {

@@ -111,7 +111,7 @@ fun MessagesTab() {
         ) {
             Text("💬", fontSize = 48.sp)
             Spacer(Modifier.height(12.dp))
-            Text("मैसेज देखने के लिए अनुमति दें", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text("Allow access to view messages", fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Spacer(Modifier.height(16.dp))
             Button(onClick = { launcher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS)) }) { Text("Allow SMS access") }
         }
@@ -151,7 +151,7 @@ fun MessagesTab() {
             }
         }
         Spacer(Modifier.height(6.dp))
-        if (shown.isEmpty()) Text("कोई मैसेज नहीं", modifier = Modifier.padding(16.dp))
+        if (shown.isEmpty()) Text("No messages", modifier = Modifier.padding(16.dp))
         LazyColumn(Modifier.fillMaxSize()) {
             items(shown, key = { it.id }) { m ->
                 var open by remember { mutableStateOf(false) }
