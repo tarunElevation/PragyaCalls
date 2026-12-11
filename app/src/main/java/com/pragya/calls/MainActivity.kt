@@ -322,7 +322,7 @@ fun AppRoot(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             NavigationBar {
-                val items = listOf("⌨" to "Keypad", "🕘" to "Recents", "🛡" to "Shield", "👤" to "Contacts", "ℹ" to "About")
+                val items = listOf("⌨" to "Keypad", "🕘" to "Recents", "🛡" to "Shield", "👤" to "Contacts", "💬" to "Messages", "ℹ" to "About")
                 items.forEachIndexed { i, item ->
                     NavigationBarItem(
                         selected = tab == i,
@@ -345,6 +345,7 @@ fun AppRoot(
                 1 -> RecentsTab(log, contacts, onCall) { number = it; tab = 0 }
                 2 -> ProtectionHub()
                 3 -> ContactsTab(contacts, onCall, { reloadKey++ })
+                4 -> MessagesTab()
                 else -> AboutTab(isDefault, onSetDefault)
             }
             }
