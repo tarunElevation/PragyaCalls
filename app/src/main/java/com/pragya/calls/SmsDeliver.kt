@@ -82,7 +82,7 @@ class SmsDeliverReceiver : BroadcastReceiver() {
 }
 
 class MmsReceiver : BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) {}
+    override fun onReceive(ctx: Context, intent: Intent) { MmsIn.onPush(ctx, intent) }
 }
 
 class RespondViaMessageService : Service() {
