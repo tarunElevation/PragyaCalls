@@ -87,6 +87,15 @@ class MmsReceiver : BroadcastReceiver() {
 
 class RespondViaMessageService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        try {
+            val to = intent?.data?.schemeSpecificPart?.substringBefore('?') ?: ""
+            val text = intent?.getStringExtra(Intent.EXTRA_TEXT) ?: ""
+            if (to.isNotBlank() && text.isNotBlank()) SmsStore.send(this, to, text)
+        } catch (_: Exception) {}
+        stopSelf(startId)
+        return START_NOT_STICKY
+    }
 }
 
 class SmsComposeActivity : Activity() {
