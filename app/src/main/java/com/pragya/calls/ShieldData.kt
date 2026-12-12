@@ -90,40 +90,29 @@ fun ShieldDataCard() {
         )
     }
 
-    Card(shape = RoundedCornerShape(28.dp)) {
-        Column(
-            Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(L("Report a false positive"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Text(
-                L("Marked a good number as spam or blocked it by mistake? Fix it here. This stays on this phone."),
-                fontSize = 12.sp, color = cs.onSurfaceVariant
-            )
-            OutlinedTextField(
-                value = num, onValueChange = { num = it.take(24) },
-                modifier = Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(L("Phone number")) }
-            )
-            Button(
-                onClick = {
-                    val msg = markNotSpam(ctx, num)
-                    if (msg.startsWith("Done")) num = ""
-                    Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(L("Not spam, allow this number")) }
-
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
-
-            Text(L("Delete my data"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Text(
-                L("Removes everything PragyaCalls saved on this phone. Phone contacts and call log are not touched."),
-                fontSize = 12.sp, color = cs.onSurfaceVariant
-            )
-            OutlinedButton(onClick = { askDelete = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(L("Delete all app data"), color = cs.error)
-            }
-        }
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("\u2705 " + L("Not spam"), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        OutlinedTextField(
+            value = num, onValueChange = { num = it.take(24) },
+            modifier = Modifier.fillMaxWidth(), singleLine = true,
+            label = { Text(L("Phone number")) }, shape = RoundedCornerShape(16.dp)
+        )
+        Button(
+            onClick = {
+                val msg = markNotSpam(ctx, num)
+                if (msg.startsWith("Done")) num = ""
+                Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+            },
+            enabled = num.filter { it.isDigit() }.length >= 7,
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth().height(48.dp)
+        ) { Text(L("Allow this number")) }
+        HorizontalDivider(Modifier.padding(vertical = 6.dp))
+        Text("\uD83D\uDDD1\uFE0F " + L("Delete my data"), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        OutlinedButton(
+            onClick = { askDelete = true },
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth().height(48.dp)
+        ) { Text(L("Delete all app data"), color = cs.error) }
     }
 }
