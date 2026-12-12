@@ -30,8 +30,14 @@ fun SettingsScreen(dark: Boolean, onToggle: (Boolean) -> Unit, onBack: () -> Uni
     var loc by remember { mutableStateOf(LocationConsent.enabled(ctx)) }
     var showLang by remember { mutableStateOf(false) }
     var showMsg by remember { mutableStateOf(false) }
+    var showLock by remember { mutableStateOf(false) }
+    var showSos by remember { mutableStateOf(false) }
+    var showData by remember { mutableStateOf(false) }
     if (showLang) LangDialog { showLang = false }
     if (showMsg) MessageSettingsDialog { showMsg = false }
+    if (showLock) CardDialog("App Lock", { showLock = false }) { AppLockCard() }
+    if (showSos) CardDialog("Emergency SOS", { showSos = false }) { ShieldSosCard() }
+    if (showData) CardDialog("Data & privacy", { showData = false }) { ShieldDataCard() }
     Column(
         Modifier.fillMaxSize().background(s.background).statusBarsPadding()
             .verticalScroll(rememberScrollState())
@@ -70,9 +76,9 @@ fun SettingsScreen(dark: Boolean, onToggle: (Boolean) -> Unit, onBack: () -> Uni
         Box(Modifier.padding(horizontal = 16.dp)) { PragyaPhotoCard() }
         Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { YoutubeHelpCard() }
         SettingSection("Advanced")
-        Box(Modifier.padding(horizontal = 4.dp)) { AppLockCard() }
-        Box(Modifier.padding(horizontal = 4.dp)) { ShieldSosCard() }
-        Box(Modifier.padding(horizontal = 4.dp)) { ShieldDataCard() }
+        SettingRow(Icons.Filled.Lock, Color(0xFF5856D6), "App Lock", "Fingerprint or phone lock", onClick = { showLock = true })
+        SettingRow(Icons.Filled.Warning, Color(0xFFFF3B30), "Emergency SOS", "Trusted contacts and location SMS", onClick = { showSos = true })
+        SettingRow(Icons.Filled.DeleteForever, Color(0xFF8E8E93), "Data & privacy", "False-positive report, delete my data", onClick = { showData = true })
         Spacer(Modifier.height(40.dp))
     }
 }
@@ -97,6 +103,16 @@ fun LangDialog(onClose: () -> Unit) {
                 }
             }
         },
+        confirmButton = { TextButton(onClick = onClose) { Text(L("DONE")) } }
+    )
+}
+
+@Composable
+fun CardDialog(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(L(title), fontWeight = FontWeight.Bold) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) { content() } },
         confirmButton = { TextButton(onClick = onClose) { Text(L("DONE")) } }
     )
 }
