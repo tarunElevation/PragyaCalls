@@ -161,7 +161,23 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     }
 
     private fun startCall(number: String) {
-        startActivity(Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(number))))
+        val tm = getSystemService(TelecomManager::class.java)
+        val accts = try { tm.callCapablePhoneAccounts } catch (_: Exception) { emptyList() }
+        if (accts.size < 2) { placeWith(number, null); return }
+        val names = accts.mapIndexed { i, h -> "SIM " + (i + 1) + " · " + (try { tm.getPhoneAccount(h)?.label?.toString() } catch (_: Exception) { null } ?: "") }
+        android.app.AlertDialog.Builder(this).setTitle(L("Call with"))
+            .setItems(names.toTypedArray()) { _, i -> placeWith(number, accts[i]) }
+            .setNegativeButton(L("Cancel"), null).show()
+    }
+
+    private fun placeWith(number: String, h: android.telecom.PhoneAccountHandle?) {
+        val uri = Uri.parse("tel:" + Uri.encode(number))
+        try {
+            val tm = getSystemService(TelecomManager::class.java)
+            val ex = Bundle()
+            if (h != null) ex.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, h)
+            tm.placeCall(uri, ex)
+        } catch (_: Exception) { startActivity(Intent(Intent.ACTION_CALL, uri)) }
     }
 
     private fun isDefaultDialer(): Boolean {
@@ -1182,8 +1198,8 @@ fun RecentGroupCard(
                     color = if (top.type == CallLog.Calls.MISSED_TYPE) s.error else s.onBackground)
                 areaOf(top.number)?.let { Text(it, fontSize = 11.sp, color = s.onSurfaceVariant) }
                 Text(kindOf(top.type) + " · " + dayLabel(top.date, fmt) +
-                    (if (g.size > 1) " · " + g.size + " calls" else ""),
-                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colorOf(top.type))
+                    (if (g.size > 1) " (" + g.size + ")" else ""),
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colorOf(top.type), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             Icon(androidx.compose.material.icons.Icons.Filled.Edit, contentDescription = L("Edit"), tint = s.onSurfaceVariant, modifier = Modifier.clickable { onFill(top.number) }.padding(12.dp).size(24.dp))
             var confirmTop by remember { mutableStateOf(false) }
@@ -1229,30 +1245,30 @@ fun RecentGroupCard(
             val cRec = androidx.compose.ui.graphics.Color(0xFFB0BEC5)
             var showRec by remember { mutableStateOf(false) }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                OutlinedButton(onClick = { onCall(top.number) }, modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cCall),
+                OutlinedButton(onClick = { onCall(top.number) }, modifier = Modifier.weight(1f).height(48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = cCall.copy(alpha = 0.16f), contentColor = cCall),
                     border = androidx.compose.foundation.BorderStroke(1.dp, cCall.copy(alpha = 0.6f))) {
                     androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_call), "Call", Modifier.size(24.dp))
                 }
                 Spacer(Modifier.width(8.dp))
-                OutlinedButton(onClick = { openRecentLink(ctx, Intent.ACTION_VIEW, "https://wa.me/" + wa) }, modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cWa),
+                OutlinedButton(onClick = { openRecentLink(ctx, Intent.ACTION_VIEW, "https://wa.me/" + wa) }, modifier = Modifier.weight(1f).height(48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = cWa.copy(alpha = 0.16f), contentColor = cWa),
                     border = androidx.compose.foundation.BorderStroke(1.dp, cWa.copy(alpha = 0.6f))) {
                     Box(Modifier.size(26.dp)) { BrandIcon("W") }
                 }
                 Spacer(Modifier.width(8.dp))
-                OutlinedButton(onClick = { openRecentLink(ctx, Intent.ACTION_SENDTO, "smsto:" + top.number) }, modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cMsg),
+                OutlinedButton(onClick = { openRecentLink(ctx, Intent.ACTION_SENDTO, "smsto:" + top.number) }, modifier = Modifier.weight(1f).height(48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = cMsg.copy(alpha = 0.16f), contentColor = cMsg),
                     border = androidx.compose.foundation.BorderStroke(1.dp, cMsg.copy(alpha = 0.6f))) {
                     androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_message), "Message", Modifier.size(24.dp))
                 }
                 Spacer(Modifier.width(8.dp))
-                VideoRecentBtn(title, top.number, Modifier.weight(1f))
+                VideoRecentBtn(title, top.number, Modifier.weight(1f).height(48.dp))
                 Spacer(Modifier.width(8.dp))
-                OutlinedButton(onClick = { showRec = true }, modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cRec),
+                OutlinedButton(onClick = { showRec = true }, modifier = Modifier.weight(1f).height(48.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = cRec.copy(alpha = 0.16f), contentColor = cRec),
                     border = androidx.compose.foundation.BorderStroke(1.dp, cRec.copy(alpha = 0.6f))) {
-                    Text("🎙", fontSize = 18.sp)
+                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Mic, "Recordings", Modifier.size(24.dp))
                 }
                 if (showRec) RecordingsDialog(top.number, title) { showRec = false }
             }
