@@ -30,7 +30,7 @@ fun SearchMic(onText: (String) -> Unit) {
         onClick = {
             val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (Lang.hi.value) "hi-IN" else "en-IN")
                 putExtra(RecognizerIntent.EXTRA_PROMPT, "Say a name or number")
             }
             try { launcher.launch(i) }

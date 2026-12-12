@@ -20,11 +20,11 @@ object CallAnnouncer {
             if (info.spam) return
             val name = info.name
             if (name.isNullOrBlank()) return
-            val text = name + " का कॉल आ रहा है"
+            val text = if (Lang.hi.value) name + " का कॉल आ रहा है" else "Call from " + name
             stop()
             tts = TextToSpeech(app) { status ->
                 if (status == TextToSpeech.SUCCESS) {
-                    tts?.language = Locale("hi", "IN")
+                    tts?.language = if (Lang.hi.value) Locale("hi", "IN") else Locale("en", "IN")
                     tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "pragya_announce")
                 }
             }
