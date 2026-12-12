@@ -11,7 +11,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 
 public class VcfProvider extends ContentProvider {
-    public static final String AUTH = "com.contacttransfer.app.vcf";
+    public static final String AUTH = "com.pragya.calls.vcf";
 
     @Override
     public boolean onCreate() { return true; }

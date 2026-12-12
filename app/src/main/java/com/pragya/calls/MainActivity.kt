@@ -1185,11 +1185,9 @@ fun RecentGroupCard(
                     (if (g.size > 1) " · " + g.size + " calls" else ""),
                     fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colorOf(top.type))
             }
-            Text("✎", fontSize = 20.sp, color = s.onSurfaceVariant,
-                modifier = Modifier.clickable { onFill(top.number) }.padding(10.dp))
+            Icon(androidx.compose.material.icons.Icons.Filled.Edit, contentDescription = L("Edit"), tint = s.onSurfaceVariant, modifier = Modifier.clickable { onFill(top.number) }.padding(12.dp).size(24.dp))
             var confirmTop by remember { mutableStateOf(false) }
-            Text(L("\uD83D\uDDD1"), fontSize = 20.sp, color = androidx.compose.ui.graphics.Color(0xFFE53935),
-                modifier = Modifier.clickable { confirmTop = true }.padding(10.dp))
+            Icon(androidx.compose.material.icons.Icons.Filled.Delete, contentDescription = L("Delete"), tint = androidx.compose.ui.graphics.Color(0xFFE53935), modifier = Modifier.clickable { confirmTop = true }.padding(12.dp).size(24.dp))
             if (confirmTop) {
                 AlertDialog(
                     onDismissRequest = { confirmTop = false },
