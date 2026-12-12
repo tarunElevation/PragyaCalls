@@ -334,8 +334,8 @@ fun AppRoot(
                     NavigationBarItem(
                         selected = tab == i,
                         onClick = { tab = i },
-                        icon = { Text(item.first, fontSize = 20.sp) },
-                        label = { Text(item.second) }
+                        icon = { Icon(navIcon(item.second), contentDescription = null) },
+                        label = { Text(item.second, maxLines = 1, softWrap = false, fontSize = 11.sp) }
                     )
                 }
             }
@@ -1342,4 +1342,14 @@ fun RecentGroupCard(
             }
         }
     }
+}
+
+
+fun navIcon(label: String): androidx.compose.ui.graphics.vector.ImageVector = when (label) {
+    "Keypad" -> androidx.compose.material.icons.Icons.Filled.Dialpad
+    "Recents" -> androidx.compose.material.icons.Icons.Filled.History
+    "Shield" -> androidx.compose.material.icons.Icons.Filled.Shield
+    "Contacts" -> androidx.compose.material.icons.Icons.Filled.Person
+    "Messages" -> androidx.compose.material.icons.Icons.Filled.Chat
+    else -> androidx.compose.material.icons.Icons.Filled.Info
 }
