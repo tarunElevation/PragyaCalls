@@ -30,47 +30,21 @@ fun ShieldSettingsCard(
     var useSpam by remember { mutableStateOf(prefs.getBoolean("use_spam", true)) }
     var foreign by remember { mutableStateOf(prefs.getBoolean("silence_foreign", false)) }
 
+    fun sp(k: String, v: Boolean) = prefs.edit().putBoolean(k, v).apply()
     Card(shape = RoundedCornerShape(20.dp)) {
-        Column(
-            Modifier.fillMaxWidth().padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ShIcon("\u2699\uFE0F", Color(0xFF7B4FD6))
-                Spacer(Modifier.width(10.dp))
-                Column {
-                    Text(L("Protection settings"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text(L("Customize your security preferences"), fontSize = 11.sp, color = cs.onSurfaceVariant)
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                ShTile(Modifier.weight(1f), "\u2705", "Auto screening", screeningEnabled, screeningCanToggle) {
-                    onScreeningToggle()
-                }
-                ShTile(Modifier.weight(1f), "\uD83D\uDEAB", "Block unknown", blockUnknown) {
-                    blockUnknown = it
-                    prefs.edit().putInt("block_level", if (it) 1 else 0).apply()
-                }
-                ShTile(Modifier.weight(1f), "\uD83D\uDC65", "Use block list", useList) {
-                    useList = it
-                    prefs.edit().putBoolean("use_block_list", it).apply()
-                }
-                ShTile(Modifier.weight(1f), "\u26A0\uFE0F", "Spam protection", useSpam) {
-                    useSpam = it
-                    prefs.edit().putBoolean("use_spam", it).apply()
-                }
-                ShTile(Modifier.weight(1f), "\uD83C\uDF0D", "Silence foreign", foreign, Build.VERSION.SDK_INT >= 29) {
-                    foreign = it
-                    prefs.edit().putBoolean("silence_foreign", it).apply()
-                }
-            }
-            Text(
-                L("Block unknown needs the Contacts permission. Silence foreign needs Android 10 or newer."),
-                fontSize = 10.sp, color = cs.onSurfaceVariant
-            )
-            OutlinedButton(onClick = onWhitelist, modifier = Modifier.fillMaxWidth().height(40.dp)) {
-                Text(L("Whitelist") + " ($whiteCount)")
-            }
+        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+            SettingRow(androidx.compose.material.icons.Icons.Filled.Shield, Color(0xFF34C759), "Auto screening", "Check incoming calls",
+                screeningEnabled, { if (screeningCanToggle) onScreeningToggle() })
+            SettingRow(androidx.compose.material.icons.Icons.Filled.Block, Color(0xFFFF3B30), "Block unknown", "Reject numbers not in contacts",
+                blockUnknown, { blockUnknown = it; prefs.edit().putInt("block_level", if (it) 1 else 0).apply() })
+            SettingRow(androidx.compose.material.icons.Icons.Filled.People, Color(0xFFFF9500), "Use block list", "",
+                useList, { useList = it; sp("use_block_list", it) })
+            SettingRow(androidx.compose.material.icons.Icons.Filled.Warning, Color(0xFFAF52DE), "Spam protection", "",
+                useSpam, { useSpam = it; sp("use_spam", it) })
+            if (Build.VERSION.SDK_INT >= 29) SettingRow(androidx.compose.material.icons.Icons.Filled.Public, Color(0xFF0A84FF), "Silence foreign", "Mute calls from outside +91",
+                foreign, { foreign = it; sp("silence_foreign", it) })
+            SettingRow(androidx.compose.material.icons.Icons.Filled.CheckCircle, Color(0xFF30B0C7), "Whitelist ($whiteCount)", "Always allowed numbers",
+                onClick = onWhitelist)
         }
     }
 }
