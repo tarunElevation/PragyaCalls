@@ -51,7 +51,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
     var showData by remember { mutableStateOf(false) }
     if (showLang) LangDialog { showLang = false }
     if (showMsg) MessageSettingsDialog { showMsg = false }
-    if (showLock) CardDialog("App Lock", { showLock = false }) { AppLockCard() }
+    if (showLock) AppLockDialog { showLock = false }
     if (showSos) CardDialog("Emergency SOS", { showSos = false }) { ShieldSosCard() }
     if (showData) CardDialog("Data & privacy", { showData = false }) { ShieldDataCard() }
     Column(
@@ -131,6 +131,49 @@ fun CardDialog(title: String, onClose: () -> Unit, content: @Composable () -> Un
         onDismissRequest = onClose,
         title = { Text(L(title), fontWeight = FontWeight.Bold) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) { content() } },
+        confirmButton = { TextButton(onClick = onClose) { Text(L("DONE")) } }
+    )
+}
+
+@Composable
+fun AppLockDialog(onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    var mode by remember { mutableStateOf(AppLock.mode(ctx)) }
+    fun choose(m: String) {
+        if (m == mode) return
+        val act = AppLock.activity(ctx) ?: return
+        if (m == "none") {
+            AppLock.prompt(act, mode, "Confirm to turn off lock") { AppLock.setMode(ctx, "none"); mode = "none" }
+            return
+        }
+        if (!AppLock.available(ctx, m)) {
+            android.widget.Toast.makeText(ctx, "Set a screen lock or fingerprint in phone Settings first", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        AppLock.prompt(act, m, "Confirm to turn on lock") { AppLock.setMode(ctx, m); mode = m }
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(L("App Lock"), fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                listOf(
+                    Triple("none", "Off", "\uD83D\uDD13"),
+                    Triple("bio", "Fingerprint / Face", "\uD83D\uDC46"),
+                    Triple("phone", "Phone PIN / pattern", "\uD83D\uDD22")
+                ).forEach { (m, label, emoji) ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { choose(m) }.padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(emoji, fontSize = 24.sp)
+                        Spacer(Modifier.width(14.dp))
+                        Text(L(label), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        RadioButton(selected = mode == m, onClick = { choose(m) })
+                    }
+                }
+            }
+        },
         confirmButton = { TextButton(onClick = onClose) { Text(L("DONE")) } }
     )
 }

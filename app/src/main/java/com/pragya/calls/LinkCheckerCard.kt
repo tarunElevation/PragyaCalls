@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -16,17 +17,17 @@ fun ShieldLinkCard() {
     var text by remember { mutableStateOf("") }
     var flags by remember { mutableStateOf<List<String>?>(null) }
 
-    Card(shape = RoundedCornerShape(28.dp)) {
+    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant)) {
         Column(
-            Modifier.fillMaxWidth().padding(16.dp),
+            Modifier.fillMaxWidth().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(L("\uD83D\uDD17"), fontSize = 24.sp)
+                ShIcon("\uD83D\uDD17", Color(0xFF0A84FF))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(L("Link & message checker"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    Text(L("Looks for warning signs on this phone"), fontSize = 12.sp, color = cs.onSurfaceVariant)
+                    Text(L("Link & message checker"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(L("Paste a link or SMS"), fontSize = 11.sp, color = cs.onSurfaceVariant)
                 }
                 Text(L("Offline"), fontSize = 11.sp, color = cs.primary)
             }
@@ -34,8 +35,8 @@ fun ShieldLinkCard() {
                 value = text,
                 onValueChange = { text = it; flags = null },
                 modifier = Modifier.fillMaxWidth(),
-                minLines = 2,
-                maxLines = 6,
+                minLines = 1,
+                maxLines = 4,
                 label = { Text(L("Paste link or message")) }
             )
             Button(

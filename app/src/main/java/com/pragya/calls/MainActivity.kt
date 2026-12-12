@@ -165,6 +165,11 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     }
 
     private fun startCall(number: String) {
+        if (checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.READ_PHONE_STATE), 82)
+            placeWith(number, null)
+            return
+        }
         val tm = getSystemService(TelecomManager::class.java)
         val accts = try { tm.callCapablePhoneAccounts } catch (_: Exception) { emptyList() }
         if (accts.size < 2) { placeWith(number, null); return }

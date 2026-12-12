@@ -27,17 +27,17 @@ fun ShieldCheckerCard() {
     var number by remember { mutableStateOf("") }
     var info by remember { mutableStateOf<NumberInfo?>(null) }
 
-    Card(shape = RoundedCornerShape(20.dp)) {
+    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = cs.surfaceVariant)) {
         Column(
             Modifier.fillMaxWidth().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ShIcon("\uD83D\uDD0D", Color(0xFF7B4FD6))
+                ShIcon("\uD83D\uDD0D", Color(0xFF30B0C7))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(L("Smart number checker"), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text(L("Checks your lists on this phone"), fontSize = 11.sp, color = cs.onSurfaceVariant)
+                    Text(L("Check any number"), fontSize = 11.sp, color = cs.onSurfaceVariant)
                 }
                 Box(
                     Modifier.clip(RoundedCornerShape(10.dp)).background(cs.primary.copy(alpha = 0.12f))
