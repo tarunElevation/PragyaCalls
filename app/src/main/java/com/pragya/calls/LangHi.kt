@@ -207,4 +207,6 @@ val HI_TEXT: Map<String, String> = mapOf(
     "MMS could not be read" to "MMS पढ़ा नहीं जा सका",
     "Photo" to "फ़ोटो",
     "Call with" to "किस SIM से कॉल करें?",
+    "MMS could not be sent" to "MMS भेजा नहीं जा सका",
+    "Attach photo" to "फ़ोटो जोड़ें",
 )

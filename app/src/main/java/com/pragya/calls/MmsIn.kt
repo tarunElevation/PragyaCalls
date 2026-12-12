@@ -17,7 +17,7 @@ import java.io.File
 class MmsFileProvider : ContentProvider() {
     override fun onCreate() = true
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
-        val name = uri.lastPathSegment ?: return null
+        val name = File(uri.lastPathSegment ?: return null).name
         val f = File(File(context!!.cacheDir, "mms"), name)
         f.parentFile?.mkdirs()
         val m = if (mode.contains("w")) ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_TRUNCATE
@@ -56,7 +56,7 @@ object MmsIn {
             if (pdu.size < 3 || pdu[0] != 0x8C.toByte() || pdu[1] != 0x82.toByte()) return
             val url = MmsPdu.contentLocation(pdu) ?: return
             val sub = intent.getIntExtra("android.telephony.extra.SUBSCRIPTION_INDEX", intent.getIntExtra("subscription", -1))
-            val name = "in_" + System.currentTimeMillis() + ".pdu"
+            val name = "in_" + java.util.UUID.randomUUID() + ".pdu"
             val uri = Uri.parse("content://" + ctx.packageName + ".mmsfile/" + name)
             val di = Intent(ctx, MmsDownloadedReceiver::class.java).putExtra("file", name)
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)

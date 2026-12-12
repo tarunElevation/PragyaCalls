@@ -96,12 +96,15 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
     val df = remember { SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()) }
     LaunchedEffect(msgs.size) { if (msgs.isNotEmpty()) listState.scrollToItem(msgs.size - 1) }
 
+    var pendingImg by remember { mutableStateOf<Uri?>(null) }
+    val imgPick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u: Uri? -> if (u != null) pendingImg = u }
     fun doSend() {
         val n = to.trim()
         val b = text.trim()
-        if (n.isEmpty() || b.isEmpty()) return
+        if (n.isEmpty() || (b.isEmpty() && pendingImg == null)) return
         try {
-            SmsStore.send(ctx, n, b)
+            val pi0 = pendingImg
+            if (pi0 != null) { pendingImg = null; val bb = b; Thread { val okk = MmsOut.send(ctx, n, bb, pi0); android.os.Handler(android.os.Looper.getMainLooper()).post { if (!okk) Toast.makeText(ctx, L("MMS could not be sent"), Toast.LENGTH_LONG).show(); tick++ } }.start() } else SmsStore.send(ctx, n, b)
             text = ""
             tick++
         } catch (e: Exception) {
@@ -184,6 +187,7 @@ if (m.body.isNotBlank()) Text(m.body, fontSize = 14.sp, color = if (m.sent) Colo
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.Bottom) {
+                    IconButton(onClick = { imgPick.launch("image/*") }) { Icon(androidx.compose.material.icons.Icons.Filled.AttachFile, L("Attach photo"), tint = if (pendingImg != null) s.primary else s.onSurfaceVariant) }
                     OutlinedTextField(
                         text, { text = it }, placeholder = { Text(L("Message")) },
                         modifier = Modifier.weight(1f), maxLines = 4
