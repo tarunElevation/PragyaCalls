@@ -187,7 +187,7 @@ if (m.body.isNotBlank()) Text(m.body, fontSize = 14.sp, color = if (m.sent) Colo
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.Bottom) {
-                    IconButton(onClick = { imgPick.launch("image/*") }) { Icon(androidx.compose.material.icons.Icons.Filled.AttachFile, L("Attach photo"), tint = if (pendingImg != null) s.primary else s.onSurfaceVariant) }
+                    IconButton(onClick = { imgPick.launch("image/*") }) { Icon(androidx.compose.material.icons.Icons.Filled.Add, L("Attach photo"), tint = if (pendingImg != null) s.primary else s.onSurfaceVariant) }
                     OutlinedTextField(
                         text, { text = it }, placeholder = { Text(L("Message")) },
                         modifier = Modifier.weight(1f), maxLines = 4
