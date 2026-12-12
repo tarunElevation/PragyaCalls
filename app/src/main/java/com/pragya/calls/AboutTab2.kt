@@ -83,17 +83,6 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
             TaruFeature("📁", "Send Files", Modifier.weight(1f)) { launchTaru(ctx, "send_files") }
         }
         Spacer(Modifier.height(20.dp))
-        Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(s.surfaceVariant).padding(18.dp)
-        ) {
-            Text(
-                L("📞 Call screen with Accept / Decline\n🕘 Recents with filters\n👤 Contacts with search\n🔢 Keypad with DTMF\n🎤 Mute · 🔊 Speaker · ⏸ Hold"),
-                color = s.onSurfaceVariant,
-                fontSize = 15.sp,
-                lineHeight = 26.sp
-            )
-        }
-        Spacer(Modifier.height(16.dp))
         if (isDefault) {
             Text(L("✅ Default dialer"), color = s.primary, fontSize = 15.sp)
         } else {
@@ -111,20 +100,10 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
             shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF229ED9), contentColor = androidx.compose.ui.graphics.Color.White)
         ) { Text(L("✈ JOIN TELEGRAM"), fontSize = 16.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(16.dp))
-        PragyaPhotoCard()
-        LanguageCard()
-        YoutubeHelpCard()
-        Spacer(Modifier.height(16.dp))
         NativeAdCard()
         Spacer(Modifier.height(24.dp))
         UssdCodesCard()
         Spacer(Modifier.height(12.dp))
-        AutoRecordSwitch()
-        Spacer(Modifier.height(12.dp))
-        AnnounceSwitch()
-        Spacer(Modifier.height(12.dp))
-        LocationSwitch()
-        Spacer(Modifier.height(16.dp))
         Text(
             L("Created by T@run Chauhan"), fontSize = 16.sp,
             fontWeight = FontWeight.Medium, color = s.onBackground

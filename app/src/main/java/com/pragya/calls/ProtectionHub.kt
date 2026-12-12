@@ -127,9 +127,6 @@ fun ProtectionHub() {
                 onWhitelist = { showWhite = true }
             )
         }
-        item { AppLockCard() }
-        item { ShieldSosCard() }
-        item { ShieldDataCard() }
         item {
             Card(shape = RoundedCornerShape(28.dp)) {
                 Column(

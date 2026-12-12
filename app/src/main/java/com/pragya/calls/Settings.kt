@@ -1,0 +1,102 @@
+package com.pragya.calls
+
+import android.content.Context
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Composable
+fun SettingsScreen(dark: Boolean, onToggle: (Boolean) -> Unit, onBack: () -> Unit) {
+    BackHandler { onBack() }
+    val s = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("pragya_settings", 0) }
+    var autoRec by remember { mutableStateOf(prefs.getBoolean("auto_record", false)) }
+    var announce by remember { mutableStateOf(prefs.getBoolean("announce_calls", false)) }
+    var loc by remember { mutableStateOf(LocationConsent.enabled(ctx)) }
+    var showLang by remember { mutableStateOf(false) }
+    var showMsg by remember { mutableStateOf(false) }
+    if (showLang) LangDialog { showLang = false }
+    if (showMsg) MessageSettingsDialog { showMsg = false }
+    Column(
+        Modifier.fillMaxSize().background(s.background).statusBarsPadding()
+            .verticalScroll(rememberScrollState())
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("←", fontSize = 26.sp, color = s.onBackground,
+                modifier = Modifier.clickable { onBack() }.padding(8.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(L("Settings"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
+        }
+        SettingSection("General")
+        SettingRow(Icons.Filled.DarkMode, Color(0xFF5E5CE6), "Dark mode", "", dark, onToggle)
+        SettingRow(Icons.Filled.Language, Color(0xFF0A84FF), "App language", "English / हिंदी / Phone language", onClick = { showLang = true })
+        SettingSection("Calls")
+        SettingRow(Icons.Filled.Mic, Color(0xFFFF3B30), "Auto record all calls", "Starts with a beep when a call connects", autoRec, { v ->
+            autoRec = v
+            prefs.edit().putBoolean("auto_record", v).apply()
+            if (v && ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                (ctx as? android.app.Activity)?.requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 78)
+            }
+        })
+        SettingRow(Icons.Filled.RecordVoiceOver, Color(0xFFFF9500), "Call announcer", "Speak the saved name when a call comes in", announce, { v ->
+            announce = v
+            prefs.edit().putBoolean("announce_calls", v).apply()
+        })
+        SettingRow(Icons.Filled.LocationOn, Color(0xFF34C759), "Share location during call", "Only with a Pragya Calls user", loc, { v ->
+            loc = v
+            LocationConsent.setEnabled(ctx, v)
+            if (v && ctx.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                (ctx as? android.app.Activity)?.requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION), 79)
+            }
+        })
+        SettingSection("Messages")
+        SettingRow(Icons.Filled.Sms, Color(0xFF30B0C7), "Message settings", "OTP popup, auto-hide old OTPs", onClick = { showMsg = true })
+        SettingSection("Profile")
+        Box(Modifier.padding(horizontal = 16.dp)) { PragyaPhotoCard() }
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { YoutubeHelpCard() }
+        SettingSection("Advanced")
+        Box(Modifier.padding(horizontal = 4.dp)) { AppLockCard() }
+        Box(Modifier.padding(horizontal = 4.dp)) { ShieldSosCard() }
+        Box(Modifier.padding(horizontal = 4.dp)) { ShieldDataCard() }
+        Spacer(Modifier.height(40.dp))
+    }
+}
+
+@Composable
+fun LangDialog(onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(L("App language"), fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                listOf("auto" to L("Phone language"), "en" to "English", "hi" to "हिंदी").forEach { (k, label) ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { Lang.set(ctx, k); onClose() }.padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = Lang.mode.value == k, onClick = { Lang.set(ctx, k); onClose() })
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, fontSize = 16.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(L("DONE")) } }
+    )
+}

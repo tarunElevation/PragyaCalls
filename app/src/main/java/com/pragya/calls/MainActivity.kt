@@ -45,6 +45,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -325,6 +327,7 @@ fun AppRoot(
     val ctx = LocalContext.current
     var tab by remember { mutableStateOf(if (smsTo.isNotEmpty()) 4 else 0) }
     var smsOpen by remember { mutableStateOf(smsTo) }
+    var showSettings by remember { mutableStateOf(false) }
     if (smsOpen.isNotEmpty()) SmsChatDialog(smsOpen) { smsOpen = "" }
     var number by remember { mutableStateOf(startNumber) }
     var contacts by remember { mutableStateOf(emptyList<Contact>()) }
@@ -340,8 +343,9 @@ fun AppRoot(
     OnboardingGate()
     FirstRunGate()
     LocationConsentDialog()
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
-        topBar = { TopBar(isDarkNow()) { ThemePrefs.set(ctx, it) } },
+        topBar = { TopBar { showSettings = true } },
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             NavigationBar {
@@ -374,6 +378,10 @@ fun AppRoot(
             }
         }
     }
+    if (showSettings) {
+        SettingsScreen(isDarkNow(), { ThemePrefs.set(ctx, it) }) { showSettings = false }
+    }
+    }
 }
 
 private val KEYROWS = listOf(
@@ -405,7 +413,7 @@ fun KeyButton(main: String, sub: String, onClick: () -> Unit, onLong: (() -> Uni
 }
 
 @Composable
-fun TopBar(dark: Boolean, onToggle: (Boolean) -> Unit) {
+fun TopBar(onSettings: () -> Unit) {
     val s = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 2.dp),
@@ -418,13 +426,9 @@ fun TopBar(dark: Boolean, onToggle: (Boolean) -> Unit) {
             color = s.onBackground,
             modifier = Modifier.weight(1f)
         )
-        Text("☀", fontSize = 16.sp)
-        Switch(
-            checked = dark,
-            onCheckedChange = onToggle,
-            modifier = Modifier.scale(0.75f).padding(horizontal = 2.dp)
-        )
-        Text("🌙", fontSize = 16.sp)
+        IconButton(onClick = onSettings) {
+            Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = s.onBackground)
+        }
     }
 }
 
