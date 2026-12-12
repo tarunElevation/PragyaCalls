@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun SettingsScreen(dark: Boolean, onToggle: (Boolean) -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, onToggle: (Boolean) -> Unit, onBack: () -> Unit) {
     BackHandler { onBack() }
     val s = MaterialTheme.colorScheme
     val ctx = LocalContext.current
@@ -30,6 +30,22 @@ fun SettingsScreen(dark: Boolean, onToggle: (Boolean) -> Unit, onBack: () -> Uni
     var loc by remember { mutableStateOf(LocationConsent.enabled(ctx)) }
     var showLang by remember { mutableStateOf(false) }
     var showMsg by remember { mutableStateOf(false) }
+    var showAbout by remember { mutableStateOf(false) }
+    if (showAbout) androidx.compose.ui.window.Dialog(
+        onDismissRequest = { showAbout = false },
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(Modifier.fillMaxSize()) {
+            Column(Modifier.statusBarsPadding()) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("←", fontSize = 26.sp, modifier = Modifier.clickable { showAbout = false }.padding(8.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(L("About"), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                }
+                Box(Modifier.weight(1f)) { AboutTab(isDefault, onSetDefault) }
+            }
+        }
+    }
     var showLock by remember { mutableStateOf(false) }
     var showSos by remember { mutableStateOf(false) }
     var showData by remember { mutableStateOf(false) }
@@ -79,6 +95,8 @@ fun SettingsScreen(dark: Boolean, onToggle: (Boolean) -> Unit, onBack: () -> Uni
         SettingRow(Icons.Filled.Lock, Color(0xFF5856D6), "App Lock", "Fingerprint or phone lock", onClick = { showLock = true })
         SettingRow(Icons.Filled.Warning, Color(0xFFFF3B30), "Emergency SOS", "Trusted contacts and location SMS", onClick = { showSos = true })
         SettingRow(Icons.Filled.DeleteForever, Color(0xFF8E8E93), "Data & privacy", "False-positive report, delete my data", onClick = { showData = true })
+        SettingSection("About")
+        SettingRow(Icons.Filled.Info, Color(0xFF0A84FF), "About PragyaCalls", "TARU Transfer, Telegram, USSD codes", onClick = { showAbout = true })
         Spacer(Modifier.height(40.dp))
     }
 }

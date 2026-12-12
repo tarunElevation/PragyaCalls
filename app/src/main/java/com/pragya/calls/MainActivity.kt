@@ -349,7 +349,7 @@ fun AppRoot(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             NavigationBar {
-                val items = listOf("⌨" to "Keypad", "🕘" to "Recents", "🛡" to "Shield", "👤" to "Contacts", "💬" to "Messages", "ℹ" to "About")
+                val items = listOf("⌨" to "Keypad", "🕘" to "Recents", "🛡" to "Shield", "👤" to "Contacts", "💬" to "Messages")
                 items.forEachIndexed { i, item ->
                     NavigationBarItem(
                         selected = tab == i,
@@ -373,13 +373,13 @@ fun AppRoot(
                 2 -> ProtectionHub()
                 3 -> ContactsTab(contacts, onCall, { reloadKey++ })
                 4 -> MessagesTab()
-                else -> AboutTab(isDefault, onSetDefault)
+                else -> Unit
             }
             }
         }
     }
     if (showSettings) {
-        SettingsScreen(isDarkNow(), { ThemePrefs.set(ctx, it) }) { showSettings = false }
+        SettingsScreen(isDarkNow(), isDefault, onSetDefault, { ThemePrefs.set(ctx, it) }) { showSettings = false }
     }
     }
 }
