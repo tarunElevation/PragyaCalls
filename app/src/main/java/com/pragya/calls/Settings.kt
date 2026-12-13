@@ -65,6 +65,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
             Spacer(Modifier.width(8.dp))
             Text(L("Settings"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
         }
+        TaruTransferCard()
         SettingSection("General")
         SettingRow(Icons.Filled.DarkMode, Color(0xFF5E5CE6), "Dark mode", "", dark, onToggle)
         SettingRow(Icons.Filled.Language, Color(0xFF0A84FF), "App language", "English / हिंदी / Phone language", onClick = { showLang = true })

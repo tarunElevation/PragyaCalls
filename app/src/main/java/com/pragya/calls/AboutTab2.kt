@@ -65,24 +65,11 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(12.dp))
-        Avatar("P", 96.dp)
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_logo), null, Modifier.size(96.dp).clip(androidx.compose.foundation.shape.CircleShape))
         Spacer(Modifier.height(8.dp))
         Text(L("PragyaCalls"), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
         Text(L("Version") + " $ver", fontSize = 14.sp, color = s.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = { launchTaru(ctx, "home") }, shape = RoundedCornerShape(28.dp),
-            modifier = Modifier.fillMaxWidth().height(56.dp)
-        ) { Text(L("🔁 TARU Transfer"), fontSize = 16.sp) }
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            TaruFeature("✅", "Select & Share", Modifier.weight(1f)) { launchTaru(ctx, "select_share") }
-            TaruFeature("🚀", "Share All", Modifier.weight(1f)) { launchTaru(ctx, "share_all") }
-            TaruFeature("💾", "Save VCF", Modifier.weight(1f)) { launchTaru(ctx, "save_vcf") }
-            TaruFeature("📥", "Import VCF", Modifier.weight(1f)) { launchTaru(ctx, "import_vcf") }
-            TaruFeature("📁", "Send Files", Modifier.weight(1f)) { launchTaru(ctx, "send_files") }
-        }
-        Spacer(Modifier.height(20.dp))
         if (isDefault) {
             Text(L("✅ Default dialer"), color = s.primary, fontSize = 15.sp)
         } else {
@@ -102,7 +89,7 @@ fun AboutTab(isDefault: Boolean, onSetDefault: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         NativeAdCard()
         Spacer(Modifier.height(24.dp))
-        UssdCodesCard()
+        Unit
         Spacer(Modifier.height(12.dp))
         Text(
             L("Created by T@run Chauhan"), fontSize = 16.sp,
