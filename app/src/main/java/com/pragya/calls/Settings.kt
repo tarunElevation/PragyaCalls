@@ -31,6 +31,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
     var showLang by remember { mutableStateOf(false) }
     var showMsg by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
+    var showUssd by remember { mutableStateOf(false) }
     if (showAbout) androidx.compose.ui.window.Dialog(
         onDismissRequest = { showAbout = false },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
@@ -54,7 +55,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
     if (showLock) AppLockDialog { showLock = false }
     if (showSos) CardDialog("Emergency SOS", { showSos = false }) { ShieldSosCard() }
     if (showData) CardDialog("Data & privacy", { showData = false }) { ShieldDataCard() }
-    Column(
+    if (showUssd) { UssdScreen { showUssd = false } } else Column(
         Modifier.fillMaxSize().background(s.background).statusBarsPadding()
             .verticalScroll(rememberScrollState())
     ) {
@@ -95,6 +96,8 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         SettingRow(Icons.Filled.Lock, Color(0xFF5856D6), "App Lock", "Fingerprint or phone lock", onClick = { showLock = true })
         SettingRow(Icons.Filled.Warning, Color(0xFFFF3B30), "Emergency SOS", "Trusted contacts and location SMS", onClick = { showSos = true })
         SettingRow(Icons.Filled.DeleteForever, Color(0xFF8E8E93), "Data & privacy", "False-positive report, delete my data", onClick = { showData = true })
+        SettingSection("Tools")
+        SettingRow(Icons.Filled.Dialpad, Color(0xFF34C759), "USSD codes", "Balance, IMEI, call forwarding", onClick = { showUssd = true })
         SettingSection("About")
         SettingRow(Icons.Filled.Info, Color(0xFF0A84FF), "About PragyaCalls", "TARU Transfer, Telegram, USSD codes", onClick = { showAbout = true })
         Spacer(Modifier.height(40.dp))
