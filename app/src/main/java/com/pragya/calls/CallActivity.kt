@@ -280,6 +280,25 @@ fun CallScreen(onClose: () -> Unit) {
                             }
                         }
                         MoreMenu(buildList<Pair<String, () -> Unit>> {
+                            add(Pair<String, () -> Unit>("\uD83D\uDCF6  Redial with other SIM", {
+                                try {
+                                    val tm = ctx.getSystemService(android.telecom.TelecomManager::class.java)
+                                    val accts = tm.callCapablePhoneAccounts
+                                    val cur = call?.details?.accountHandle
+                                    val other = accts.firstOrNull { it != cur }
+                                    if (accts.size < 2 || other == null || number.isEmpty()) {
+                                        android.widget.Toast.makeText(ctx, "Only one SIM available", android.widget.Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        call?.disconnect()
+                                        val ex = android.os.Bundle()
+                                        ex.putParcelable(android.telecom.TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, other)
+                                        tm.placeCall(android.net.Uri.parse("tel:" + android.net.Uri.encode(number)), ex)
+                                    }
+                                } catch (e: Exception) {
+                                    android.widget.Toast.makeText(ctx, "Could not switch SIM", android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                                Unit
+                            }))
                             add(Pair<String, () -> Unit>(if (AutoRedial.on.value) "\u2705  Auto redial ON" else "\uD83D\uDD01  Auto redial", {
                                 AutoRedial.on.value = !AutoRedial.on.value
                                 AutoRedial.tries = 0
