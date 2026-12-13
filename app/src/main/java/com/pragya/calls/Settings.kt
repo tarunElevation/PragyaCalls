@@ -31,6 +31,15 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
     var showLang by remember { mutableStateOf(false) }
     var showMsg by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
+    var showPhoto by remember { mutableStateOf(false) }
+    var showPhotoInfo by remember { mutableStateOf(false) }
+    if (showPhoto) CardDialog("My Pragya photo", { showPhoto = false }) { PragyaPhotoCard() }
+    if (showPhotoInfo) AlertDialog(
+        onDismissRequest = { showPhotoInfo = false },
+        title = { Text(L("My Pragya photo")) },
+        text = { Text(L("Pragya users you call will see this photo, even if your number is not saved. We send one SMS to your own number to verify it. Normal SMS charges may apply.")) },
+        confirmButton = { TextButton(onClick = { showPhotoInfo = false }) { Text(L("DONE")) } }
+    )
     var showUssd by remember { mutableStateOf(false) }
     if (showAbout) androidx.compose.ui.window.Dialog(
         onDismissRequest = { showAbout = false },
@@ -91,8 +100,10 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         SettingSection("Messages")
         SettingRow(Icons.Filled.Sms, Color(0xFF30B0C7), "Message settings", "OTP popup, auto-hide old OTPs", onClick = { showMsg = true })
         SettingSection("Profile")
-        Box(Modifier.padding(horizontal = 16.dp)) { PragyaPhotoCard() }
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { YoutubeHelpCard() }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { SettingRow(Icons.Filled.Person, Color(0xFFFF2D55), "My Pragya photo", "Shown when you call Pragya users", onClick = { showPhoto = true }) }
+            IconButton(onClick = { showPhotoInfo = true }) { Icon(Icons.Filled.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
         SettingSection("Advanced")
         SettingRow(Icons.Filled.Lock, Color(0xFF5856D6), "App Lock", "Fingerprint or phone lock", onClick = { showLock = true })
         SettingRow(Icons.Filled.Warning, Color(0xFFFF3B30), "Emergency SOS", "Trusted contacts and location SMS", onClick = { showSos = true })
@@ -101,6 +112,10 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         SettingRow(Icons.Filled.Dialpad, Color(0xFF34C759), "USSD codes", "Balance, IMEI, call forwarding", onClick = { showUssd = true })
         SettingSection("About")
         SettingRow(Icons.Filled.Info, Color(0xFF0A84FF), "About PragyaCalls", "TARU Transfer, Telegram, USSD codes", onClick = { showAbout = true })
+        SettingSection("Help")
+        SettingRow(Icons.Filled.PlayArrow, Color(0xFFFF0000), "Help videos", "Watch guides on YouTube", onClick = {
+            try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://youtube.com/@tarunchauhan-q5k?si=tiy6xdLKQvp-_P1F")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+        })
         Spacer(Modifier.height(40.dp))
     }
 }

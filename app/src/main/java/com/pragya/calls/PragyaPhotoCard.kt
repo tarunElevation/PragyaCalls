@@ -59,14 +59,8 @@ fun PragyaPhotoCard() {
     }
 
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 8.dp)
-            .clip(RoundedCornerShape(20.dp)).background(s.surfaceVariant).padding(16.dp)
+        Modifier.fillMaxWidth().padding(vertical = 4.dp)
     ) {
-        Text(L("My Pragya photo"), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = s.onSurface)
-        Spacer(Modifier.height(4.dp))
-        Text(L("Pragya users you call will see this photo, even if your number is not saved."),
-            fontSize = 13.sp, fontWeight = FontWeight.Bold, color = s.onSurfaceVariant)
-        Spacer(Modifier.height(12.dp))
         val isVer = verified.isNotEmpty() && verified == MyPhoto.num10(number)
         if (!isVer) {
             OutlinedTextField(
@@ -81,9 +75,6 @@ fun PragyaPhotoCard() {
                 enabled = !waiting && MyPhoto.num10(number).length == 10,
                 modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)
             ) { Text(if (waiting) L("Waiting for SMS…") else L("Verify my number"), fontWeight = FontWeight.Bold) }
-            Spacer(Modifier.height(6.dp))
-            Text(L("We send one SMS to your own number. Normal SMS charges may apply."),
-                fontSize = 12.sp, color = s.onSurfaceVariant)
         } else {
             Text("✅ $verified", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = s.onSurface)
             Spacer(Modifier.height(8.dp))
