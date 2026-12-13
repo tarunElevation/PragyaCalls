@@ -1,5 +1,9 @@
 package com.pragya.calls
 
+import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
@@ -128,22 +132,24 @@ fun ProtectionHub() {
             )
         }
         item {
-            Card(shape = RoundedCornerShape(28.dp)) {
-                Column(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(L("How protection works"), fontWeight = FontWeight.Bold)
+            var showHow by remember { mutableStateOf(false) }
+            if (showHow) AlertDialog(
+                onDismissRequest = { showHow = false },
+                title = { Text(L("How protection works")) },
+                text = {
                     Text(
-                        L("\u2022 Whitelisted numbers always ring.\n") +
-                            "\u2022 Block list and spam reports are rejected (if their switch is on).\n" +
-                            "\u2022 Block unknown also rejects numbers not in your contacts.\n" +
-                            "\u2022 Silence foreign mutes calls from outside +91.\n" +
-                            "\u2022 Everything stays on this phone. Caller identity is not verified.",
-                        color = cs.onSurfaceVariant,
-                        fontSize = 12.sp
+                        "\u2022 " + L("Whitelisted numbers always ring.") + "\n" +
+                        "\u2022 " + L("Block list and spam reports are rejected.") + "\n" +
+                        "\u2022 " + L("Block unknown rejects numbers not in your contacts.") + "\n" +
+                        "\u2022 " + L("Silence foreign mutes calls from outside +91.") + "\n" +
+                        "\u2022 " + L("Everything stays on this phone.")
                     )
-                }
+                },
+                confirmButton = { TextButton(onClick = { showHow = false }) { Text(L("DONE")) } }
+            )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(L("Protection settings"), fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                IconButton(onClick = { showHow = true }) { Icon(Icons.Filled.Info, null) }
             }
         }
     }
