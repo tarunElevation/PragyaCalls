@@ -77,7 +77,7 @@ private fun contactBitmap(ctx: Context, number: String, key: String): Bitmap? {
             ContactsContract.PhoneLookup._ID,
             ContactsContract.PhoneLookup.LOOKUP_KEY,
             ContactsContract.PhoneLookup.PHOTO_URI,
-            ContactsContract.PhoneLookup.PHOTO_THUMB_URI,
+            ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI,
             ContactsContract.PhoneLookup.NUMBER
         )
         ctx.contentResolver.query(uri, proj, null, null, null)?.use { c ->
