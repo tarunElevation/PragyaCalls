@@ -133,6 +133,7 @@ fun CallScreen(onClose: () -> Unit) {
 
     LaunchedEffect(number) {
         if (number.isNotEmpty()) {
+            photo = null; contactName = null; byCaller = false
             lastNumber = number
             contactName = withContext(Dispatchers.IO) { Util.lookupName(ctx, number) }
             photo = withContext(Dispatchers.IO) { loadPhotoX(ctx, number) }

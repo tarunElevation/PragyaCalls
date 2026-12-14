@@ -618,6 +618,26 @@ fun KeypadTab(
                 }
                 Spacer(Modifier.height(6.dp))
             }
+            val dialCtx = LocalContext.current
+            var dialPhoto by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+            var dialName by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(number) {
+                dialPhoto = null
+                dialName = null
+                if (PhotoKey.key(number, PhotoKey.region(dialCtx)) != null) {
+                    kotlinx.coroutines.delay(350)
+                    dialName = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Util.lookupName(dialCtx, number) }
+                    if (dialName != null) dialPhoto = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { loadPhotoX(dialCtx, number) }
+                }
+            }
+            val dn = dialName
+            if (dn != null) {
+                Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ContactPhoto(dialPhoto, dn, 48.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(dn, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = s.onBackground)
+                }
+            }
             var numMenu by remember { mutableStateOf(false) }
             val clipMgr = androidx.compose.ui.platform.LocalClipboardManager.current
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
