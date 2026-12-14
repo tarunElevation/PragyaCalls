@@ -587,12 +587,11 @@ fun KeypadTab(
                     modifier = Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(24.dp))
                         .background(if (dark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.75f))
-                        .border(1.5.dp, Color(0xFF0183B7).copy(alpha = 0.45f), RoundedCornerShape(24.dp))
                         .combinedClickable(onClick = {}, onLongClick = { numMenu = true })
-                        .padding(horizontal = 12.dp, vertical = 32.dp),
+                        .padding(horizontal = 12.dp, vertical = 24.dp),
                     textAlign = TextAlign.Center,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Black,
+                    fontSize = 36.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = if (number.isEmpty()) s.onSurfaceVariant else s.onBackground,
                     maxLines = 1
                 )
