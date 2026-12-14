@@ -29,6 +29,10 @@ object PhotoKey {
         return if (r.length == 2) r else "IN"
     }
 
+    fun isHome(number: String, region: String): Boolean = try {
+        util.parse(number.trim(), region).countryCode == util.getCountryCodeForRegion(region)
+    } catch (_: Exception) { false }
+
     /** E.164 form, or null when the input is not a real phone number. */
     fun key(number: String, region: String): String? {
         val raw = number.trim()
@@ -62,7 +66,7 @@ fun loadPhotoX(ctx: Context, number: String): ImageBitmap? {
     val (hit, cached) = PhotoCache.get(key)
     if (hit) return cached?.asImageBitmap()
     val bmp: Bitmap? = contactBitmap(app, number, key)
-        ?: try { loadWaPhotoNum(app, number) } catch (_: Exception) { null }
+        ?: try { if (PhotoKey.isHome(number, PhotoKey.region(app))) loadWaPhotoNum(app, number) else null } catch (_: Exception) { null }
         ?: try { loadPragyaPhoto(app, number) } catch (_: Exception) { null }
     PhotoCache.put(key, bmp)
     return bmp?.asImageBitmap()
