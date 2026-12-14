@@ -18,3 +18,8 @@ jobs:
           gradle-version: 8.9
       - name: Build debug APK (no publish)
         run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PragyaCalls-test-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 3
