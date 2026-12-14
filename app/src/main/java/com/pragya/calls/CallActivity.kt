@@ -1,5 +1,14 @@
 package com.pragya.calls
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import android.os.Bundle
@@ -58,7 +67,7 @@ private val DTMF_ROWS = listOf(
 class CallActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { PragyaTheme { CallScreen(onClose = { finish() }) } }
+        setContent { PragyaTheme { IncomingEntry(onClose = { finish() }) } }
     }
 }
 
@@ -480,5 +489,76 @@ fun AutoRecordSwitch() {
                 }
             }
         )
+    }
+}
+
+@Composable
+fun IncomingEntry(onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val style = remember { ctx.getSharedPreferences("pragya_settings", 0).getInt("lock_popup_style", 0) }
+    val call = CallState.call.value
+    val state = CallState.state.value
+    var rang by remember { mutableStateOf(false) }
+    val ringing = style != 0 && call != null && state == Call.STATE_RINGING
+    LaunchedEffect(ringing, call, state) {
+        if (ringing) rang = true
+        else if (rang) { if (call == null || state == Call.STATE_DISCONNECTED) onClose() else rang = false }
+    }
+    if (ringing && call != null) IncomingPopup(style, call)
+    else if (!rang) CallScreen(onClose = onClose)
+}
+
+@Composable
+fun IncomingPopup(style: Int, call: Call) {
+    val ctx = LocalContext.current
+    val s = MaterialTheme.colorScheme
+    val number = call.details.handle?.schemeSpecificPart ?: ""
+    var name by remember(number) { mutableStateOf(number.ifEmpty { "Unknown" }) }
+    var photo by remember(number) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(number) {
+        if (number.isNotEmpty()) {
+            name = withContext(Dispatchers.IO) { Util.lookupName(ctx, number) } ?: number
+            photo = withContext(Dispatchers.IO) { loadPhotoX(ctx, number) }
+        }
+    }
+    val green = Color(0xFF1FA855)
+    val red = Color(0xFFE5383B)
+    val face: @Composable (Int) -> Unit = { size ->
+        Box(Modifier.size(size.dp).clip(CircleShape).background(s.primary), contentAlignment = Alignment.Center) {
+            val p = photo
+            if (p != null) Image(p, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else Text(name.take(1), fontSize = (size / 2).sp, color = s.onPrimary)
+        }
+    }
+    Box(
+        Modifier.fillMaxSize().background(Color(0xFF0B0F1A)).statusBarsPadding().navigationBarsPadding().padding(16.dp),
+        contentAlignment = when (style) { 1 -> Alignment.Center; 2 -> Alignment.BottomCenter; else -> Alignment.TopCenter }
+    ) {
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = s.surface) {
+            if (style == 3) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    face(52)
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                        Text(name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = s.onSurface, maxLines = 1)
+                        Text("Incoming call", fontSize = 13.sp, color = s.onSurface)
+                    }
+                    Box(Modifier.size(52.dp).clip(CircleShape).background(red).clickable { call.reject(false, null) }, contentAlignment = Alignment.Center) { Text("\u2716", color = Color.White, fontSize = 22.sp) }
+                    Spacer(Modifier.width(12.dp))
+                    Box(Modifier.size(52.dp).clip(CircleShape).background(green).clickable { call.answer(0) }, contentAlignment = Alignment.Center) { Text("\u2706", color = Color.White, fontSize = 24.sp) }
+                }
+            } else {
+                Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    face(if (style == 1) 120 else 80)
+                    Spacer(Modifier.height(12.dp))
+                    Text(name, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = s.onSurface)
+                    Text(number, fontSize = 15.sp, color = s.onSurface)
+                    Spacer(Modifier.height(24.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        BigBtn("Decline", red) { call.reject(false, null) }
+                        BigBtn("Answer", green) { call.answer(0) }
+                    }
+                }
+            }
+        }
     }
 }

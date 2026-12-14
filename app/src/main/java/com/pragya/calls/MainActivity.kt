@@ -164,6 +164,47 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         }
     }
 
+    private fun showSimPicker(number: String, accts: List<android.telecom.PhoneAccountHandle>, names: List<String>) {
+        val d = resources.displayMetrics.density
+        fun px(v: Int) = (v * d).toInt()
+        val dlg = android.app.Dialog(this)
+        dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        val box = android.widget.LinearLayout(this)
+        box.orientation = android.widget.LinearLayout.VERTICAL
+        box.setPadding(px(20), px(20), px(20), px(12))
+        box.background = android.graphics.drawable.GradientDrawable().apply { setColor(0xFF161B2E.toInt()); cornerRadius = 28 * d }
+        fun add(label: String, c1: Int, c2: Int, onTap: () -> Unit) {
+            val t = android.widget.TextView(this)
+            t.text = label
+            t.textSize = 18f
+            t.setTextColor(-1)
+            t.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            t.gravity = android.view.Gravity.CENTER
+            t.setPadding(px(16), px(18), px(16), px(18))
+            t.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(c1, c2)).apply { cornerRadius = 20 * d }
+            t.setOnClickListener { dlg.dismiss(); onTap() }
+            val lp = android.widget.LinearLayout.LayoutParams(-1, -2)
+            lp.topMargin = px(12)
+            box.addView(t, lp)
+        }
+        val head = android.widget.TextView(this)
+        head.text = L("Call with")
+        head.textSize = 20f
+        head.setTextColor(-1)
+        head.gravity = android.view.Gravity.CENTER
+        box.addView(head)
+        names.forEachIndexed { i, n ->
+            val c1 = if (i == 0) 0xFF0A84FF.toInt() else 0xFF1FA855.toInt()
+            val c2 = if (i == 0) 0xFF5E5CE6.toInt() else 0xFF0FB5A6.toInt()
+            add("\uD83D\uDCF6  " + n.replace(" · ", "\n"), c1, c2) { placeWith(number, accts[i]) }
+        }
+        add(L("Cancel"), 0xFF3A3F52.toInt(), 0xFF3A3F52.toInt()) { }
+        dlg.setContentView(box)
+        dlg.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0))
+        dlg.show()
+        dlg.window?.setLayout((resources.displayMetrics.widthPixels * 0.88).toInt(), -2)
+    }
+
     private fun startCall(number: String) {
         if (checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(android.Manifest.permission.READ_PHONE_STATE), 82)
@@ -174,9 +215,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         val accts = try { tm.callCapablePhoneAccounts } catch (_: Exception) { emptyList() }
         if (accts.size < 2) { placeWith(number, null); return }
         val names = accts.mapIndexed { i, h -> "SIM " + (i + 1) + " · " + (try { tm.getPhoneAccount(h)?.label?.toString() } catch (_: Exception) { null } ?: "") }
-        android.app.AlertDialog.Builder(this).setTitle(L("Call with"))
-            .setItems(names.toTypedArray()) { _, i -> placeWith(number, accts[i]) }
-            .setNegativeButton(L("Cancel"), null).show()
+        showSimPicker(number, accts, names)
     }
 
     private fun placeWith(number: String, h: android.telecom.PhoneAccountHandle?) {

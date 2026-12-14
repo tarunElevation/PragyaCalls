@@ -97,6 +97,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
                 (ctx as? android.app.Activity)?.requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION), 79)
             }
         })
+        LockPopupRow()
         SettingSection("Messages")
         SettingRow(Icons.Filled.Sms, Color(0xFF30B0C7), "Message settings", "OTP popup, auto-hide old OTPs", onClick = { showMsg = true })
         SettingSection("Profile")
@@ -194,5 +195,35 @@ fun AppLockDialog(onClose: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClick = onClose) { Text(L("DONE")) } }
+    )
+}
+
+@Composable
+fun LockPopupRow() {
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("pragya_settings", 0) }
+    var style by remember { mutableStateOf(prefs.getInt("lock_popup_style", 0)) }
+    var open by remember { mutableStateOf(false) }
+    val names = listOf("Full screen", "Center card", "Bottom card", "Top banner")
+    SettingRow(Icons.Filled.Lock, Color(0xFF0A84FF), "Lock screen popup", names[style], onClick = { open = true })
+    if (open) AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text("Lock screen popup") },
+        text = {
+            Column {
+                names.forEachIndexed { i, n ->
+                    Row(Modifier.fillMaxWidth().clickable { style = i; prefs.edit().putInt("lock_popup_style", i).apply() }, verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.RadioButton(selected = style == i, onClick = { style = i; prefs.edit().putInt("lock_popup_style", i).apply() })
+                        Text(n)
+                    }
+                }
+                if (android.os.Build.VERSION.SDK_INT >= 34 && !ctx.getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent()) {
+                    TextButton(onClick = {
+                        try { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, android.net.Uri.parse("package:" + ctx.packageName))) } catch (_: Exception) {}
+                    }) { Text("Allow lock screen popup") }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { open = false }) { Text("DONE") } }
     )
 }
