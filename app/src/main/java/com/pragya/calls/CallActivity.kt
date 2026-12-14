@@ -489,7 +489,7 @@ fun AutoRecordSwitch() {
 @Composable
 fun IncomingEntry(onClose: () -> Unit) {
     val ctx = LocalContext.current
-    val style = remember { ctx.getSharedPreferences("pragya_settings", 0).getInt("lock_popup_style", 0) }
+    val style = remember { ctx.getSharedPreferences("pragya_settings", 0).getInt("lock_popup_style", 3) }
     val call = CallState.call.value
     val state = CallState.state.value
     var rang by remember { mutableStateOf(false) }
