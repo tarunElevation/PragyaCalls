@@ -67,7 +67,7 @@ fun loadPhotoX(ctx: Context, number: String): ImageBitmap? {
     if (hit) return cached?.asImageBitmap()
     val bmp: Bitmap? = contactBitmap(app, number, key)
         ?: try { if (PhotoKey.isHome(number, PhotoKey.region(app))) loadWaPhotoNum(app, number) else null } catch (_: Exception) { null }
-        ?: try { loadPragyaPhoto(app, number) } catch (_: Exception) { null }
+        ?: try { if (PhotoKey.isHome(number, PhotoKey.region(app))) loadPragyaPhoto(app, number) else null } catch (_: Exception) { null }
     PhotoCache.put(key, bmp)
     return bmp?.asImageBitmap()
 }
