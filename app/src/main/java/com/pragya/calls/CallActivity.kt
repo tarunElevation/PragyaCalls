@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
@@ -133,6 +137,7 @@ fun CallScreen(onClose: () -> Unit) {
 
     LaunchedEffect(number) {
         if (number.isNotEmpty()) {
+            photo = null; contactName = null; byCaller = false
             lastNumber = number
             contactName = withContext(Dispatchers.IO) { Util.lookupName(ctx, number) }
             photo = withContext(Dispatchers.IO) { loadPhotoX(ctx, number) }
@@ -238,6 +243,7 @@ fun CallScreen(onClose: () -> Unit) {
                 ScamTip(contactName == null && lastNumber.isNotEmpty())
                 areaOf(lastNumber)?.let { a -> Text(L("\uD83D\uDCCD ") + a, fontSize = 14.sp, color = s.onSurfaceVariant) }
                 Text(status + (if (spamTick >= 0 && isSpam(ctx, number)) "  \u26A0 Spam" else ""), fontSize = 18.sp, color = s.onSurfaceVariant)
+                LocationCallUi(call)
                 ChatRow(lastNumber)
                 Spacer(Modifier.height(18.dp))
 

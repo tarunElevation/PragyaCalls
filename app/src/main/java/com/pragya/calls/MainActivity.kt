@@ -388,7 +388,7 @@ fun AppRoot(
     UpdateGate()
     OnboardingGate()
     FirstRunGate()
-    LocationConsentDialog()
+    LocationConsentDialog2()
     Box(Modifier.fillMaxSize()) {
     Scaffold(
         topBar = { TopBar { showSettings = true } },
@@ -617,6 +617,26 @@ fun KeypadTab(
                     Text(L("Save contact"), fontSize = 14.sp, color = s.onPrimaryContainer)
                 }
                 Spacer(Modifier.height(6.dp))
+            }
+            val dialCtx = LocalContext.current
+            var dialPhoto by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+            var dialName by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(number) {
+                dialPhoto = null
+                dialName = null
+                if (PhotoKey.key(number, PhotoKey.region(dialCtx)) != null) {
+                    kotlinx.coroutines.delay(350)
+                    dialName = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Util.lookupName(dialCtx, number) }
+                    if (dialName != null) dialPhoto = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { loadPhotoX(dialCtx, number) }
+                }
+            }
+            val dn = dialName
+            if (dn != null) {
+                Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ContactPhoto(dialPhoto, dn, 48.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(dn, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = s.onBackground)
+                }
             }
             var numMenu by remember { mutableStateOf(false) }
             val clipMgr = androidx.compose.ui.platform.LocalClipboardManager.current
@@ -1091,7 +1111,7 @@ fun AboutTabOld(isDefault: Boolean, onSetDefault: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         AnnounceSwitch()
         Spacer(Modifier.height(12.dp))
-        LocationSwitch()
+        LocationModePicker()
         Spacer(Modifier.height(16.dp))
         Text(L("Created by T@run Chauhan"), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = s.onBackground)
     }
