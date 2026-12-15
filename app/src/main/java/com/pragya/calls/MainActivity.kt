@@ -250,7 +250,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         } else {
             val i = Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER)
                 .putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, packageName)
-            startActivity(i)
+            roleLauncher.launch(i)
         }
     }
 
