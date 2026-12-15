@@ -80,7 +80,12 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         }
 
     private val roleLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { tick.value++ }
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            tick.value++
+            if (isDefaultDialer() && !granted(Manifest.permission.READ_CALL_LOG)) {
+                permLauncher.launch(arrayOf(Manifest.permission.READ_CALL_LOG))
+            }
+        }
 
     private fun granted(p: String) =
         ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
@@ -253,11 +258,10 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         super.onCreate(savedInstanceState)
         Lang.init(this)
         MobileAds.initialize(this) {}
-        val need = listOf(
+        val need = listOfNotNull(
             Manifest.permission.CALL_PHONE,
             Manifest.permission.READ_CONTACTS,
-            Manifest.permission.READ_CALL_LOG,
-            Manifest.permission.WRITE_CALL_LOG
+            if (isDefaultDialer()) Manifest.permission.READ_CALL_LOG else null
         ).filter { !granted(it) }
         if (need.isNotEmpty()) permLauncher.launch(need.toTypedArray())
 
@@ -415,7 +419,7 @@ fun AppRoot(
                     KeypadTab(number, contacts, { number = it }, isDefault, onCall, onSetDefault)
                     Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp)) { MicButton(contacts) { number = it } }
                 }
-                1 -> RecentsTab(log, contacts, onCall) { number = it; tab = 0 }
+                1 -> RecentsTab(log, contacts, isDefault, onCall) { number = it; tab = 0 }
                 2 -> ProtectionHub()
                 3 -> ContactsTab(contacts, onCall, { reloadKey++ })
                 4 -> MessagesTab()
@@ -749,7 +753,7 @@ private fun openRecentLink(ctx: android.content.Context, action: String, uri: St
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) -> Unit, onFill: (String) -> Unit) {
+fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, isDefault: Boolean, onCall: (String) -> Unit, onFill: (String) -> Unit) {
     val s = MaterialTheme.colorScheme
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val fmt = remember { SimpleDateFormat("d MMM, h:mm a", Locale.getDefault()) }
@@ -824,7 +828,9 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                         TextButton(onClick = {
                             confirmRecAll = false
                             val perm = "android.permission.WRITE_CALL_LOG"
-                            if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            if (!isDefault) {
+                                android.widget.Toast.makeText(ctx, "Set PragyaCalls as your default phone app to delete call history", android.widget.Toast.LENGTH_LONG).show()
+                            } else if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                                 (ctx as? android.app.Activity)?.requestPermissions(arrayOf(perm), 79)
                                 android.widget.Toast.makeText(ctx, "Allow permission, then try again", android.widget.Toast.LENGTH_LONG).show()
                             } else {
@@ -854,7 +860,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
             ) { gi, en ->
                 Column {
                     RecentGroupCard(
-                        en.value, contacts, fmt, openKey == en.key,
+                        en.value, contacts, fmt, openKey == en.key, isDefault,
                         { openKey = if (openKey == en.key) "" else en.key },
                         onCall, onFill, { d -> hidden = hidden + d }
                     )
@@ -979,7 +985,9 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                                     onClick = {
                                         menuOpen = false
                                         val perm = "android.permission.WRITE_CALL_LOG"
-                                        if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                        if (!isDefault) {
+                                android.widget.Toast.makeText(ctx, "Set PragyaCalls as your default phone app to delete call history", android.widget.Toast.LENGTH_LONG).show()
+                            } else if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                                             (ctx as? android.app.Activity)?.requestPermissions(arrayOf(perm), 79)
                                             android.widget.Toast.makeText(ctx, "Allow permission, then press Delete again", android.widget.Toast.LENGTH_LONG).show()
                                         } else {
@@ -1233,7 +1241,7 @@ fun HeartAvatar(text: String) {
 @Composable
 fun RecentGroupCard(
     g: List<LogEntry>, contacts: List<Contact>, fmt: SimpleDateFormat, open: Boolean,
-    onToggle: () -> Unit, onCall: (String) -> Unit, onFill: (String) -> Unit, onDeleted: (Long) -> Unit
+    onToggle: () -> Unit, isDefault: Boolean, onCall: (String) -> Unit, onFill: (String) -> Unit, onDeleted: (Long) -> Unit
 ) {
     val s = MaterialTheme.colorScheme
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -1284,7 +1292,9 @@ fun RecentGroupCard(
                         TextButton(onClick = {
                             confirmTop = false
                             val perm = "android.permission.WRITE_CALL_LOG"
-                            if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            if (!isDefault) {
+                                android.widget.Toast.makeText(ctx, "Set PragyaCalls as your default phone app to delete call history", android.widget.Toast.LENGTH_LONG).show()
+                            } else if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                                 (ctx as? android.app.Activity)?.requestPermissions(arrayOf(perm), 79)
                                 android.widget.Toast.makeText(ctx, "Allow permission, then press Delete again", android.widget.Toast.LENGTH_LONG).show()
                             } else {
@@ -1362,7 +1372,9 @@ fun RecentGroupCard(
                                     onClick = {
                                         menu = false
                                         val perm = "android.permission.WRITE_CALL_LOG"
-                                        if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                        if (!isDefault) {
+                                android.widget.Toast.makeText(ctx, "Set PragyaCalls as your default phone app to delete call history", android.widget.Toast.LENGTH_LONG).show()
+                            } else if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                                             (ctx as? android.app.Activity)?.requestPermissions(arrayOf(perm), 79)
                                             android.widget.Toast.makeText(ctx, "Allow permission, then press Delete again", android.widget.Toast.LENGTH_LONG).show()
                                         } else {
@@ -1403,7 +1415,9 @@ fun RecentGroupCard(
                         TextButton(onClick = {
                             confirmAll = false
                             val perm = "android.permission.WRITE_CALL_LOG"
-                            if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            if (!isDefault) {
+                                android.widget.Toast.makeText(ctx, "Set PragyaCalls as your default phone app to delete call history", android.widget.Toast.LENGTH_LONG).show()
+                            } else if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                                 (ctx as? android.app.Activity)?.requestPermissions(arrayOf(perm), 79)
                                 android.widget.Toast.makeText(ctx, "Allow permission, then press Delete again", android.widget.Toast.LENGTH_LONG).show()
                             } else {
