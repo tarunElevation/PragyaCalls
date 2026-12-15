@@ -757,6 +757,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
     var openIdx by remember { mutableStateOf(-1) }
     var hidden by remember { mutableStateOf(setOf<Long>()) }
     var openKey by remember { mutableStateOf("") }
+    var rq by remember { mutableStateOf("") }
     val labels = listOf("Missed", "Incoming", "Outgoing", "All")
     val shown = remember(log, filter) {
         when (filter) {
@@ -777,6 +778,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
         return
     }
     Column(Modifier.fillMaxSize()) {
+        RecentsSearchBox(rq) { rq = it }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
             labels.forEachIndexed { i, l ->
                 val cc = androidx.compose.ui.graphics.Color(
@@ -840,13 +842,13 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                 )
             }
 }
-        if (shown.isEmpty()) {
+        if (recentsQ(shown, rq, contacts).isEmpty()) {
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                 Text("${L(labels[filter])}: " + L("No calls"), color = s.onSurfaceVariant)
             }
         } else LazyColumn(Modifier.fillMaxSize()) {
             itemsIndexed(
-                shown.filter { it.date !in hidden }
+                recentsQ(shown, rq, contacts).filter { it.date !in hidden }
                     .groupBy { if (it.number.isBlank()) it.date.toString() else it.number.filter { c -> c.isDigit() }.takeLast(10) }
                     .entries.toList()
             ) { gi, en ->
