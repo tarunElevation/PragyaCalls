@@ -860,8 +860,8 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, isDefault: Boolean,
             ) { gi, en ->
                 Column {
                     RecentGroupCard(
-                        en.value, contacts, fmt, openKey == en.key, isDefault,
-                        { openKey = if (openKey == en.key) "" else en.key },
+                        en.value, contacts, fmt, openKey == en.key,
+                        { openKey = if (openKey == en.key) "" else en.key }, isDefault,
                         onCall, onFill, { d -> hidden = hidden + d }
                     )
                     if ((gi + 1) % 8 == 0) NativeAdCard()
