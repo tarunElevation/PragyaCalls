@@ -22,6 +22,10 @@ object LocationConsent {
     fun enabled(c: Context) = prefs(c).getBoolean("share_location", false)
     fun markShown(c: Context) = prefs(c).edit().putBoolean("loc_consent_shown", true).apply()
     fun setEnabled(c: Context, v: Boolean) = prefs(c).edit().putBoolean("share_location", v).apply()
+    fun mode(c: Context): Int = prefs(c).getInt("loc_mode", if (prefs(c).getBoolean("share_location", false)) 2 else 0)
+    fun setMode(c: Context, m: Int) {
+        prefs(c).edit().putInt("loc_mode", m).putBoolean("share_location", m != 0).putBoolean("loc_consent_shown", true).apply()
+    }
     fun hasFine(c: Context) =
         c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 }

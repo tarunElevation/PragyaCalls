@@ -243,6 +243,7 @@ fun CallScreen(onClose: () -> Unit) {
                 ScamTip(contactName == null && lastNumber.isNotEmpty())
                 areaOf(lastNumber)?.let { a -> Text(L("\uD83D\uDCCD ") + a, fontSize = 14.sp, color = s.onSurfaceVariant) }
                 Text(status + (if (spamTick >= 0 && isSpam(ctx, number)) "  \u26A0 Spam" else ""), fontSize = 18.sp, color = s.onSurfaceVariant)
+                LocationCallUi(call)
                 ChatRow(lastNumber)
                 Spacer(Modifier.height(18.dp))
 

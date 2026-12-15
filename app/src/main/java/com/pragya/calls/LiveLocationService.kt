@@ -146,7 +146,7 @@ class LiveLocationService : Service() {
                     if (!LocationShare.auth()) return@execute
                     for (t in snapshot) {
                         Tasks.await(
-                            LocationShare.db().collection("loc").document(t).set(data + ("from" to from)),
+                            LocationShare.db().collection("loc").document(t).set(data + ("from" to from) + ("fromUid" to (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: ""))),
                             10, TimeUnit.SECONDS
                         )
                     }

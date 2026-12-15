@@ -68,7 +68,7 @@ object LocationShare {
                 val me = MyPhoto.verifiedNum(app)
                 if (me.length == 10 && auth()) {
                     Tasks.await(db().collection("users").document(me)
-                        .set(mapOf("ts" to System.currentTimeMillis())), 15, TimeUnit.SECONDS)
+                        .set(mapOf("ts" to System.currentTimeMillis(), "uid" to (FirebaseAuth.getInstance().currentUser?.uid ?: ""))), 15, TimeUnit.SECONDS)
                     registered = true
                 }
             } catch (_: Exception) { }
@@ -77,6 +77,15 @@ object LocationShare {
 
     @Synchronized
     fun onAdded(c: Context, call: Call) {
+        try {
+            val app = c.applicationContext
+            register(app)
+            if (call.state == Call.STATE_ACTIVE) begin(app, call)
+        } catch (_: Exception) { }
+    }
+
+    @Synchronized
+    private fun oldAdded(c: Context, call: Call) {
         try {
             val app = c.applicationContext
             register(app)
@@ -101,6 +110,26 @@ object LocationShare {
         try {
             val app = c.applicationContext
             jobs.remove(call)?.interrupt()
+            outs.remove(call)
+            (app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(NID)
+            val me = MyPhoto.verifiedNum(app)
+            val o = num(call)
+            PeerLoc.clear()
+            if (o.length == 10) LiveLocationService.stop(o)
+            if (me.length != 10 || o.length != 10) return
+            Thread {
+                try {
+                    if (auth()) Tasks.await(db().collection("loc").document(me).delete(), 10, TimeUnit.SECONDS)
+                } catch (_: Exception) { }
+            }.start()
+        } catch (_: Exception) { }
+    }
+
+    @Synchronized
+    private fun oldRemoved(c: Context, call: Call) {
+        try {
+            val app = c.applicationContext
+            jobs.remove(call)?.interrupt()
             val out = outs.remove(call)
             (app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(NID)
             val me = MyPhoto.verifiedNum(app)
@@ -114,6 +143,49 @@ object LocationShare {
                 } catch (_: Exception) { }
             }.start()
         } catch (_: Exception) { }
+    }
+
+    @Synchronized
+    fun onState(c: Context, call: Call, state: Int) {
+        try { if (state == Call.STATE_ACTIVE) begin(c.applicationContext, call) } catch (_: Exception) { }
+    }
+
+    private fun begin(app: Context, call: Call) {
+        val me = MyPhoto.verifiedNum(app)
+        val o = num(call)
+        if (me.length != 10 || o.length != 10 || jobs.containsKey(call)) return
+        PeerLoc.clear()
+        val t = Thread {
+            try { runCall(app, call, me, o) }
+            catch (_: InterruptedException) { }
+            catch (_: Exception) { if (PeerLoc.peer.value == 0) PeerLoc.peer.value = 3 }
+        }
+        jobs[call] = t
+        t.start()
+    }
+
+    private fun runCall(app: Context, call: Call, me: String, o: String) {
+        if (!auth()) { PeerLoc.peer.value = 3; return }
+        val u = Tasks.await(db().collection("users").document(o).get(), 10, TimeUnit.SECONDS)
+        if (!u.exists()) { PeerLoc.peer.value = 1; return }
+        PeerLoc.peer.value = 2
+        val m = LocationConsent.mode(app)
+        if (m == 2) { PeerLoc.allowed.value = true; sendNow(app, call, me, o) }
+        else if (m == 1) PeerLoc.ask.value = true
+        watch(app, me, o)
+    }
+
+    private fun sendNow(app: Context, call: Call, me: String, o: String) {
+        synchronized(this) { outs.add(call) }
+        startSending(app, call, me, o)
+    }
+
+    fun allowThisCall(c: Context, call: Call) {
+        val app = c.applicationContext
+        val me = MyPhoto.verifiedNum(app)
+        val o = num(call)
+        if (me.length != 10 || o.length != 10) return
+        Thread { try { sendNow(app, call, me, o) } catch (_: Exception) { } }.start()
     }
 
     private fun startSending(app: Context, call: Call, me: String, o: String) {
@@ -139,7 +211,7 @@ object LocationShare {
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         var shown = false
         while (!Thread.currentThread().isInterrupted) {
-            if (shown && Build.VERSION.SDK_INT >= 23 &&
+            if (false && Build.VERSION.SDK_INT >= 23 &&
                 nm.activeNotifications.none { it.id == NID }) return
             try {
                 val d = Tasks.await(db().collection("loc").document(me).get(), 10, TimeUnit.SECONDS)
@@ -151,10 +223,10 @@ object LocationShare {
                     val live = d.getString("status") == "live" && lat != null && lng != null &&
                         fix > 0L && System.currentTimeMillis() - fix < MAX_FIX_AGE_MS
                     if (live) {
-                        post(c, nm, o, lat!!, lng!!, acc, fix)
+                        PeerLoc.set(lat!!, lng!!, acc, fix, address(c, lat, lng), mapPreview(lat, lng))
                         shown = true
                     } else if (shown) {
-                        postWaiting(c, nm, o)
+                        PeerLoc.pause()
                     }
                 }
             } catch (e: InterruptedException) {

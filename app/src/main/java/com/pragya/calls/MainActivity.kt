@@ -388,7 +388,7 @@ fun AppRoot(
     UpdateGate()
     OnboardingGate()
     FirstRunGate()
-    LocationConsentDialog()
+    LocationConsentDialog2()
     Box(Modifier.fillMaxSize()) {
     Scaffold(
         topBar = { TopBar { showSettings = true } },
@@ -1111,7 +1111,7 @@ fun AboutTabOld(isDefault: Boolean, onSetDefault: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         AnnounceSwitch()
         Spacer(Modifier.height(12.dp))
-        LocationSwitch()
+        LocationModePicker()
         Spacer(Modifier.height(16.dp))
         Text(L("Created by T@run Chauhan"), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = s.onBackground)
     }
