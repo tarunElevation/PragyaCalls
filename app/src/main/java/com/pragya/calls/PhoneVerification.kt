@@ -36,7 +36,7 @@ object PhoneVerification {
             override fun onVerificationCompleted(credential: PhoneAuthCredential) {
                 complete(activity.applicationContext, credential, number, onVerified, onError)
             }
-            override fun onVerificationFailed(e: Exception) {
+            override fun onVerificationFailed(e: com.google.firebase.FirebaseException) {
                 onError(e.localizedMessage ?: "Phone verification failed.")
             }
             override fun onCodeSent(id: String, token: PhoneAuthProvider.ForceResendingToken) {
