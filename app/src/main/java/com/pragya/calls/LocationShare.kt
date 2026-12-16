@@ -210,6 +210,7 @@ object LocationShare {
         if (!auth()) return
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         var shown = false
+        var lastFix = 0L
         while (!Thread.currentThread().isInterrupted) {
             if (false && Build.VERSION.SDK_INT >= 23 &&
                 nm.activeNotifications.none { it.id == NID }) return
@@ -224,14 +225,15 @@ object LocationShare {
                         fix > 0L && System.currentTimeMillis() - fix < MAX_FIX_AGE_MS
                     if (live) {
                         PeerLoc.set(lat!!, lng!!, acc, fix, address(c, lat, lng), mapPreview(lat, lng))
-                        shown = true
+                        shown = true; lastFix = fix
                     } else if (shown) {
                         PeerLoc.pause()
                     }
-                }
+                } else if (shown) { PeerLoc.pause(); shown = false }
             } catch (e: InterruptedException) {
                 return
             } catch (_: Exception) { }
+            if (shown && System.currentTimeMillis() - lastFix >= MAX_FIX_AGE_MS) { PeerLoc.pause(); shown = false }
             Thread.sleep(8000)
         }
     }
