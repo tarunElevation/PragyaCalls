@@ -70,8 +70,8 @@ fun loadPragyaPhoto(ctx: Context, number: String): Bitmap? {
     val miss = File(dir, "$n.none")
     val day = 24 * 3600_000L
     val now = System.currentTimeMillis()
-    if (f.exists() && now - f.lastModified() < day) return BitmapFactory.decodeFile(f.path)
-    if (miss.exists() && now - miss.lastModified() < day) return null
+    if (f.exists() && now - f.lastModified() < 3600_000L) return BitmapFactory.decodeFile(f.path)
+    if (miss.exists() && now - miss.lastModified() < 600_000L) return null
     return try {
         val a = FirebaseAuth.getInstance()
         if (a.currentUser == null) Tasks.await(a.signInAnonymously(), 10, TimeUnit.SECONDS)
