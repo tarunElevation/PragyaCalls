@@ -194,12 +194,14 @@ var eFb by remember { mutableStateOf(ctxS.getSharedPreferences("pragya_social", 
             Item2("\u22EE", "More") { moreOpen = true }
             DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
                 DropdownMenuItem(text = { Text(L("QR code")) }, onClick = { moreOpen = false; showQr = true })
+                ContactMoreItems(savedName, numbers) { moreOpen = false }
             }
         } else if (part == 0 || part == 2) Box {
             Item2("\u22EE", "More") { moreOpen = true }
             DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
                 DropdownMenuItem(text = { Text(L("Share")) }, onClick = { moreOpen = false; doShare() })
                 DropdownMenuItem(text = { Text(L("QR code")) }, onClick = { moreOpen = false; showQr = true })
+                ContactMoreItems(savedName, numbers) { moreOpen = false }
             }
         }
         
