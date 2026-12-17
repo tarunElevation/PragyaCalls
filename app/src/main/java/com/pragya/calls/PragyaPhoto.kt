@@ -18,29 +18,12 @@ object MyPhoto {
     private fun sp(c: Context) = c.applicationContext.getSharedPreferences("my_photo", Context.MODE_PRIVATE)
     fun num10(s: String) = s.filter { it.isDigit() }.takeLast(10)
     fun verifiedNum(c: Context) = sp(c).getString("vnum", "") ?: ""
+    fun markVerified(c: Context, number: String) { sp(c).edit().putString("vnum", num10(number)).apply() }
     fun uploaded(c: Context) = sp(c).getBoolean("uploaded", false)
 
-    fun sendCode(c: Context, number: String): Boolean {
-        val n = num10(number)
-        if (n.length != 10) return false
-        val code = (100000..999999).random().toString()
-        sp(c).edit().putString("pnum", n).putString("pcode", code).putLong("pts", System.currentTimeMillis()).apply()
-        return try {
-            val sm = if (Build.VERSION.SDK_INT >= 31) c.getSystemService(SmsManager::class.java)
-                     else @Suppress("DEPRECATION") SmsManager.getDefault()
-            sm.sendTextMessage(number, null, "Pragya code: $code", null, null)
-            true
-        } catch (_: Exception) { false }
-    }
 
-    fun onSms(c: Context, body: String) {
-        val code = sp(c).getString("pcode", "") ?: ""
-        if (code.isEmpty()) return
-        if (System.currentTimeMillis() - sp(c).getLong("pts", 0) > 10 * 60_000L) return
-        if (body.contains("Pragya code: $code")) {
-            sp(c).edit().putString("vnum", sp(c).getString("pnum", "")).remove("pcode").apply()
-        }
-    }
+
+
 
     private fun auth(): Boolean {
         val a = FirebaseAuth.getInstance()
@@ -87,8 +70,8 @@ fun loadPragyaPhoto(ctx: Context, number: String): Bitmap? {
     val miss = File(dir, "$n.none")
     val day = 24 * 3600_000L
     val now = System.currentTimeMillis()
-    if (f.exists() && now - f.lastModified() < day) return BitmapFactory.decodeFile(f.path)
-    if (miss.exists() && now - miss.lastModified() < day) return null
+    if (f.exists() && now - f.lastModified() < 3600_000L) return BitmapFactory.decodeFile(f.path)
+    if (miss.exists() && now - miss.lastModified() < 600_000L) return null
     return try {
         val a = FirebaseAuth.getInstance()
         if (a.currentUser == null) Tasks.await(a.signInAnonymously(), 10, TimeUnit.SECONDS)

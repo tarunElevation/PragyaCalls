@@ -16,6 +16,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
+      - name: Set test version code
+        run: |
+          V=$(curl -sfL https://github.com/tarunElevation/PragyaCalls/releases/download/latest/update.json | jq -e .versionCode)
+          echo "VC=$((V+1))" >> "$GITHUB_ENV"
       - name: Build debug APK (no publish)
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
