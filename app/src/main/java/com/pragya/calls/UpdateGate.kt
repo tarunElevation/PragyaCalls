@@ -170,7 +170,7 @@ fun UpdateGate() {
     }
 
     val update = gateInfo.value
-    val message = gateMessage.value
+    val message: String? = null
     if (gateDismissed.value) return
 
     if (update != null) {
