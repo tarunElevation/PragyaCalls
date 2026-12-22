@@ -146,7 +146,7 @@ class PragyaInCallService : InCallService() {
             CallState.speaker.value = it.route == CallAudioState.ROUTE_SPEAKER
         }
         updateNotif()
-        if (call.state != Call.STATE_RINGING) {
+        if (call.state != Call.STATE_RINGING || !getSystemService(android.os.PowerManager::class.java).isInteractive || getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) {
             startActivity(Intent(this, CallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         }
     }
