@@ -50,6 +50,7 @@ fun LockPopupRowV2() {
     val names = listOf("Full screen", "Center card", "Bottom card", "Top banner")
     fun pick(i: Int) { style = i; prefs.edit().putInt("lock_popup_style", i).apply() }
     SettingRow(Icons.Filled.Lock, Color(0xFF0A84FF), "Lock screen popup", names[style], onClick = { open = true })
+    RetroToneRow()
     if (open) AlertDialog(
         onDismissRequest = { open = false },
         title = { Text("Lock screen popup") },
