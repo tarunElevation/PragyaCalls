@@ -63,6 +63,9 @@ private val DTMF_ROWS = listOf(
 )
 
 class CallActivity : ComponentActivity() {
+    companion object { @Volatile var visible = false }
+    override fun onStart() { super.onStart(); visible = true; PragyaInCallService.instance?.quietRing() }
+    override fun onStop() { visible = false; super.onStop() }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { PragyaTheme { IncomingEntry(onClose = { finish() }) } }

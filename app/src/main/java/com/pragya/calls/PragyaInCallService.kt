@@ -83,9 +83,17 @@ class PragyaInCallService : InCallService() {
         }
     }
 
+    fun quietRing() {
+        val c = CallState.call.value ?: return
+        if (c.state != Call.STATE_RINGING) return
+        try { stopForeground(true) } catch (e: Exception) { }
+        ringNotif(c)
+    }
+
     private fun ringNotif(c: Call) {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel("pragya_incoming", "Incoming calls", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel("pragya_quiet", "Call screen open", NotificationManager.IMPORTANCE_LOW))
         val fl = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val full = PendingIntent.getActivity(this, 10, Intent(this, CallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), fl)
         val ans = PendingIntent.getBroadcast(this, 11, Intent("com.pragya.calls.ACT_ANSWER").setPackage(packageName), fl)
@@ -93,7 +101,7 @@ class PragyaInCallService : InCallService() {
         val num = c.details.handle?.schemeSpecificPart ?: ""
         val nm2 = try { Util.lookupName(this, num) } catch (e: Exception) { null }
         val name = nm2 ?: (if (num.isEmpty()) "Unknown" else num)
-        val b = Notification.Builder(this, "pragya_incoming")
+        val b = Notification.Builder(this, if (CallActivity.visible) "pragya_quiet" else "pragya_incoming")
             .setSmallIcon(android.R.drawable.sym_action_call)
             .setCategory(Notification.CATEGORY_CALL)
             .setOngoing(true)
