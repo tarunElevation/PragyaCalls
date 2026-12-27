@@ -504,7 +504,7 @@ fun KeypadTab(
 ) {
     val s = MaterialTheme.colorScheme
     val dark = isDarkNow()
-    val panel = if (dark) Color(0xFF2E5C52) else Color(0xFF7FC4B5)
+    val panel = if (dark) Color(0xFF1B1B1F) else Color(0xFF7FC4B5)
     val digits = number.filter { it.isDigit() }
     val shown = remember(digits, contacts) {
         if (digits.length < 2) emptyList<Contact>()
@@ -514,8 +514,8 @@ fun KeypadTab(
         }
     }
 
-    val bgTop = if (dark) Color(0xFF0E2F3A) else Color(0xFFE3F3F9)
-    val bgBot = if (dark) Color(0xFF123F40) else Color(0xFFD5F1EE)
+    val bgTop = if (dark) Color.Black else Color(0xFFE3F3F9)
+    val bgBot = if (dark) Color.Black else Color(0xFFD5F1EE)
     Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(bgTop, bgBot)))) {
         Column(
             Modifier.fillMaxWidth().height(110.dp).background(if (shown.isNotEmpty()) panel else Color.Transparent)
@@ -866,9 +866,9 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                     }
                     val kindColor = androidx.compose.ui.graphics.Color(
                         when (e.type) {
-                            CallLog.Calls.MISSED_TYPE -> 0xFFE53935
-                            CallLog.Calls.INCOMING_TYPE -> 0xFF1E88E5
-                            CallLog.Calls.OUTGOING_TYPE -> 0xFF7E57C2
+                            CallLog.Calls.MISSED_TYPE -> 0xFFFFB3BA
+                            CallLog.Calls.INCOMING_TYPE -> 0xFFB9A8FF
+                            CallLog.Calls.OUTGOING_TYPE -> 0xFFA9A8B3
                             else -> 0xFF757575
                         }
                     )
@@ -877,8 +877,11 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clickable { openIdx = if (openIdx == idx) -1 else idx }
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                            .padding(horizontal = 12.dp, vertical = 3.dp)
+.clip(RoundedCornerShape(20.dp))
+.background(s.surfaceVariant)
+.clickable { openIdx = if (openIdx == idx) -1 else idx }
+.padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         PhotoAvatar(title, e.number, 44.dp)
@@ -913,7 +916,8 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                             androidx.compose.material3.Button(
                                 onClick = { onCall(e.number) },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = cCall, contentColor = androidx.compose.ui.graphics.Color.White)
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+colors = ButtonDefaults.buttonColors(containerColor = s.primaryContainer, contentColor = s.primary)
                             ) {
                                 androidx.compose.material3.Icon(
                                     androidx.compose.ui.res.painterResource(R.drawable.ic_call),
@@ -925,7 +929,8 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                             androidx.compose.material3.Button(
                                 onClick = { openRecentLink(ctx, Intent.ACTION_VIEW, "https://wa.me/$wa") },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.White, contentColor = androidx.compose.ui.graphics.Color.Black)
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+colors = ButtonDefaults.buttonColors(containerColor = s.primaryContainer, contentColor = s.primary)
                             ) {
                                 androidx.compose.material3.Icon(
                                     androidx.compose.ui.res.painterResource(R.drawable.ic_whatsapp),
@@ -937,7 +942,8 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                             androidx.compose.material3.Button(
                                 onClick = { openRecentLink(ctx, Intent.ACTION_SENDTO, "smsto:${e.number}") },
                                 modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = cMsg, contentColor = androidx.compose.ui.graphics.Color.White)
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+colors = ButtonDefaults.buttonColors(containerColor = s.primaryContainer, contentColor = s.primary)
                             ) {
                                 androidx.compose.material3.Icon(
                                     androidx.compose.ui.res.painterResource(R.drawable.ic_message),
@@ -951,7 +957,8 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, onCall: (String) ->
                         androidx.compose.material3.Button(
                             onClick = { showRec = true },
                             modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = cRec, contentColor = androidx.compose.ui.graphics.Color(0xFF333333))
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+colors = ButtonDefaults.buttonColors(containerColor = s.primaryContainer, contentColor = s.primary)
                         ) {
                             Text("🎙", fontSize = 18.sp)
                         }
