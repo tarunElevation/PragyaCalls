@@ -32,9 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.telecom.CallAudioState
 
-private val PanelBg = Color(0xFF111615)
-private val BtnBg = Color(0xFF2A302F)
-private val BtnOn = Color(0xFF1A47B8)
+private val PanelBg = Color(0xFF1B1B1F)
+private val BtnBg = Color(0xFF26252B)
+private val BtnOn = Color(0xFF5B46A8)
 private val RedC = Color(0xFFD32F2F)
 
 @Composable

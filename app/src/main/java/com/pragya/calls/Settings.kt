@@ -72,7 +72,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
             Text("←", fontSize = 26.sp, color = s.onBackground,
                 modifier = Modifier.clickable { onBack() }.padding(8.dp))
             Spacer(Modifier.width(8.dp))
-            Text(L("Settings"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
+            Text(L("Settings"), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
         }
         TaruTransferCard()
         SettingSection("General")
@@ -109,6 +109,8 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         SettingRow(Icons.Filled.Lock, Color(0xFF5856D6), "App Lock", "Fingerprint or phone lock", onClick = { showLock = true })
         SettingRow(Icons.Filled.Warning, Color(0xFFFF3B30), "Emergency SOS", "Trusted contacts and location SMS", onClick = { showSos = true })
         SettingRow(Icons.Filled.DeleteForever, Color(0xFF8E8E93), "Data & privacy", "False-positive report, delete my data", onClick = { showData = true })
+        SettingSection("More apps")
+        SettingRow(Icons.Filled.PlayArrow, Color(0xFFB9A8FF), "MXTc Video Player", "Optional: our video player", onClick = { openMxtc(ctx) })
         SettingSection("Tools")
         SettingRow(Icons.Filled.Dialpad, Color(0xFF34C759), "USSD codes", "Balance, IMEI, call forwarding", onClick = { showUssd = true })
         SettingSection("About")
