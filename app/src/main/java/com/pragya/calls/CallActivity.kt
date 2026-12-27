@@ -208,7 +208,7 @@ fun CallScreen(onClose: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(s.primaryContainer, s.background)))
+            .background(s.background)
     ) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp),
@@ -219,7 +219,7 @@ fun CallScreen(onClose: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(24.dp))
-                val ringCol = if (state == Call.STATE_ACTIVE) Color(0xFF2EB67D) else s.primary
+                val ringCol = if (state == Call.STATE_ACTIVE) s.primary else s.primary
                 Box(
                     Modifier.size(124.dp).drawBehind {
                         val w = 5.dp.toPx()
@@ -236,7 +236,7 @@ fun CallScreen(onClose: () -> Unit) {
                 ) { ContactPhoto(photo, title, 96.dp, Modifier.scale(scale)) }
                 if (byCaller) Text(L("Photo set by caller"), fontSize = 11.sp, color = s.onSurfaceVariant)
                 Spacer(Modifier.height(14.dp))
-                Text(title, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 1)
+                Text(title, fontSize = 36.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 1)
                 if (contactName != null) {
                     Text(lastNumber, fontSize = 14.sp, color = s.onSurfaceVariant)
                 }

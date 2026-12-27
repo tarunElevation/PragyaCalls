@@ -382,6 +382,7 @@ fun AppRoot(
     OnboardingGate()
     FirstRunGate()
     LocationConsentDialog2()
+    MxtcPromo()
     Box(Modifier.fillMaxSize()) {
     Scaffold(
         topBar = { TopBar { showSettings = true } },
