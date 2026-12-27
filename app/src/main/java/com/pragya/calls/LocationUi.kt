@@ -34,7 +34,7 @@ object PeerLoc {
     fun set(lat: Double, lng: Double, acc: Double?, fixTs: Long, addr: String?, map: Bitmap?) {
         fix.value = Fix(lat, lng, acc, fixTs, addr, map)
     }
-    fun pause() { }
+    fun pause() { fix.value = null }
     fun clear() {
         fix.value = null
         peer.value = 0
