@@ -72,7 +72,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
             Text("←", fontSize = 26.sp, color = s.onBackground,
                 modifier = Modifier.clickable { onBack() }.padding(8.dp))
             Spacer(Modifier.width(8.dp))
-            Text(L("Settings"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
+            Text(L("Settings"), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
         }
         TaruTransferCard()
         SettingSection("General")
