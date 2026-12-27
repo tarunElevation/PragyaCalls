@@ -1,6 +1,7 @@
 package com.pragya.calls
 
 import android.net.Uri
+import android.content.ContextWrapper
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,21 +34,39 @@ fun PragyaPhotoCard() {
     var busy by remember { mutableStateOf(false) }
     var uploaded by remember { mutableStateOf(MyPhoto.uploaded(ctx)) }
 
-    LaunchedEffect(waiting) {
-        var t = 0
-        while (waiting && t < 80) {
-            delay(1500); t++
-            val v = MyPhoto.verifiedNum(ctx)
-            if (v.isNotEmpty() && v == MyPhoto.num10(number)) { verified = v; waiting = false }
+    var verificationId by remember { mutableStateOf("") }
+    var otp by remember { mutableStateOf("") }
+    var authError by remember { mutableStateOf("") }
+
+    fun hostActivity(): android.app.Activity? {
+        var c: android.content.Context? = ctx
+        while (c is android.content.ContextWrapper) {
+            if (c is android.app.Activity) return c
+            c = c.baseContext
         }
-        if (waiting) { waiting = false; Toast.makeText(ctx, L("SMS not received. Try again."), Toast.LENGTH_SHORT).show() }
+        return c as? android.app.Activity
     }
-    val perms = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        if (r[android.Manifest.permission.SEND_SMS] == true) {
-            if (MyPhoto.sendCode(ctx, number)) waiting = true
-            else Toast.makeText(ctx, L("Could not send SMS"), Toast.LENGTH_SHORT).show()
+
+    fun requestPhoneCode() {
+        val activity = hostActivity()
+        if (activity == null) {
+            authError = "Could not access this screen."
+            return
         }
+        waiting = true
+        authError = ""
+        PhoneVerification.start(activity, number,
+            onCodeSent = { id -> verificationId = id; waiting = false },
+            onVerified = {
+                verified = MyPhoto.verifiedNum(ctx)
+                waiting = false
+                verificationId = ""
+                otp = ""
+            },
+            onError = { error -> authError = error; waiting = false }
+        )
     }
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) scope.launch {
             busy = true
@@ -71,12 +90,44 @@ fun PragyaPhotoCard() {
             )
             Spacer(Modifier.height(8.dp))
             Button(
-                onClick = { perms.launch(arrayOf(android.Manifest.permission.SEND_SMS, android.Manifest.permission.RECEIVE_SMS)) },
+                onClick = { requestPhoneCode() },
                 enabled = !waiting && MyPhoto.num10(number).length == 10,
                 modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp)
             ) { Text(if (waiting) L("Waiting for SMS…") else L("Verify my number"), fontWeight = FontWeight.Bold) }
         } else {
-            Text("✅ $verified", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = s.onSurface)
+            if (verificationId.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = otp,
+                        onValueChange = { otp = it.filter(Char::isDigit).take(6) },
+                        label = { Text(L("6-digit verification code")) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            waiting = true
+                            PhoneVerification.verify(ctx, verificationId, otp, number,
+                                onVerified = {
+                                    verified = MyPhoto.verifiedNum(ctx)
+                                    waiting = false
+                                    verificationId = ""
+                                    otp = ""
+                                },
+                                onError = { error -> authError = error; waiting = false }
+                            )
+                        },
+                        enabled = !waiting && otp.length == 6,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (waiting) L("Verifying…") else L("Verify OTP")) }
+                    TextButton(onClick = { requestPhoneCode() }, enabled = !waiting) {
+                        Text(L("Resend OTP"))
+                    }
+                }
+                if (authError.isNotEmpty()) Text(authError, color = s.error)
+                Text("✅ $verified", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = s.onSurface)
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = { picker.launch("image/*") }, enabled = !busy,

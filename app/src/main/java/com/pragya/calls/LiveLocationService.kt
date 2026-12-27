@@ -155,13 +155,34 @@ class LiveLocationService : Service() {
         } catch (_: Exception) { }
     }
 
+    private fun deleteRemote(targetList: List<String>) {
+        if (targetList.isEmpty()) return
+        try {
+            io.execute {
+                try {
+                    if (LocationShare.auth()) {
+                        for (target in targetList.distinct()) {
+                            Tasks.await(
+                                LocationShare.db().collection("loc").document(target).delete(),
+                                10, TimeUnit.SECONDS
+                            )
+                        }
+                    }
+                } catch (_: Exception) { }
+            }
+        } catch (_: Exception) { }
+    }
+
     fun remove(to: String) {
         targets.remove(to)
+        deleteRemote(listOf(to))
         if (targets.isEmpty()) stopSelf()
     }
 
     private fun stopAll() {
+        val ending = targets.toList()
         targets.clear()
+        deleteRemote(ending)
         stopSelf()
     }
 

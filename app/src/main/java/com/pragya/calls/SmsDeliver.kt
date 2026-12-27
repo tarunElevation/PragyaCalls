@@ -67,7 +67,6 @@ class SmsDeliverReceiver : BroadcastReceiver() {
         if (msgs.isEmpty()) return
         val sender = msgs[0].originatingAddress ?: "Unknown"
         val body = msgs.joinToString("") { it.messageBody ?: "" }
-        MyPhoto.onSms(ctx, body)
         try {
             val v = ContentValues()
             v.put("address", sender)
