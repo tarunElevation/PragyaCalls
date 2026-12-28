@@ -1,4 +1,4 @@
-name: Deploy Firestore Rules
+name: Deploy Firebase Backend
 on:
   workflow_dispatch:
 permissions:
@@ -23,7 +23,7 @@ jobs:
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
-      - name: Verify project and deploy Firestore rules
+      - name: Verify project and deploy Firestore rules and Functions
         run: |
           firebase projects:list --json
-          firebase deploy --only firestore:rules --project pyagyacalls --non-interactive
+          firebase deploy --only firestore:rules,functions --project pyagyacalls --non-interactive
