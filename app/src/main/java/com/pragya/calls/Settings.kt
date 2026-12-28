@@ -60,6 +60,39 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         }
         pendingPermission = null
     }
+    var showTheme by remember { mutableStateOf(false) }
+    if (showTheme) AlertDialog(
+        onDismissRequest = { showTheme = false },
+        title = { Text("Interface style", fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                listOf(
+                    "classic" to ("Pragya Classic" to "Current Pragya look with refreshed colors"),
+                    "nothing" to ("Nothing Inspired" to "Minimal monochrome black and white"),
+                    "premium" to ("Pragya Premium" to "Graphite, violet and metallic gold")
+                ).forEach { (key, pair) ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable {
+                            ThemePrefs.setMode(ctx, key)
+                            showTheme = false
+                        }.padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = ThemePrefs.mode == key, onClick = {
+                            ThemePrefs.setMode(ctx, key)
+                            showTheme = false
+                        })
+                        Spacer(Modifier.width(8.dp))
+                        Column {
+                            Text(pair.first, fontWeight = FontWeight.SemiBold)
+                            Text(pair.second, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { showTheme = false }) { Text("DONE") } }
+    )
     var showLang by remember { mutableStateOf(false) }
     var showMsg by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
@@ -131,6 +164,11 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         }
         TaruTransferCard()
         SettingSection("General")
+        SettingRow(Icons.Filled.Palette, Color(0xFFD8B875), "Interface style", when (ThemePrefs.mode) {
+            "nothing" -> "Nothing Inspired"
+            "premium" -> "Pragya Premium"
+            else -> "Pragya Classic"
+        }, onClick = { showTheme = true })
         SettingRow(Icons.Filled.DarkMode, Color(0xFF5E5CE6), "Dark mode", "", dark, onToggle)
         SettingRow(Icons.Filled.Language, Color(0xFF0A84FF), "App language", "English / हिंदी / Phone language", onClick = { showLang = true })
         SettingSection("Calls")
