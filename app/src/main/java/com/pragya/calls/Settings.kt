@@ -91,6 +91,13 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
     var showLock by remember { mutableStateOf(false) }
     var showSos by remember { mutableStateOf(false) }
     var showData by remember { mutableStateOf(false) }
+    var showAdmin by remember { mutableStateOf(false) }
+    var isAdmin by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.getIdToken(true)
+            ?.addOnSuccessListener { isAdmin = it.claims["admin"] == true }
+    }
+    if (showAdmin) CardDialog("Admin moderation", { showAdmin = false }) { AdminModerationCard() }
     if (showLang) LangDialog { showLang = false }
     if (showMsg) MessageSettingsDialog { showMsg = false }
     if (showLock) AppLockDialog { showLock = false }
@@ -165,6 +172,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         SettingRow(Icons.Filled.Lock, Color(0xFF5856D6), "App Lock", "Fingerprint or phone lock", onClick = { showLock = true })
         SettingRow(Icons.Filled.Warning, Color(0xFFFF3B30), "Emergency SOS", "Trusted contacts and location SMS", onClick = { showSos = true })
         SettingRow(Icons.Filled.DeleteForever, Color(0xFF8E8E93), "Data & privacy", "Manage reports and delete data stored on this phone", onClick = { showData = true })
+        if (isAdmin) SettingRow(Icons.Filled.AdminPanelSettings, Color(0xFFB9A8FF), "Admin moderation", "Review caller name suggestions and profile reports", onClick = { showAdmin = true })
         SettingSection("More apps")
         SettingRow(Icons.Filled.PlayArrow, Color(0xFFB9A8FF), "MXTc Video Player", "Optional: our video player", onClick = { openMxtc(ctx) })
         SettingSection("Tools")
