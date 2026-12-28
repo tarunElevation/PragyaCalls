@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.graphics.Bitmap
 import android.graphics.drawable.Icon
 import java.util.concurrent.Executors
@@ -108,7 +110,7 @@ class PragyaInCallService : InCallService() {
                     try { loadPragyaPhoto(applicationContext, number) } catch (_: Exception) { null }
                 } else null
                 profileCache[key] = Pair(profile?.name, sharedPhoto)
-                runOnUiThread {
+                Handler(Looper.getMainLooper()).post {
                     val active = CallState.call.value
                     if (active === c && c.state == Call.STATE_RINGING) ringNotif(c)
                 }
@@ -141,9 +143,9 @@ class PragyaInCallService : InCallService() {
             b.setStyle(Notification.CallStyle.forIncomingCall(person, dec, ans))
         } else {
             b.setContentTitle(name).setContentText("Incoming call")
-            if (sharedPhoto != null) b.setLargeIcon(sharedPhoto)
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Decline", dec)
                 .addAction(android.R.drawable.sym_action_call, "Accept", ans)
+            if (sharedPhoto != null) b.setLargeIcon(sharedPhoto)
         }
         try { if (Build.VERSION.SDK_INT >= 30) startForeground(NID, b.build(), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) else startForeground(NID, b.build()) } catch (e: Exception) { nm.notify(NID, b.build()) }
     }
