@@ -153,6 +153,18 @@ object MyPhoto {
             return true
         } catch (_: Exception) { return false }
     }
+
+    fun deleteCallerProfile(c: Context): Boolean {
+        try {
+            val n = verifiedNum(c)
+            if (n.length != 10 || !auth() || !ownerVerified(c, n)) return false
+            Tasks.await(FirebaseFirestore.getInstance().collection("photos").document(n).delete(), 20, TimeUnit.SECONDS)
+            sp(c).edit().putBoolean("uploaded", false).apply()
+            File(File(c.filesDir, "pragya_photos"), "$n.jpg").delete()
+            File(File(c.filesDir, "pragya_photos"), "$n.none").delete()
+            return true
+        } catch (_: Exception) { return false }
+    }
 }
 
 fun loadPragyaPhoto(ctx: Context, number: String): Bitmap? {
