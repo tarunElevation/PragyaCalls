@@ -206,6 +206,8 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
             Box(Modifier.weight(1f)) { SettingRow(Icons.Filled.Person, Color(0xFFFF2D55), "My Pragya photo", "Shown when you call Pragya users", onClick = { showPhoto = true }) }
             IconButton(onClick = { showPhotoInfo = true }) { Icon(Icons.Filled.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
+        SettingSection("Backup & Restore")
+    CardDialogBackupEntry()
         SettingSection("Advanced")
         SettingRow(Icons.Filled.Lock, Color(0xFF5856D6), "App Lock", "Fingerprint or phone lock", onClick = { showLock = true })
         SettingRow(Icons.Filled.Warning, Color(0xFFFF3B30), "Emergency SOS", "Trusted contacts and location SMS", onClick = { showSos = true })
@@ -223,6 +225,14 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         })
         Spacer(Modifier.height(40.dp))
     }
+}
+
+
+@Composable
+private fun CardDialogBackupEntry() {
+    var open by remember { mutableStateOf(false) }
+    SettingRow(Icons.Filled.Backup, Color(0xFF30B0C7), "Backup & Restore", "Export or restore app settings and local lists", onClick = { open = true })
+    if (open) CardDialog("Backup & Restore", { open = false }) { PragyaBackupRestoreCard() }
 }
 
 @Composable
