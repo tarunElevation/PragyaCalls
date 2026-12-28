@@ -39,6 +39,7 @@ fun PragyaPhotoCard() {
     var shareEmail by remember { mutableStateOf(false) }
     var sharePhoto by remember { mutableStateOf(false) }
     var profileLoaded by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
 
     LaunchedEffect(verified) {
         if (verified.length == 10 && !profileLoaded) {
@@ -80,6 +81,32 @@ fun PragyaPhotoCard() {
         }
     }
 
+    if (confirmDelete) AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text("Remove shared caller profile?") },
+        text = { Text("This deletes the caller profile stored for your verified number from PragyaCalls. It does not delete your phone contacts or call history.") },
+        confirmButton = {
+            TextButton(onClick = {
+                confirmDelete = false
+                scope.launch {
+                    busy = true
+                    val ok = withContext(Dispatchers.IO) { MyPhoto.deleteCallerProfile(ctx) }
+                    busy = false
+                    if (ok) {
+                        uploaded = false
+                        displayName = ""
+                        email = ""
+                        shareName = false
+                        shareEmail = false
+                        sharePhoto = false
+                        profileLoaded = true
+                    }
+                    Toast.makeText(ctx, if (ok) "Shared caller profile deleted" else "Could not delete profile. Check verification and internet.", Toast.LENGTH_LONG).show()
+                }
+            }) { Text("Delete profile", color = s.error) }
+        },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
+    )
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         val isVer = verified.isNotEmpty() && verified == MyPhoto.num10(number)
         Card(
@@ -165,6 +192,9 @@ fun PragyaPhotoCard() {
             if (uploaded) TextButton(onClick = {
                 scope.launch { busy = true; val ok = withContext(Dispatchers.IO) { MyPhoto.remove(ctx) }; busy = false; if (ok) uploaded = false }
             }, modifier = Modifier.fillMaxWidth()) { Text(L("Remove my photo"), fontWeight = FontWeight.Bold) }
+            TextButton(onClick = { confirmDelete = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text("Delete shared caller profile", color = s.error, fontWeight = FontWeight.Bold)
+            }
         }
         if (authError.isNotEmpty()) Text(authError, color = s.error)
     }
