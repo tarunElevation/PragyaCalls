@@ -119,7 +119,7 @@ fun IncomingScreen(
 ) {
     val s = MaterialTheme.colorScheme
     val premium = ThemePrefs.mode == "premium"
-    Box(Modifier.fillMaxSize().background(if (premium) Color(0xFF050507) else Brush.verticalGradient(listOf(Color(0xFF2A1B4D), Color(0xFF0A0A0F))))) {
+    Box(Modifier.fillMaxSize().background(if (premium) Brush.verticalGradient(listOf(Color(0xFF09090C), Color(0xFF050507))) else Brush.verticalGradient(listOf(Color(0xFF2A1B4D), Color(0xFF0A0A0F))))) {
         if (premium && photo != null) {
             Image(
                 bitmap = photo,
