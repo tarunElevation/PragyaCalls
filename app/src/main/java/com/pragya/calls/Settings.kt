@@ -142,7 +142,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         SettingSection("Advanced")
         SettingRow(Icons.Filled.Lock, Color(0xFF5856D6), "App Lock", "Fingerprint or phone lock", onClick = { showLock = true })
         SettingRow(Icons.Filled.Warning, Color(0xFFFF3B30), "Emergency SOS", "Trusted contacts and location SMS", onClick = { showSos = true })
-        SettingRow(Icons.Filled.DeleteForever, Color(0xFF8E8E93), "Data & privacy", "False-positive report, delete my data", onClick = { showData = true })
+        SettingRow(Icons.Filled.DeleteForever, Color(0xFF8E8E93), "Data & privacy", "Manage reports and delete data stored on this phone", onClick = { showData = true })
         SettingSection("More apps")
         SettingRow(Icons.Filled.PlayArrow, Color(0xFFB9A8FF), "MXTc Video Player", "Optional: our video player", onClick = { openMxtc(ctx) })
         SettingSection("Tools")
