@@ -161,14 +161,14 @@ fun OnboardingGate() {
                     Spacer(Modifier.height(6.dp))
                     FeatureRow("Spam call warning", Color(0xFF2EB67D))
                     FeatureRow("Caller name from your contacts", Color(0xFF2EB67D))
-                    FeatureRow("Call recording", Color(0xFF2EB67D))
-                    FeatureRow("Call summary after every call", Color(0xFF2EB67D))
+                    FeatureRow("Call recording where supported", Color(0xFF2EB67D))
+                    FeatureRow("Call summary after calls", Color(0xFF2EB67D))
                 }
 
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = agree, onCheckedChange = { agree = it; error = "" })
-                    Text(L("I agree to share my name and email with Pragya Calls"), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(L("I agree to save my name and email on this phone"), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
 
                 if (error.isNotEmpty()) {
