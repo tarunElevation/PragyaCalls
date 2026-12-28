@@ -10,6 +10,7 @@ import android.util.Base64
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -24,6 +25,53 @@ object MyPhoto {
 
 
 
+
+    data class CallerProfile(val name: String?, val email: String?, val photoShared: Boolean)
+
+    fun saveCallerProfile(
+        c: Context, name: String, email: String,
+        shareName: Boolean, shareEmail: Boolean, sharePhoto: Boolean
+    ): Boolean {
+        return try {
+            val n = verifiedNum(c)
+            if (n.length != 10 || !auth()) return false
+            val cleanName = name.trim().take(60)
+            val cleanEmail = email.trim().take(120)
+            if (shareName && cleanName.length < 2) return false
+            if (shareEmail && !android.util.Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) return false
+            val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return false
+            val data = hashMapOf<String, Any>(
+                "uid" to uid,
+                "ts" to System.currentTimeMillis(),
+                "displayName" to if (shareName) cleanName else "",
+                "email" to if (shareEmail) cleanEmail else "",
+                "shareName" to shareName,
+                "shareEmail" to shareEmail,
+                "sharePhoto" to sharePhoto
+            )
+            Tasks.await(
+                FirebaseFirestore.getInstance().collection("photos").document(n)
+                    .set(data, SetOptions.merge()), 20, TimeUnit.SECONDS
+            )
+            true
+        } catch (_: Exception) { false }
+    }
+
+    fun loadCallerProfile(ctx: Context, number: String): CallerProfile? {
+        val n = num10(number)
+        if (n.length != 10 || isSpam(ctx, number)) return null
+        return try {
+            val a = FirebaseAuth.getInstance()
+            if (a.currentUser == null) Tasks.await(a.signInAnonymously(), 8, TimeUnit.SECONDS)
+            val d = Tasks.await(FirebaseFirestore.getInstance().collection("photos").document(n).get(), 8, TimeUnit.SECONDS)
+            if (!d.exists()) return null
+            CallerProfile(
+                d.getString("displayName")?.takeIf { d.getBoolean("shareName") == true && it.isNotBlank() },
+                d.getString("email")?.takeIf { d.getBoolean("shareEmail") == true && it.isNotBlank() },
+                d.getBoolean("sharePhoto") == true || (d.getBoolean("sharePhoto") == null && !d.getString("p").isNullOrBlank())
+            )
+        } catch (_: Exception) { null }
+    }
 
     private fun auth(): Boolean {
         val a = FirebaseAuth.getInstance()
@@ -77,7 +125,9 @@ fun loadPragyaPhoto(ctx: Context, number: String): Bitmap? {
         if (a.currentUser == null) Tasks.await(a.signInAnonymously(), 10, TimeUnit.SECONDS)
         val d = Tasks.await(FirebaseFirestore.getInstance().collection("photos").document(n).get(), 8, TimeUnit.SECONDS)
         val p = d.getString("p")
-        if (p.isNullOrEmpty()) { f.delete(); miss.writeText(""); null }
+        val sharePhoto = d.getBoolean("sharePhoto")
+        if (sharePhoto == false || (sharePhoto == null && p.isNullOrEmpty())) { f.delete(); miss.writeText(""); null }
+        else if (p.isNullOrEmpty()) { f.delete(); miss.writeText(""); null }
         else {
             val bytes = Base64.decode(p, Base64.NO_WRAP)
             f.writeBytes(bytes); miss.delete()
