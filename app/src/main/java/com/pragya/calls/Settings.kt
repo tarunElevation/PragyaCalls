@@ -2,6 +2,8 @@ package com.pragya.calls
 
 import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -25,9 +27,37 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
     val s = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences("pragya_settings", 0) }
-    var autoRec by remember { mutableStateOf(prefs.getBoolean("auto_record", false)) }
+    var autoRec by remember {
+        val allowed = ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val saved = prefs.getBoolean("auto_record", false)
+        if (saved && !allowed) prefs.edit().putBoolean("auto_record", false).apply()
+        mutableStateOf(saved && allowed)
+    }
     var announce by remember { mutableStateOf(prefs.getBoolean("announce_calls", false)) }
-    var loc by remember { mutableStateOf(LocationConsent.enabled(ctx)) }
+    var loc by remember {
+        val allowed = LocationConsent.hasFine(ctx)
+        val saved = LocationConsent.enabled(ctx)
+        if (saved && !allowed) LocationConsent.setEnabled(ctx, false)
+        mutableStateOf(saved && allowed)
+    }
+    var pendingPermission by remember { mutableStateOf<String?>(null) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        when (pendingPermission) {
+            "record" -> {
+                val allowed = result[android.Manifest.permission.RECORD_AUDIO] == true
+                autoRec = allowed
+                prefs.edit().putBoolean("auto_record", allowed).apply()
+                if (!allowed) android.widget.Toast.makeText(ctx, "Microphone permission is required for call recording.", android.widget.Toast.LENGTH_LONG).show()
+            }
+            "location" -> {
+                val allowed = result[android.Manifest.permission.ACCESS_FINE_LOCATION] == true
+                loc = allowed
+                LocationConsent.setEnabled(ctx, allowed)
+                if (!allowed) android.widget.Toast.makeText(ctx, "Precise location permission is required for call location sharing.", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+        pendingPermission = null
+    }
     var showLang by remember { mutableStateOf(false) }
     var showMsg by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
@@ -80,10 +110,12 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         SettingRow(Icons.Filled.Language, Color(0xFF0A84FF), "App language", "English / हिंदी / Phone language", onClick = { showLang = true })
         SettingSection("Calls")
         SettingRow(Icons.Filled.Mic, Color(0xFFFF3B30), "Auto record all calls", "Starts with a beep when a call connects", autoRec, { v ->
-            autoRec = v
-            prefs.edit().putBoolean("auto_record", v).apply()
             if (v && ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                (ctx as? android.app.Activity)?.requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 78)
+                pendingPermission = "record"
+                permissionLauncher.launch(arrayOf(android.Manifest.permission.RECORD_AUDIO))
+            } else {
+                autoRec = v
+                prefs.edit().putBoolean("auto_record", v).apply()
             }
         })
         SettingRow(Icons.Filled.RecordVoiceOver, Color(0xFFFF9500), "Call announcer", "Speak the saved name when a call comes in", announce, { v ->
@@ -91,10 +123,12 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
             prefs.edit().putBoolean("announce_calls", v).apply()
         })
         SettingRow(Icons.Filled.LocationOn, Color(0xFF34C759), "Share location during call", "Only with a Pragya Calls user", loc, { v ->
-            loc = v
-            LocationConsent.setEnabled(ctx, v)
             if (v && ctx.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                (ctx as? android.app.Activity)?.requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION), 79)
+                pendingPermission = "location"
+                permissionLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+            } else {
+                loc = v
+                LocationConsent.setEnabled(ctx, v)
             }
         })
         LockPopupRowV2()
