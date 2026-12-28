@@ -69,7 +69,9 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
                 listOf(
                     "classic" to ("Pragya Classic" to "Current Pragya look with refreshed colors"),
                     "nothing" to ("Nothing Inspired" to "Minimal monochrome black and white"),
-                    "premium" to ("Pragya Premium" to "Graphite, violet and metallic gold")
+                    "premium" to ("Pragya Premium" to "Graphite, violet and metallic gold"),
+                    "frosted" to ("Frosted Glass" to "Cool glass surfaces, translucent panels and soft highlights"),
+                    "material" to ("Material You" to "Modern Android surfaces with balanced dynamic-style colors")
                 ).forEach { (key, pair) ->
                     Row(
                         Modifier.fillMaxWidth().clickable {
