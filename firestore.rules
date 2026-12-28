@@ -4,10 +4,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function ownsPhone(phone10) {
       return signedIn()
-        && request.auth.token.phone_number is string
-        && request.auth.token.phone_number.matches('^\\\\+?[0-9]{10,15}$')
-        && request.auth.token.phone_number.replace('+', '').matches('^91[0-9]{10}$')
-        && request.auth.token.phone_number.replace('+', '').matches('^91' + phone10 + '$');
+        && request.auth.token.phone_number == '+91' + phone10;
     }
 
     match /photos/{phone10} {
