@@ -16,19 +16,62 @@ object Util {
     private fun has(ctx: Context, p: String) =
         ContextCompat.checkSelfPermission(ctx, p) == PackageManager.PERMISSION_GRANTED
 
-    fun lookupName(ctx: Context, number: String): String? {
+    data class CallerContact(val name: String, val contactId: Long, val emails: List<String>)
+
+    private fun normalizedPhone(ctx: Context, value: String): String? =
+        PhotoKey.key(value, PhotoKey.region(ctx))
+
+    fun lookupCallerContact(ctx: Context, number: String): CallerContact? {
         if (number.isBlank() || !has(ctx, Manifest.permission.READ_CONTACTS)) return null
+        val wanted = normalizedPhone(ctx, number) ?: return null
         return try {
+            var match: Pair<String, Long>? = null
             val uri = Uri.withAppendedPath(
                 ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)
             )
             ctx.contentResolver.query(
-                uri, arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null
-            )?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-        } catch (e: Exception) {
-            null
-        }
+                uri,
+                arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME, ContactsContract.PhoneLookup._ID, ContactsContract.PhoneLookup.NUMBER),
+                null, null, null
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    val candidate = normalizedPhone(ctx, c.getString(2) ?: "")
+                    if (candidate == wanted) {
+                        match = (c.getString(0) ?: "") to c.getLong(1)
+                        if (!match!!.first.isBlank()) break
+                    }
+                }
+            }
+            // PhoneLookup can miss matches when the incoming number and saved number use
+            // different country-code or trunk-prefix formats. Compare normalized E.164 values.
+            if (match == null || match!!.first.isBlank()) {
+                ctx.contentResolver.query(
+                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    arrayOf(
+                        ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                        ContactsContract.CommonDataKinds.Phone.CONTACT_ID,
+                        ContactsContract.CommonDataKinds.Phone.NUMBER
+                    ), null, null, null
+                )?.use { c ->
+                    while (c.moveToNext()) {
+                        if (normalizedPhone(ctx, c.getString(2) ?: "") == wanted) {
+                            match = (c.getString(0) ?: "") to c.getLong(1)
+                            if (!match!!.first.isBlank()) break
+                        }
+                    }
+                }
+            }
+            val found = match ?: return null
+            val emails = loadEmails(ctx, found.second)
+            CallerContact(found.first.ifBlank { number }, found.second, emails)
+        } catch (_: Exception) { null }
     }
+
+    fun lookupEmailsForNumber(ctx: Context, number: String): List<String> =
+        lookupCallerContact(ctx, number)?.emails ?: emptyList()
+
+    fun lookupName(ctx: Context, number: String): String? =
+        lookupCallerContact(ctx, number)?.name
 
     fun loadContacts(ctx: Context): List<Contact> {
         if (!has(ctx, Manifest.permission.READ_CONTACTS)) return emptyList()
