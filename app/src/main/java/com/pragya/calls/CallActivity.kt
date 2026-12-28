@@ -148,6 +148,9 @@ fun CallScreen(onClose: () -> Unit) {
             contactName = caller?.name?.takeIf { it.isNotBlank() && it != number } ?: publicProfile?.name
             contactEmail = caller?.emails?.firstOrNull() ?: publicProfile?.email
             photo = withContext(Dispatchers.IO) { loadPhotoX(ctx, number) }
+            if (contactName == null && publicProfile?.name == null) {
+                // Unknown caller remains explicitly unknown; community suggestions are never auto-trusted.
+            }
             byCaller = photo != null && contactName == null && withContext(Dispatchers.IO) { pragyaPhotoOnly(ctx, number) }
         }
     }
@@ -259,7 +262,40 @@ fun CallScreen(onClose: () -> Unit) {
                 Spacer(Modifier.height(4.dp))
                 if (contactName == null && lastNumber.isNotEmpty()) Text(L("\u2753 Unknown number"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
                 callWarning(lastNumber)?.let { w -> Text(w, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFA000)) }
-                ScamTip(contactName == null && lastNumber.isNotEmpty())
+                if (lastNumber.isNotBlank()) {
+                    var showCallerReport by remember(lastNumber) { mutableStateOf(false) }
+                    TextButton(onClick = { showCallerReport = true }) { Text("Suggest name / Report caller info") }
+                    if (showCallerReport) {
+                        var suggested by remember(lastNumber) { mutableStateOf("") }
+                        var reason by remember(lastNumber) { mutableStateOf("wrong_name") }
+                        AlertDialog(
+                            onDismissRequest = { showCallerReport = false },
+                            title = { Text("Caller information") },
+                            text = {
+                                Column {
+                                    OutlinedTextField(suggested, { suggested = it.take(60) }, label = { Text("Suggested name (optional)") })
+                                    listOf("wrong_name", "wrong_photo", "wrong_email", "impersonation", "other").forEach { key ->
+                                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            RadioButton(selected = reason == key, onClick = { reason = key })
+                                            Text(key.replace('_', ' '))
+                                        }
+                                    }
+                                }
+                            },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    val hasSuggestion = suggested.trim().length >= 2
+                                    val ok = if (hasSuggestion) MyPhoto.suggestCallerName(ctx, lastNumber, suggested) else true
+                                    val reported = MyPhoto.reportCallerProfile(ctx, lastNumber, reason)
+                                    Toast.makeText(ctx, if (ok && reported) "Sent for review" else "Could not submit. Try again.", Toast.LENGTH_SHORT).show()
+                                    showCallerReport = false
+                                }) { Text("Submit for review") }
+                            },
+                            dismissButton = { TextButton(onClick = { showCallerReport = false }) { Text("Cancel") } }
+                        )
+                    }
+                }
+\n                                ScamTip(contactName == null && lastNumber.isNotEmpty())
                 areaOf(lastNumber)?.let { a -> Text(L("\uD83D\uDCCD ") + a, fontSize = 14.sp, color = s.onSurfaceVariant) }
                 Text(status + (if (spamTick >= 0 && isSpam(ctx, number)) "  \u26A0 Spam" else ""), fontSize = 18.sp, color = s.onSurfaceVariant)
                 LocationCallUi(call)
