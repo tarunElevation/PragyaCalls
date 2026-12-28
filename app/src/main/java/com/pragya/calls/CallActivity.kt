@@ -265,7 +265,7 @@ fun CallScreen(onClose: () -> Unit) {
                 ) { ContactPhoto(photo, title, 96.dp, Modifier.scale(scale)) }
                 if (byCaller) Text(L("Photo set by caller"), fontSize = 11.sp, color = s.onSurfaceVariant)
                 Spacer(Modifier.height(14.dp))
-                Text(title, fontSize = 36.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 1)
+                Text(title, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 3, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = androidx.compose.ui.text.style.TextOverflow.Clip)
                 if (contactName != null) {
                     Text(lastNumber, fontSize = 14.sp, color = s.onSurfaceVariant)
                     contactEmail?.let { email ->
@@ -595,7 +595,11 @@ fun IncomingPopup(style: Int, call: Call) {
     var photo by remember(number) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     LaunchedEffect(number) {
         if (number.isNotEmpty()) {
-            name = withContext(Dispatchers.IO) { Util.lookupName(ctx, number) } ?: number
+            val localName = withContext(Dispatchers.IO) { Util.lookupName(ctx, number) }
+            val sharedProfile = withContext(Dispatchers.IO) { MyPhoto.loadCallerProfile(ctx, number) }
+            name = localName?.takeIf { it.isNotBlank() && it != number }
+                ?: sharedProfile?.name?.takeIf { it.isNotBlank() }
+                ?: number.ifBlank { "Unknown caller" }
             photo = withContext(Dispatchers.IO) { loadPhotoX(ctx, number) }
         }
     }
@@ -628,7 +632,7 @@ fun IncomingPopup(style: Int, call: Call) {
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     face(if (style == 1) 120 else 80)
                     Spacer(Modifier.height(12.dp))
-                    Text(name, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = s.onSurface)
+                    Text(name, modifier = Modifier.fillMaxWidth(), fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, color = s.onSurface, maxLines = 3, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = androidx.compose.ui.text.style.TextOverflow.Clip)
                     Text(number, fontSize = 15.sp, color = s.onSurface)
                     Spacer(Modifier.height(24.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
