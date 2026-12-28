@@ -35,20 +35,20 @@ object CommunitySpam {
         val hash = key(n)
         if (hash.isEmpty()) return
         val prefs = sp(ctx)
-        if (prefs.getBoolean("sent_$hash", false)) return
+        if (prefs.getBoolean("vote_sent_$hash", false)) return
         withAuth { uid ->
             val app = ctx.applicationContext
             FirebaseFirestore.getInstance().collection("spam").document(hash)
                 .collection("votes").document(uid)
                 .set(mapOf("createdAt" to FieldValue.serverTimestamp()))
                 .addOnSuccessListener {
-                    sp(app).edit().putBoolean("sent_$hash", true).apply()
+                    sp(app).edit().putBoolean("vote_sent_$hash", true).apply()
                 }
                 .addOnFailureListener {
                     // A denied duplicate vote is also remembered locally.
                     if (it.message?.contains("PERMISSION_DENIED") == true ||
                         it.message?.contains("already exists", true) == true) {
-                        sp(app).edit().putBoolean("sent_$hash", true).apply()
+                        sp(app).edit().putBoolean("vote_sent_$hash", true).apply()
                     }
                 }
         }
