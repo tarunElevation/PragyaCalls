@@ -34,6 +34,8 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         mutableStateOf(saved && allowed)
     }
     var announce by remember { mutableStateOf(prefs.getBoolean("announce_calls", false)) }
+    var autoRedial by remember { mutableStateOf(prefs.getBoolean("auto_redial", false)) }
+
     var loc by remember {
         val allowed = LocationConsent.hasFine(ctx)
         val saved = LocationConsent.enabled(ctx)
@@ -125,6 +127,10 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         SettingRow(Icons.Filled.DarkMode, Color(0xFF5E5CE6), "Dark mode", "", dark, onToggle)
         SettingRow(Icons.Filled.Language, Color(0xFF0A84FF), "App language", "English / हिंदी / Phone language", onClick = { showLang = true })
         SettingSection("Calls")
+        SettingRow(Icons.Filled.Call, Color(0xFF34C759), "Auto redial", "Retry unanswered outgoing calls up to 3 times", autoRedial, { enabled ->
+            autoRedial = enabled
+            AutoRedial.set(ctx, enabled)
+        })
         SettingRow(Icons.Filled.Mic, Color(0xFFFF3B30), "Auto record all calls", "Starts with a beep when a call connects", autoRec, { v ->
             if (v && ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 pendingPermission = "record"
