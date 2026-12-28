@@ -26,6 +26,12 @@ object MyPhoto {
 
 
 
+    private fun ownerVerified(c: Context, number: String): Boolean {
+        val expected = PhoneVerification.e164(number) ?: return false
+        val current = FirebaseAuth.getInstance().currentUser ?: return false
+        return current.phoneNumber == expected && num10(current.phoneNumber ?: "") == num10(number)
+    }
+
     data class CallerProfile(val name: String?, val email: String?, val photoShared: Boolean)
 
     fun saveCallerProfile(
@@ -34,7 +40,7 @@ object MyPhoto {
     ): Boolean {
         return try {
             val n = verifiedNum(c)
-            if (n.length != 10 || !auth()) return false
+            if (n.length != 10 || !auth() || !ownerVerified(c, n)) return false
             val cleanName = name.trim().take(60)
             val cleanEmail = email.trim().take(120)
             if (shareName && cleanName.length < 2) return false
@@ -73,6 +79,42 @@ object MyPhoto {
         } catch (_: Exception) { null }
     }
 
+    fun suggestCallerName(ctx: Context, number: String, suggestedName: String): Boolean {
+        val n = num10(number)
+        val clean = suggestedName.trim().take(60)
+        if (n.length != 10 || clean.length < 2 || clean.any { it.isISOControl() }) return false
+        return try {
+            val a = FirebaseAuth.getInstance()
+            if (a.currentUser == null) Tasks.await(a.signInAnonymously(), 10, TimeUnit.SECONDS)
+            val uid = a.currentUser?.uid ?: return false
+            val id = java.security.MessageDigest.getInstance("SHA-256")
+                .digest((uid + ":" + n).toByteArray()).joinToString("") { "%02x".format(it) }
+            Tasks.await(FirebaseFirestore.getInstance().collection("caller_name_suggestions").document(n)
+                .collection("items").document(id).set(mapOf(
+                    "suggestedName" to clean, "reporterUid" to uid,
+                    "createdAt" to System.currentTimeMillis(), "status" to "pending"
+                )), 15, TimeUnit.SECONDS)
+            true
+        } catch (_: Exception) { false }
+    }
+
+    fun reportCallerProfile(ctx: Context, number: String, reason: String): Boolean {
+        val n = num10(number)
+        val allowed = setOf("wrong_name", "wrong_photo", "wrong_email", "impersonation", "other")
+        if (n.length != 10 || reason !in allowed) return false
+        return try {
+            val a = FirebaseAuth.getInstance()
+            if (a.currentUser == null) Tasks.await(a.signInAnonymously(), 10, TimeUnit.SECONDS)
+            val uid = a.currentUser?.uid ?: return false
+            val id = java.security.MessageDigest.getInstance("SHA-256")
+                .digest((uid + ":" + n + ":" + reason).toByteArray()).joinToString("") { "%02x".format(it) }
+            Tasks.await(FirebaseFirestore.getInstance().collection("caller_profile_reports").document(id)
+                .set(mapOf("number" to n, "reason" to reason, "reporterUid" to uid,
+                    "createdAt" to System.currentTimeMillis(), "status" to "pending")), 15, TimeUnit.SECONDS)
+            true
+        } catch (_: Exception) { false }
+    }
+
     private fun auth(): Boolean {
         val a = FirebaseAuth.getInstance()
         if (a.currentUser == null) Tasks.await(a.signInAnonymously(), 15, TimeUnit.SECONDS)
@@ -82,7 +124,7 @@ object MyPhoto {
     fun upload(c: Context, uri: Uri): Boolean {
         try {
             val n = verifiedNum(c)
-            if (n.length != 10 || !auth()) return false
+            if (n.length != 10 || !auth() || !ownerVerified(c, n)) return false
             val src = c.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } ?: return false
             val side = minOf(src.width, src.height)
             val sq = Bitmap.createBitmap(src, (src.width - side) / 2, (src.height - side) / 2, side, side)
@@ -101,7 +143,7 @@ object MyPhoto {
     fun remove(c: Context): Boolean {
         try {
             val n = verifiedNum(c)
-            if (n.length != 10 || !auth()) return false
+            if (n.length != 10 || !auth() || !ownerVerified(c, n)) return false
             Tasks.await(
                 FirebaseFirestore.getInstance().collection("photos").document(n)
                     .update(mapOf("p" to com.google.firebase.firestore.FieldValue.delete(), "sharePhoto" to false, "ts" to System.currentTimeMillis())),
