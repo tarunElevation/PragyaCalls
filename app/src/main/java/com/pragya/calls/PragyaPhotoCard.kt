@@ -82,6 +82,26 @@ fun PragyaPhotoCard() {
 
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         val isVer = verified.isNotEmpty() && verified == MyPhoto.num10(number)
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF191923))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(18.dp)) {
+                Text("PRAGYA CALLER PROFILE", color = Color(0xFFB9A8FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(7.dp))
+                Text("Your identity. Your choice.", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                Text("Verify your number, then choose exactly which details callers can see.", color = Color(0xFFB9B7C5), fontSize = 12.sp)
+                Spacer(Modifier.height(10.dp))
+                Surface(color = if (isVer) Color(0xFF173A31) else Color(0xFF3A3020), shape = RoundedCornerShape(50)) {
+                    Text(if (isVer) "✓ NUMBER VERIFIED" else "NUMBER NOT VERIFIED",
+                        color = if (isVer) Color(0xFF8FE0B5) else Color(0xFFFFD18A),
+                        fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                }
+            }
+        }
         if (!isVer) {
             OutlinedTextField(number, { number = it; waiting = false }, label = { Text(L("Your mobile number")) },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
@@ -112,17 +132,17 @@ fun PragyaPhotoCard() {
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Share my name with PragyaCalls users", modifier = Modifier.weight(1f))
-                Checkbox(shareName, { shareName = it })
+                Switch(shareName, { shareName = it })
             }
             OutlinedTextField(email, { email = it.take(120) }, label = { Text("Email address") },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Share my email with callers", modifier = Modifier.weight(1f))
-                Checkbox(shareEmail, { shareEmail = it })
+                Switch(shareEmail, { shareEmail = it })
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Share my profile photo with callers", modifier = Modifier.weight(1f))
-                Checkbox(sharePhoto, { sharePhoto = it })
+                Switch(sharePhoto, { sharePhoto = it })
             }
             Text("Only details you choose to share will appear for your verified number. You can turn sharing off or remove your photo.", fontSize = 12.sp, color = s.onSurfaceVariant)
             Button(onClick = {
