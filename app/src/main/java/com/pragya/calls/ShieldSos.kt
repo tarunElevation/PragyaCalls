@@ -30,6 +30,17 @@ private fun sosLocation(ctx: Context): String? {
     } catch (e: Exception) { null }
 }
 
+private fun normalizeSosNumber(raw: String): String? {
+    val digits = raw.filter { it.isDigit() }
+    val local = when {
+        digits.length == 10 -> digits
+        digits.length == 12 && digits.startsWith("91") -> digits.drop(2)
+        digits.length == 11 && digits.startsWith("0") -> digits.drop(1)
+        else -> return null
+    }
+    return if (local.firstOrNull() in '6'..'9') "+91$local" else null
+}
+
 @Composable
 fun ShieldSosCard() {
     val ctx = LocalContext.current
@@ -48,11 +59,13 @@ fun ShieldSosCard() {
             )
             Button(
                 onClick = {
-                    trusted = trusted + input.trim()
-                    prefs.edit().putStringSet("trusted_numbers", trusted).apply()
-                    input = ""
+                    normalizeSosNumber(input)?.let { n ->
+                        trusted = trusted + n
+                        prefs.edit().putStringSet("trusted_numbers", trusted).apply()
+                        input = ""
+                    }
                 },
-                enabled = input.filter { it.isDigit() }.length >= 7,
+                enabled = normalizeSosNumber(input) != null && normalizeSosNumber(input) !in trusted,
                 modifier = Modifier.fillMaxWidth()
             ) { Text(L("Add trusted contact")) }
             trusted.sorted().forEach { n ->
