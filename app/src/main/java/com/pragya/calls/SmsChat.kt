@@ -171,7 +171,7 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                         ) {
                             Column(
                                 Modifier.widthIn(max = 280.dp)
-                                    .background(if (m.sent) s.primaryContainer else s.surfaceVariant, RoundedCornerShape(if (ThemePrefs.mode == "nothing") 10.dp else 18.dp))
+                                    .background(if (m.sent) s.primaryContainer else s.surfaceVariant, RoundedCornerShape(PragyaThemeTokens.cardRadius))
                                     .padding(10.dp)
                             ) {
                                 Column {
