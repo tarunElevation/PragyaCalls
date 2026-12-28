@@ -142,12 +142,12 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
     ) {
         Card(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(if (ThemePrefs.mode == "nothing") 12.dp else 26.dp),
             colors = CardDefaults.cardColors(containerColor = s.surfaceVariant)
         ) {
             Column(Modifier.fillMaxWidth().padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("←", fontSize = 26.sp, color = Color.White,
+                    Text("←", fontSize = 26.sp, color = s.onSurface,
                         modifier = Modifier.clickable { onBack() }.padding(end = 14.dp))
                     Column(Modifier.weight(1f)) {
                         Text("PragyaCalls", color = s.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)

@@ -171,7 +171,7 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                         ) {
                             Column(
                                 Modifier.widthIn(max = 280.dp)
-                                    .background(if (m.sent) Color(0xFF1B5E20) else s.surfaceVariant, RoundedCornerShape(16.dp))
+                                    .background(if (m.sent) s.primaryContainer else s.surfaceVariant, RoundedCornerShape(if (ThemePrefs.mode == "nothing") 10.dp else 18.dp))
                                     .padding(10.dp)
                             ) {
                                 Column {
@@ -179,11 +179,11 @@ if (m.img != null) {
 val bmp = remember(m.img) { loadMmsImg(ctx, m.img) }
 if (bmp != null) androidx.compose.foundation.Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.width(200.dp))
 }
-if (m.body.isNotBlank()) Text(m.body, fontSize = 14.sp, color = if (m.sent) Color.White else s.onSurfaceVariant)
+if (m.body.isNotBlank()) Text(m.body, fontSize = 14.sp, color = if (m.sent) s.onPrimaryContainer else s.onSurfaceVariant)
 }
                                 Text(
                                     df.format(Date(m.date)), fontSize = 10.sp,
-                                    color = if (m.sent) Color(0xFFB9F6CA) else s.onSurfaceVariant.copy(alpha = 0.7f)
+                                    color = if (m.sent) s.onPrimaryContainer.copy(alpha = 0.72f) else s.onSurfaceVariant.copy(alpha = 0.7f)
                                 )
                             }
                         }

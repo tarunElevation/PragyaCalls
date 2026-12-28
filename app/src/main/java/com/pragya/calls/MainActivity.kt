@@ -419,14 +419,30 @@ fun AppRoot(
         topBar = { TopBar { showSettings = true } },
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            NavigationBar {
+            val navSurface = when (ThemePrefs.mode) {
+                "nothing" -> Color(0xFF080808)
+                "premium" -> Color(0xFF101116)
+                else -> MaterialTheme.colorScheme.surface
+            }
+            NavigationBar(
+                containerColor = navSurface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                tonalElevation = if (ThemePrefs.mode == "nothing") 0.dp else 3.dp
+            ) {
                 val items = listOf("⌨" to "Keypad", "🕘" to "Recents", "🛡" to "Shield", "👤" to "Contacts", "💬" to "Messages")
                 items.forEachIndexed { i, item ->
                     NavigationBarItem(
                         selected = tab == i,
                         onClick = { tab = i },
                         icon = { Icon(navIcon(item.second), contentDescription = null) },
-                        label = { Text(item.second, maxLines = 1, softWrap = false, fontSize = 11.sp) }
+                        label = { Text(item.second, maxLines = 1, softWrap = false, fontSize = if (ThemePrefs.mode == "nothing") 10.sp else 11.sp, letterSpacing = if (ThemePrefs.mode == "nothing") 0.6.sp else 0.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     )
                 }
             }
@@ -485,8 +501,9 @@ fun TopBar(onSettings: () -> Unit) {
     ) {
         Text(
             L("PragyaCalls"),
-            fontSize = 18.sp,
+            fontSize = if (ThemePrefs.mode == "nothing") 17.sp else 19.sp,
             fontWeight = FontWeight.Bold,
+            letterSpacing = if (ThemePrefs.mode == "nothing") 1.2.sp else (-0.2).sp,
             color = s.onBackground,
             modifier = Modifier.weight(1f)
         )

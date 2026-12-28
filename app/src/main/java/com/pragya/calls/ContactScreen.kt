@@ -127,18 +127,18 @@ fun ContactDetailScreen(c: Contact, all: List<Contact>, onBack: () -> Unit, onCa
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         // green top bar with ad
         Column(
-            Modifier.fillMaxWidth().background(Color(0xFF1B8E3E)).padding(8.dp)
+            Modifier.fillMaxWidth().background(s.primaryContainer).padding(8.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     L("\u2190"),
-                    color = Color.White,
+                    color = s.onPrimaryContainer,
                     fontSize = 24.sp,
                     modifier = Modifier.clickable { onBack() }.padding(8.dp)
                 )
                 Text(
                     L("IN YOUR CONTACTS"),
-                    color = Color.White,
+                    color = s.onPrimaryContainer,
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f)

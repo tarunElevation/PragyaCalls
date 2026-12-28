@@ -136,7 +136,7 @@ fun MessagesTab() {
         var chatWith by remember { mutableStateOf<String?>(null) }
         chatWith?.let { SmsChatDialog(it) { chatWith = null } }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(L("Messages"), fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
+            Text(L("Messages"), fontSize = if (ThemePrefs.mode == "nothing") 23.sp else 22.sp, fontWeight = FontWeight.Bold, letterSpacing = if (ThemePrefs.mode == "nothing") 0.8.sp else 0.sp, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
             TextButton(onClick = { showSettings = true }) { Text("⚙️", fontSize = 20.sp) }
             TextButton(onClick = { chatWith = "" }) { Text("✏️", fontSize = 20.sp) }
         }
@@ -158,7 +158,8 @@ fun MessagesTab() {
                 val c = catColor(m.cat)
                 Card(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { chatWith = m.sender },
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(if (ThemePrefs.mode == "nothing") 8.dp else 18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Row(Modifier.height(IntrinsicSize.Min)) {
                         Box(Modifier.width(6.dp).fillMaxHeight().background(c))
