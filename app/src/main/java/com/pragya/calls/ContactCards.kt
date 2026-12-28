@@ -27,6 +27,9 @@ import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -412,6 +415,22 @@ fun ContactsListCards(
                     color = s.onSurfaceVariant
                 )
             }
+        } else if (ThemePrefs.mode == "premium") {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(shown, key = { it.id }) { item ->
+                    PremiumContactTile(
+                        contact = item,
+                        onOpen = { onOpen(item) },
+                        onCall = { onCall(item.number) }
+                    )
+                }
+            }
         } else {
             val c = shown[current.coerceIn(0, shown.lastIndex)]
             val numbers = remember(c.id, contacts) {
@@ -512,6 +531,76 @@ private fun CcLetterBox(shown: List<Contact>, i: Int) {
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
+
+
+@Composable
+private fun PremiumContactTile(contact: Contact, onOpen: () -> Unit, onCall: () -> Unit) {
+    val ctx = LocalContext.current
+    val photo by produceState<Bitmap?>(null, contact.id, ccPhotoVer.value) {
+        value = withContext(Dispatchers.IO) {
+            loadCcPhoto(ctx, contact.id) ?: loadWaPhoto(ctx, contact.id)
+        }
+    }
+    val scheme = MaterialTheme.colorScheme
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable { onOpen() },
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = scheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                Modifier.size(94.dp).clip(CircleShape)
+                    .background(s.surfaceVariant),
+                contentAlignment = Alignment.Center
+            ) {
+                if (photo != null) {
+                    Image(photo!!.asImageBitmap(), contact.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                } else {
+                    Avatar(contact.name, 88.dp)
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                contact.name,
+                color = scheme.onSurface,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                minLines = 2,
+                textAlign = TextAlign.Center,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+            Text(
+                contact.number,
+                color = scheme.onSurfaceVariant,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = onOpen,
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                ) { Text("Details", fontSize = 11.sp, maxLines = 1) }
+                Button(
+                    onClick = onCall,
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                ) {
+                    Icon(Icons.Filled.Call, null, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Call", fontSize = 11.sp)
+                }
+            }
         }
     }
 }
