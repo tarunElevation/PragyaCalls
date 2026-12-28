@@ -22,6 +22,16 @@ private fun addEvent(ctx: Context, title: String, start: Long, yearly: Boolean) 
 @Composable
 fun ContactMoreItems(name: String, numbers: List<String>, close: () -> Unit) {
     val ctx = LocalContext.current
+    DropdownMenuItem(text = { Text(L("Email")) }, onClick = {
+        close()
+        val email = numbers.asSequence().flatMap { Util.lookupEmailsForNumber(ctx, it).asSequence() }.firstOrNull()
+        if (email.isNullOrBlank()) {
+            Toast.makeText(ctx, L("No email is saved for this contact"), Toast.LENGTH_SHORT).show()
+        } else {
+            try { ctx.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + android.net.Uri.encode(email)))) }
+            catch (_: Exception) { Toast.makeText(ctx, L("No email app found"), Toast.LENGTH_SHORT).show() }
+        }
+    })
     DropdownMenuItem(text = { Text(L("Call history")) }, onClick = { close(); showContactHistory(ctx, name, numbers) })
     DropdownMenuItem(text = { Text(L("Remind me to call")) }, onClick = {
         close(); addEvent(ctx, "Call " + name, System.currentTimeMillis() + 3600000L, false)
