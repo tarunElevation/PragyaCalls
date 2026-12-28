@@ -1,5 +1,6 @@
 package com.pragya.calls
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -25,6 +26,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -116,7 +118,22 @@ fun IncomingScreen(
     onDecline: () -> Unit, onAnswer: () -> Unit, onBlocked: () -> Unit
 ) {
     val s = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2A1B4D), Color(0xFF0A0A0F))))) {
+    val premium = ThemePrefs.mode == "premium"
+    Box(Modifier.fillMaxSize().background(if (premium) Color(0xFF050507) else Brush.verticalGradient(listOf(Color(0xFF2A1B4D), Color(0xFF0A0A0F))))) {
+        if (premium && photo != null) {
+            Image(
+                bitmap = photo,
+                contentDescription = title,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                alpha = 0.34f
+            )
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(listOf(Color(0x33000000), Color(0xDD050507), Color(0xFF050507)))
+                )
+            )
+        }
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
