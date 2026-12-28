@@ -1,6 +1,8 @@
 package com.pragya.calls
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.location.LocationManager
 import android.telecom.Call
 import androidx.compose.foundation.Image
@@ -115,6 +117,15 @@ fun LocationCallUi(call: Call?) {
                                 " (" + ((now - f.fixTs) / 1000) + " s)",
                             fontSize = 14.sp
                         )
+                        Spacer(Modifier.height(8.dp))
+                        TextButton(onClick = {
+                            try {
+                                val uri = Uri.parse("geo:${f.lat},${f.lng}?q=${f.lat},${f.lng}")
+                                ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            } catch (_: Exception) {
+                                android.widget.Toast.makeText(ctx, L("No map app is available"), android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }) { Text(L("Open in Google Maps")) }
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(L("Your sharing") + ": " + myShareStatus(ctx), fontSize = 13.sp, color = s.onSurfaceVariant)
