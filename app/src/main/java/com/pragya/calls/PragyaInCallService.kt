@@ -9,11 +9,19 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.graphics.Bitmap
+import android.graphics.drawable.Icon
+import java.util.concurrent.Executors
+import java.util.concurrent.ConcurrentHashMap
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
 
 class PragyaInCallService : InCallService() {
+
+    private val profileExecutor = Executors.newSingleThreadExecutor()
+    private val requestedProfiles = ConcurrentHashMap.newKeySet<String>()
+    private val profileCache = ConcurrentHashMap<String, Pair<String?, Bitmap?>>()
 
     companion object {
         var instance: PragyaInCallService? = null
@@ -91,6 +99,21 @@ class PragyaInCallService : InCallService() {
     }
 
     private fun ringNotif(c: Call) {
+        val number = c.details.handle?.schemeSpecificPart.orEmpty()
+        val key = MyPhoto.num10(number)
+        if (key.length == 10 && requestedProfiles.add(key)) {
+            profileExecutor.execute {
+                val profile = try { MyPhoto.loadCallerProfile(applicationContext, number) } catch (_: Exception) { null }
+                val sharedPhoto = if (profile?.photoShared == true) {
+                    try { loadPragyaPhoto(applicationContext, number) } catch (_: Exception) { null }
+                } else null
+                profileCache[key] = Pair(profile?.name, sharedPhoto)
+                runOnUiThread {
+                    val active = CallState.call.value
+                    if (active === c && c.state == Call.STATE_RINGING) ringNotif(c)
+                }
+            }
+        }
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel("pragya_incoming", "Incoming calls", NotificationManager.IMPORTANCE_HIGH))
         nm.createNotificationChannel(NotificationChannel("pragya_quiet", "Call screen open", NotificationManager.IMPORTANCE_LOW))
@@ -100,7 +123,10 @@ class PragyaInCallService : InCallService() {
         val dec = PendingIntent.getBroadcast(this, 12, Intent("com.pragya.calls.ACT_DECLINE").setPackage(packageName), fl)
         val num = c.details.handle?.schemeSpecificPart ?: ""
         val nm2 = try { Util.lookupName(this, num) } catch (e: Exception) { null }
-        val name = nm2 ?: (if (num.isEmpty()) "Unknown" else num)
+        val shared = profileCache[MyPhoto.num10(num)]
+        val name = nm2?.takeIf { it.isNotBlank() } ?: shared?.first?.takeIf { it.isNotBlank() }
+            ?: (if (num.isEmpty()) "Unknown" else num)
+        val sharedPhoto = shared?.second
         val b = Notification.Builder(this, if (CallActivity.visible) "pragya_quiet" else "pragya_incoming")
             .setSmallIcon(android.R.drawable.sym_action_call)
             .setCategory(Notification.CATEGORY_CALL)
@@ -108,10 +134,14 @@ class PragyaInCallService : InCallService() {
             .setFullScreenIntent(full, true)
             .setContentIntent(full)
         if (Build.VERSION.SDK_INT >= 31) {
-            val person = android.app.Person.Builder().setName(name).setImportant(true).build()
+            val personBuilder = android.app.Person.Builder().setName(name).setImportant(true)
+            if (sharedPhoto != null) personBuilder.setIcon(Icon.createWithBitmap(sharedPhoto))
+            val person = personBuilder.build()
+            if (sharedPhoto != null) b.setLargeIcon(sharedPhoto)
             b.setStyle(Notification.CallStyle.forIncomingCall(person, dec, ans))
         } else {
             b.setContentTitle(name).setContentText("Incoming call")
+            if (sharedPhoto != null) b.setLargeIcon(sharedPhoto)
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Decline", dec)
                 .addAction(android.R.drawable.sym_action_call, "Accept", ans)
         }
@@ -133,6 +163,9 @@ class PragyaInCallService : InCallService() {
         try { unregisterReceiver(hangReceiver) } catch (e: Exception) { }
         try { unregisterReceiver(ansReceiver) } catch (e: Exception) { }
         try { getSystemService(NotificationManager::class.java).cancel(NID) } catch (e: Exception) { }
+        profileExecutor.shutdownNow()
+        requestedProfiles.clear()
+        profileCache.clear()
         super.onDestroy()
     }
 
@@ -161,6 +194,12 @@ class PragyaInCallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         LocationShare.onRemoved(this, call)
+        val removedNumber = call.details.handle?.schemeSpecificPart.orEmpty()
+        val removedKey = MyPhoto.num10(removedNumber)
+        if (removedKey.length == 10) {
+            requestedProfiles.remove(removedKey)
+            profileCache.remove(removedKey)
+        }
         call.unregisterCallback(callback)
         CallAnnouncer.stop()
         try { showMissedNotif(this, call) } catch (e: Exception) { }
