@@ -92,7 +92,7 @@ object MyPhoto {
             val b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
             val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return false
             Tasks.await(FirebaseFirestore.getInstance().collection("photos").document(n)
-                .set(mapOf("p" to b64, "uid" to uid, "ts" to System.currentTimeMillis())), 20, TimeUnit.SECONDS)
+                .set(mapOf("p" to b64, "uid" to uid, "ts" to System.currentTimeMillis(), "sharePhoto" to true), SetOptions.merge()), 20, TimeUnit.SECONDS)
             sp(c).edit().putBoolean("uploaded", true).apply()
             return true
         } catch (_: Exception) { return false }
@@ -102,7 +102,11 @@ object MyPhoto {
         try {
             val n = verifiedNum(c)
             if (n.length != 10 || !auth()) return false
-            Tasks.await(FirebaseFirestore.getInstance().collection("photos").document(n).delete(), 20, TimeUnit.SECONDS)
+            Tasks.await(
+                FirebaseFirestore.getInstance().collection("photos").document(n)
+                    .update(mapOf("p" to com.google.firebase.firestore.FieldValue.delete(), "sharePhoto" to false, "ts" to System.currentTimeMillis())),
+                20, TimeUnit.SECONDS
+            )
             sp(c).edit().putBoolean("uploaded", false).apply()
             return true
         } catch (_: Exception) { return false }
