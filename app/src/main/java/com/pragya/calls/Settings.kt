@@ -98,11 +98,27 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         Modifier.fillMaxSize().background(s.background).statusBarsPadding()
             .verticalScroll(rememberScrollState())
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("←", fontSize = 26.sp, color = s.onBackground,
-                modifier = Modifier.clickable { onBack() }.padding(8.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(L("Settings"), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = s.onBackground)
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF171923))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(18.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("←", fontSize = 26.sp, color = Color.White,
+                        modifier = Modifier.clickable { onBack() }.padding(end = 14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("PragyaCalls", color = Color(0xFFB9A8FF), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(L("Settings"), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                    Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(50), color = Color(0xFF29253A)) {
+                        Text(if (isDefault) "DEFAULT DIALER" else "APP SETTINGS", color = Color(0xFFD8C9FF), fontSize = 10.sp,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), fontWeight = FontWeight.Bold)
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text("Control calls, privacy and your caller profile from one place.", color = Color(0xFFB9B7C5), fontSize = 13.sp)
+            }
         }
         TaruTransferCard()
         SettingSection("General")
