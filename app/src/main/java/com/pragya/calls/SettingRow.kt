@@ -44,9 +44,9 @@ fun SettingRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(40.dp).clip(CircleShape).background(s.primary.copy(alpha = 0.19f)),
+            Modifier.size(40.dp).clip(CircleShape).background(color.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center
-        ) { Icon(icon, null, tint = s.primary, modifier = Modifier.size(22.dp)) }
+        ) { Icon(icon, null, tint = color, modifier = Modifier.size(22.dp)) }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(L(title), fontSize = 16.sp, color = s.onBackground)
