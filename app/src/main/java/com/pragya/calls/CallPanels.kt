@@ -131,7 +131,7 @@ fun IncomingScreen(
                     Icon(Icons.Filled.Call, null, tint = Color.White, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(title, modifier = Modifier.fillMaxWidth(), color = Color.White, fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold, maxLines = 3, softWrap = true, overflow = TextOverflow.Clip)
                         Text(if (contactName != null) number else "Incoming call", color = Color(0xFF8A8A8A), fontSize = 14.sp, maxLines = 1)
                     }
                 }
