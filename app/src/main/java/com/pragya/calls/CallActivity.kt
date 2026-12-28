@@ -141,7 +141,15 @@ fun CallScreen(onClose: () -> Unit) {
     var lastNumber by remember { mutableStateOf("") }
     var photo by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     var byCaller by remember { mutableStateOf(false) }
+    var outgoingCall by remember { mutableStateOf(false) }
     val number = call?.details?.handle?.schemeSpecificPart ?: ""
+
+    LaunchedEffect(Unit) { AutoRedial.restore(ctx) }
+    LaunchedEffect(call) {
+        outgoingCall = if (android.os.Build.VERSION.SDK_INT >= 29 && call != null) {
+            call.details.callDirection == Call.Details.DIRECTION_OUTGOING
+        } else false
+    }
 
     LaunchedEffect(number) {
         if (number.isNotEmpty()) {
@@ -171,14 +179,25 @@ fun CallScreen(onClose: () -> Unit) {
         if (call == null || state == Call.STATE_DISCONNECTED) {
             delay(800)
             stopRecording()
-            if (AutoRedial.on.value && seconds <= 0L && lastNumber.isNotEmpty() && AutoRedial.tries < 5) {
+            if (AutoRedial.on.value && outgoingCall && seconds <= 0L && lastNumber.isNotEmpty() && AutoRedial.tries < AutoRedial.MAX_TRIES) {
                 AutoRedial.tries++
-                delay(3000)
-                try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_CALL, android.net.Uri.parse("tel:" + android.net.Uri.encode(lastNumber))).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
-                onClose()
+                val attempt = AutoRedial.tries
+                delay(2500)
+                try {
+                    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_CALL,
+                        android.net.Uri.parse("tel:" + android.net.Uri.encode(lastNumber)))
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    onClose()
+                } catch (e: Exception) {
+                    AutoRedial.set(ctx, false)
+                    android.widget.Toast.makeText(ctx, "Auto redial could not start. Check phone permission.", android.widget.Toast.LENGTH_LONG).show()
+                    summary = true
+                }
             } else {
                 AutoRedial.tries = 0
-                AutoRedial.on.value = false
+                if (seconds > 0L || !outgoingCall || !AutoRedial.on.value || AutoRedial.tries >= AutoRedial.MAX_TRIES) {
+                    AutoRedial.set(ctx, false)
+                }
                 if (lastNumber.isNotEmpty()) summary = true else onClose()
             }
         }
