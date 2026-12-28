@@ -4,6 +4,7 @@ package com.pragya.calls
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.*
 
 private fun f(w: Int) = Font(R.font.outfit, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
@@ -35,3 +36,16 @@ val AmoledColors = darkColorScheme(
     surface = Color(0xFF121214), onSurface = Color(0xFFECEAF0),
     surfaceVariant = Color(0xFF1B1B1F), onSurfaceVariant = Color(0xFFA9A8B3),
     outline = Color(0xFF45444D), error = Color(0xFFFFB3BA))
+
+/** Shared shape and accent tokens used by all themed Compose screens. */
+object PragyaThemeTokens {
+    val cardRadius: androidx.compose.ui.unit.Dp
+        @androidx.compose.runtime.Composable get() = when (ThemePrefs.mode) {
+            "nothing" -> 14.dp
+            "premium" -> 22.dp
+            "frosted" -> 28.dp
+            else -> 20.dp
+        }
+    val accent: Color
+        @androidx.compose.runtime.Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.primary
+}
