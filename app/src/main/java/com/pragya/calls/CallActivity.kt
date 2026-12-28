@@ -194,10 +194,9 @@ fun CallScreen(onClose: () -> Unit) {
                     summary = true
                 }
             } else {
+                val exhausted = AutoRedial.tries >= AutoRedial.MAX_TRIES
                 AutoRedial.tries = 0
-                if (seconds > 0L || !outgoingCall || !AutoRedial.on.value || AutoRedial.tries >= AutoRedial.MAX_TRIES) {
-                    AutoRedial.set(ctx, false)
-                }
+                if (seconds > 0L || exhausted) AutoRedial.set(ctx, false)
                 if (lastNumber.isNotEmpty()) summary = true else onClose()
             }
         }
