@@ -2,6 +2,7 @@ package com.pragya.calls
 
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import java.security.MessageDigest
 
@@ -10,58 +11,68 @@ object CommunitySpam {
 
     private fun key(n: String): String {
         val d = n.filter { it.isDigit() }.takeLast(10)
-        if (d.length < 10) return ""
+        if (d.length != 10) return ""
         val b = MessageDigest.getInstance("SHA-256").digest(("pragya:" + d).toByteArray())
         return b.joinToString("") { "%02x".format(it) }
     }
 
     private fun sp(ctx: Context) = ctx.getSharedPreferences("pragya_community", Context.MODE_PRIVATE)
 
-    private fun withAuth(go: () -> Unit) {
+    private fun withAuth(go: (String) -> Unit) {
         try {
-            val a = FirebaseAuth.getInstance()
-            if (a.currentUser != null) go()
-            else a.signInAnonymously().addOnSuccessListener { go() }
-        } catch (e: Exception) { }
+            val auth = FirebaseAuth.getInstance()
+            val user = auth.currentUser
+            if (user != null) go(user.uid)
+            else auth.signInAnonymously().addOnSuccessListener { result ->
+                result.user?.uid?.let(go)
+            }
+        } catch (_: Exception) { }
     }
 
-    // हर फोन से हर नंबर की रिपोर्ट एक बार ही जाती है
+    // One immutable vote per authenticated installation and hashed phone number.
+    // The public aggregate is written only by the trusted Cloud Function.
     fun report(ctx: Context, n: String) {
-        val h = key(n)
-        if (h.isEmpty()) return
-        val p = sp(ctx)
-        if (p.getBoolean("sent_$h", false)) return
-        val app = ctx.applicationContext
-        withAuth {
-            try {
-                val ref = FirebaseFirestore.getInstance().collection("spam").document(h)
-                ref.get().addOnSuccessListener { d ->
-                    val task = if (d.exists()) ref.update("count", (d.getLong("count") ?: 0L) + 1)
-                    else ref.set(mapOf("count" to 1L))
-                    task.addOnSuccessListener { sp(app).edit().putBoolean("sent_$h", true).apply() }
+        val hash = key(n)
+        if (hash.isEmpty()) return
+        val prefs = sp(ctx)
+        if (prefs.getBoolean("sent_$hash", false)) return
+        withAuth { uid ->
+            val app = ctx.applicationContext
+            FirebaseFirestore.getInstance().collection("spam").document(hash)
+                .collection("votes").document(uid)
+                .set(mapOf("createdAt" to FieldValue.serverTimestamp()))
+                .addOnSuccessListener {
+                    sp(app).edit().putBoolean("sent_$hash", true).apply()
                 }
-            } catch (e: Exception) { }
+                .addOnFailureListener {
+                    // A denied duplicate vote is also remembered locally.
+                    if (it.message?.contains("PERMISSION_DENIED") == true ||
+                        it.message?.contains("already exists", true) == true) {
+                        sp(app).edit().putBoolean("sent_$hash", true).apply()
+                    }
+                }
         }
     }
 
-    // कैश से तुरंत; पुराना हो तो पीछे से ताज़ा। None = अभी पता नहीं
+    // Returns null until the first server count has been fetched.
     fun count(ctx: Context, n: String): Int? {
-        val h = key(n)
-        if (h.isEmpty()) return null
-        val p = sp(ctx)
-        val at = p.getLong("t_$h", 0L)
-        if (System.currentTimeMillis() - at > TTL) refresh(ctx.applicationContext, h)
-        return if (at == 0L) null else p.getInt("c_$h", 0)
+        val hash = key(n)
+        if (hash.isEmpty()) return null
+        val prefs = sp(ctx)
+        val at = prefs.getLong("t_$hash", 0L)
+        if (at == 0L || System.currentTimeMillis() - at > TTL) refresh(ctx.applicationContext, hash)
+        return if (at == 0L) null else prefs.getInt("c_$hash", 0)
     }
 
-    private fun refresh(app: Context, h: String) {
+    private fun refresh(app: Context, hash: String) {
         withAuth {
-            try {
-                FirebaseFirestore.getInstance().collection("spam").document(h).get().addOnSuccessListener { d ->
-                    sp(app).edit().putInt("c_$h", (d.getLong("count") ?: 0L).toInt())
-                        .putLong("t_$h", System.currentTimeMillis()).apply()
+            FirebaseFirestore.getInstance().collection("spam").document(hash).get()
+                .addOnSuccessListener { doc ->
+                    sp(app).edit()
+                        .putInt("c_$hash", (doc.getLong("count") ?: 0L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+                        .putLong("t_$hash", System.currentTimeMillis())
+                        .apply()
                 }
-            } catch (e: Exception) { }
         }
     }
 }
