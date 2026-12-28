@@ -354,6 +354,35 @@ fun PragyaTheme(content: @Composable () -> Unit) {
             surfaceVariant = Color(0xFF20232B), onSurfaceVariant = Color(0xFFC0C2CA),
             outline = Color(0xFF55515A), error = Color(0xFFFF7777)
         )
+        "frosted" -> androidx.compose.material3.darkColorScheme(
+            primary = Color(0xFF8ED8FF), onPrimary = Color(0xFF062033),
+            primaryContainer = Color(0xFF18384B), onPrimaryContainer = Color(0xFFDDF4FF),
+            secondary = Color(0xFFC6B8FF), secondaryContainer = Color(0xFF302B49),
+            onSecondaryContainer = Color(0xFFECE6FF), tertiary = Color(0xFF8FE3CE),
+            background = Color(0xFF09131C), onBackground = Color(0xFFEAF6FC),
+            surface = Color(0xFF142431), onSurface = Color(0xFFEAF6FC),
+            surfaceVariant = Color(0xFF203644), onSurfaceVariant = Color(0xFFB8CBD6),
+            outline = Color(0xFF496373), error = Color(0xFFFF8A9A)
+        )
+        "material" -> if (dark) androidx.compose.material3.darkColorScheme(
+            primary = Color(0xFFB9C7FF), onPrimary = Color(0xFF17264D),
+            primaryContainer = Color(0xFF304477), onPrimaryContainer = Color(0xFFE0E7FF),
+            secondary = Color(0xFFC1C5DD), secondaryContainer = Color(0xFF41465B),
+            onSecondaryContainer = Color(0xFFE0E2F9), tertiary = Color(0xFFE6B9D5),
+            background = Color(0xFF111318), onBackground = Color(0xFFE2E2E9),
+            surface = Color(0xFF191B22), onSurface = Color(0xFFE2E2E9),
+            surfaceVariant = Color(0xFF444750), onSurfaceVariant = Color(0xFFC4C6D0),
+            outline = Color(0xFF8E909A), error = Color(0xFFFFB4AB)
+        ) else androidx.compose.material3.lightColorScheme(
+            primary = Color(0xFF405B9A), onPrimary = Color.White,
+            primaryContainer = Color(0xFFDCE2FF), onPrimaryContainer = Color(0xFF001849),
+            secondary = Color(0xFF585E71), secondaryContainer = Color(0xFFDEE2F8),
+            onSecondaryContainer = Color(0xFF151B2C), tertiary = Color(0xFF76536D),
+            background = Color(0xFFF9F9FF), onBackground = Color(0xFF191B22),
+            surface = Color(0xFFF9F9FF), onSurface = Color(0xFF191B22),
+            surfaceVariant = Color(0xFFE1E2EC), onSurfaceVariant = Color(0xFF444750),
+            outline = Color(0xFF747782), error = Color(0xFFBA1A1A)
+        )
         else -> if (dark) AmoledColors else lightColorScheme(
             primary = Color(0xFF2E9E78), onPrimary = Color.White,
             primaryContainer = Color(0xFFE6DDFF), onPrimaryContainer = Color(0xFF1E0F4D),
@@ -422,6 +451,7 @@ fun AppRoot(
             val navSurface = when (ThemePrefs.mode) {
                 "nothing" -> Color(0xFF080808)
                 "premium" -> Color(0xFF101116)
+                "frosted" -> Color(0xCC142431)
                 else -> MaterialTheme.colorScheme.surface
             }
             NavigationBar(
