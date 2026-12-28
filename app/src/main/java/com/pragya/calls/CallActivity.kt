@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import android.os.Bundle
@@ -237,8 +238,23 @@ fun CallScreen(onClose: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(s.background)
+            .background(if (ThemePrefs.mode == "premium") Color(0xFF050507) else s.background)
     ) {
+        if (ThemePrefs.mode == "premium" && photo != null) {
+            Image(
+                bitmap = photo!!,
+                contentDescription = title,
+                modifier = Modifier.fillMaxSize().alpha(0.30f),
+                contentScale = ContentScale.Crop
+            )
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        listOf(Color(0x44000000), Color(0xEE050507), Color(0xFF050507))
+                    )
+                )
+            )
+        }
         Column(
             Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
