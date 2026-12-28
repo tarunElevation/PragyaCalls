@@ -38,8 +38,18 @@ jobs:
         run: |
           gradle assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk PragyaCalls.apk
+      - name: Recheck latest main revision immediately before publishing
+        id: publish_head
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git fetch origin main
+          if [ "$GITHUB_SHA" = "$(git rev-parse origin/main)" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Make update.json
-        if: github.ref == 'refs/heads/main' && steps.head.outputs.current == 'true'
+        if: github.ref == 'refs/heads/main' && steps.publish_head.outputs.current == 'true'
         run: |
           jq -n --arg n "$(git log -1 --pretty=%s)" --argjson vc ${{ github.run_number }} '{versionCode:$vc, versionName:("0."+($vc|tostring)), apk:"https://github.com/tarunElevation/PragyaCalls/releases/download/latest/PragyaCalls.apk", notes:$n}' > update.json
       - uses: softprops/action-gh-release@v2
