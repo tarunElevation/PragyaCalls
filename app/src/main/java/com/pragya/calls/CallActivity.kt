@@ -265,7 +265,7 @@ fun CallScreen(onClose: () -> Unit) {
                 ) { ContactPhoto(photo, title, 96.dp, Modifier.scale(scale)) }
                 if (byCaller) Text(L("Photo set by caller"), fontSize = 11.sp, color = s.onSurfaceVariant)
                 Spacer(Modifier.height(14.dp))
-                Text(title, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 3, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = androidx.compose.ui.text.style.TextOverflow.Clip)
+                Text(title, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, color = s.onBackground, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 if (contactName != null) {
                     Text(lastNumber, fontSize = 14.sp, color = s.onSurfaceVariant)
                     contactEmail?.let { email ->
@@ -621,7 +621,7 @@ fun IncomingPopup(style: Int, call: Call) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     face(52)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text(name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = s.onSurface, maxLines = 1)
+                        Text(name, fontSize = 16.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = s.onSurface, maxLines = 2, softWrap = true, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text("Incoming call", fontSize = 13.sp, color = s.onSurface)
                     }
                     Box(Modifier.size(52.dp).clip(CircleShape).background(red).clickable { call.reject(false, null) }, contentAlignment = Alignment.Center) { Text("\u2716", color = Color.White, fontSize = 22.sp) }
