@@ -56,12 +56,26 @@ fun LocationConsentDialog2() {
     var show by remember {
         mutableStateOf(!LocationConsent.shown(ctx) || (LocationConsent.mode(ctx) != 0 && !LocationConsent.hasFine(ctx)))
     }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
+    var pendingMode by remember { mutableStateOf<Int?>(null) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        val requested = pendingMode
+        if (requested != null) {
+            val allowed = result[Manifest.permission.ACCESS_FINE_LOCATION] == true
+            LocationConsent.setMode(ctx, if (allowed) requested else 0)
+            if (!allowed) android.widget.Toast.makeText(ctx, "Precise location permission was not granted. Location sharing stays off.", android.widget.Toast.LENGTH_LONG).show()
+            pendingMode = null
+            show = false
+        }
+    }
     if (!show) return
     val pick: (Int) -> Unit = { m ->
-        LocationConsent.setMode(ctx, m)
-        if (m != 0 && !LocationConsent.hasFine(ctx)) launcher.launch(locPerms())
-        show = false
+        if (m == 0 || LocationConsent.hasFine(ctx)) {
+            LocationConsent.setMode(ctx, m)
+            show = false
+        } else {
+            pendingMode = m
+            launcher.launch(locPerms())
+        }
     }
     AlertDialog(
         onDismissRequest = { },
@@ -86,16 +100,30 @@ fun LocationModePicker() {
     val ctx = LocalContext.current
     val sc = MaterialTheme.colorScheme
     var mode by remember { mutableStateOf(LocationConsent.mode(ctx)) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
+    var pendingMode by remember { mutableStateOf<Int?>(null) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        val requested = pendingMode
+        if (requested != null) {
+            val allowed = result[Manifest.permission.ACCESS_FINE_LOCATION] == true
+            mode = if (allowed) requested else LocationConsent.mode(ctx)
+            if (allowed) LocationConsent.setMode(ctx, requested)
+            else android.widget.Toast.makeText(ctx, "Precise location permission is required. Sharing remains off.", android.widget.Toast.LENGTH_LONG).show()
+            pendingMode = null
+        }
+    }
     Column(Modifier.fillMaxWidth()) {
         Text(L("Share location during calls"), fontSize = 16.sp, color = sc.onBackground)
         Text(L("Shared only during a call, only with Pragya Calls users, and stops when the call ends."), fontSize = 12.sp, color = sc.onSurfaceVariant)
         listOf(0 to "Off", 1 to "Ask me on each call", 2 to "Share automatically").forEach { (m, label) ->
             Row(
                 Modifier.fillMaxWidth().padding(top = 6.dp).clickable {
-                    mode = m
-                    LocationConsent.setMode(ctx, m)
-                    if (m != 0 && !LocationConsent.hasFine(ctx)) launcher.launch(locPerms())
+                    if (m == 0 || LocationConsent.hasFine(ctx)) {
+                        mode = m
+                        LocationConsent.setMode(ctx, m)
+                    } else {
+                        pendingMode = m
+                        launcher.launch(locPerms())
+                    }
                 },
                 verticalAlignment = Alignment.CenterVertically
             ) {
