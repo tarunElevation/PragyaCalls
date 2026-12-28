@@ -5,6 +5,17 @@ import androidx.compose.runtime.mutableStateOf
 object AutoRedial {
     val on = mutableStateOf(false)
     var tries = 0
+    const val MAX_TRIES = 3
+    fun set(context: android.content.Context, enabled: Boolean) {
+        on.value = enabled
+        tries = 0
+        context.getSharedPreferences("pragya_settings", 0).edit()
+            .putBoolean("auto_redial", enabled).apply()
+    }
+    fun restore(context: android.content.Context) {
+        on.value = context.getSharedPreferences("pragya_settings", 0)
+            .getBoolean("auto_redial", false)
+    }
 }
 
 fun callWarning(n: String): String? {
