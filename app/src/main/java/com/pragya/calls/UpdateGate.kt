@@ -161,8 +161,7 @@ fun UpdateGate() {
                     gateDismissed.value = false
                 } else {
                     gateInfo.value = null
-                    gateMessage.value =
-                        "PragyaCalls is up to date. Installed: ${result.current}, Latest: ${result.latest}"
+                    gateMessage.value = null
                 }
             }
             delay(60000)
