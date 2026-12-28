@@ -300,6 +300,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
 
 object ThemePrefs {
     var dark by mutableStateOf<Boolean?>(null)
+    var mode by mutableStateOf("classic")
     private var loaded = false
 
     fun load(ctx: android.content.Context) {
@@ -307,12 +308,19 @@ object ThemePrefs {
         loaded = true
         val p = ctx.getSharedPreferences("pragya", android.content.Context.MODE_PRIVATE)
         if (p.contains("dark")) dark = p.getBoolean("dark", false)
+        mode = p.getString("interface_mode", "classic") ?: "classic"
     }
 
     fun set(ctx: android.content.Context, v: Boolean) {
         dark = v
         ctx.getSharedPreferences("pragya", android.content.Context.MODE_PRIVATE)
             .edit().putBoolean("dark", v).apply()
+    }
+
+    fun setMode(ctx: android.content.Context, value: String) {
+        mode = value
+        ctx.getSharedPreferences("pragya", android.content.Context.MODE_PRIVATE)
+            .edit().putString("interface_mode", value).apply()
     }
 }
 
@@ -324,18 +332,37 @@ fun PragyaTheme(content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     remember { ThemePrefs.load(ctx) }
     val dark = isDarkNow()
-    MaterialTheme(
-        typography = PragyaType,
-        colorScheme = if (dark) AmoledColors
-        else lightColorScheme(
+    val mode = ThemePrefs.mode
+    val scheme = when (mode) {
+        "nothing" -> androidx.compose.material3.darkColorScheme(
+            primary = Color(0xFFF4F4F4), onPrimary = Color(0xFF111111),
+            primaryContainer = Color(0xFF303030), onPrimaryContainer = Color(0xFFFFFFFF),
+            secondary = Color(0xFFBDBDBD), secondaryContainer = Color(0xFF292929),
+            onSecondaryContainer = Color(0xFFF2F2F2), tertiary = Color(0xFFE0E0E0),
+            background = Color(0xFF080808), onBackground = Color(0xFFF5F5F5),
+            surface = Color(0xFF141414), onSurface = Color(0xFFF5F5F5),
+            surfaceVariant = Color(0xFF242424), onSurfaceVariant = Color(0xFFC5C5C5),
+            outline = Color(0xFF626262), error = Color(0xFFFF6B6B)
+        )
+        "premium" -> androidx.compose.material3.darkColorScheme(
+            primary = Color(0xFFD8B875), onPrimary = Color(0xFF17130B),
+            primaryContainer = Color(0xFF3A3020), onPrimaryContainer = Color(0xFFFFE9B8),
+            secondary = Color(0xFFB59AF7), secondaryContainer = Color(0xFF30264B),
+            onSecondaryContainer = Color(0xFFE8DDFF), tertiary = Color(0xFF55C7B3),
+            background = Color(0xFF08090D), onBackground = Color(0xFFF5F2EA),
+            surface = Color(0xFF13151B), onSurface = Color(0xFFF5F2EA),
+            surfaceVariant = Color(0xFF20232B), onSurfaceVariant = Color(0xFFC0C2CA),
+            outline = Color(0xFF55515A), error = Color(0xFFFF7777)
+        )
+        else -> if (dark) AmoledColors else lightColorScheme(
             primary = Color(0xFF2E9E78), onPrimary = Color.White,
             primaryContainer = Color(0xFFE6DDFF), onPrimaryContainer = Color(0xFF1E0F4D),
             secondaryContainer = Color(0xFFDCE8FF), onSecondaryContainer = Color(0xFF0E2145),
             tertiaryContainer = Color(0xFFFFDDF4), onTertiaryContainer = Color(0xFF3A0F33),
             background = Color(0xFFF7F5FC), surface = Color.White,
-            surfaceVariant = Color(0xFFECE8F7), onSurfaceVariant = Color(0xFF5B5870)),
-        content = content
-    )
+            surfaceVariant = Color(0xFFECE8F7), onSurfaceVariant = Color(0xFF5B5870))
+    }
+    MaterialTheme(typography = PragyaType, colorScheme = scheme, content = content)
 }
 
 @Composable
