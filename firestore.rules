@@ -2,10 +2,69 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
-    function ownsPhone(phone10) {
-      return signedIn() && request.auth.token.phone_number == '+91' + phone10;
+    function hasVerifiedPhone() {
+      return signedIn() && request.auth.token.phone_number is string;
     }
+    function ownsPhone(phone10) {
+      return hasVerifiedPhone() && request.auth.token.phone_number == '+91' + phone10;
+    }
+    function userDoc(phone10) {
+      return get(/databases/$(database)/documents/users/$(phone10));
+    }
+    function registeredOwner(phone10, uid) {
+      return exists(/databases/$(database)/documents/users/$(phone10))
+        && userDoc(phone10).data.uid == uid;
+    }
+
+    match /users/{phone10} {
+      // Only single-document lookups by verified users; no directory listing.
+      allow get: if hasVerifiedPhone();
+      allow list: if false;
+      allow create, update: if ownsPhone(phone10)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.ts is int
+        && request.resource.data.keys().hasOnly(['uid', 'ts']);
+      allow delete: if ownsPhone(phone10)
+        && resource.data.uid == request.auth.uid;
+    }
+
+    match /loc/{recipient10} {
+      allow get: if ownsPhone(recipient10)
+        && registeredOwner(recipient10, request.auth.uid)
+        && resource.data.from is string
+        && resource.data.fromUid is string
+        && registeredOwner(resource.data.from, resource.data.fromUid);
+      allow list: if false;
+
+      allow create, update: if hasVerifiedPhone()
+        && request.resource.data.from is string
+        && ownsPhone(request.resource.data.from)
+        && request.resource.data.fromUid == request.auth.uid
+        && registeredOwner(request.resource.data.from, request.auth.uid)
+        && exists(/databases/$(database)/documents/users/$(recipient10))
+        && request.resource.data.status in ['live', 'searching']
+        && request.resource.data.ts is int
+        && request.resource.data.keys().hasOnly([
+          'status', 'lat', 'lng', 'acc', 'fixTs', 'ts', 'from', 'fromUid'
+        ])
+        && (request.resource.data.status == 'searching'
+          || (request.resource.data.lat is number
+            && request.resource.data.lat >= -90
+            && request.resource.data.lat <= 90
+            && request.resource.data.lng is number
+            && request.resource.data.lng >= -180
+            && request.resource.data.lng <= 180
+            && request.resource.data.acc is number
+            && request.resource.data.acc >= 0
+            && request.resource.data.fixTs is int));
+      allow delete: if hasVerifiedPhone()
+        && resource.data.from is string
+        && ownsPhone(resource.data.from)
+        && resource.data.fromUid == request.auth.uid
+        && registeredOwner(resource.data.from, request.auth.uid);
+    }
+
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
 
     match /photos/{phone10} {
       allow read: if true;
