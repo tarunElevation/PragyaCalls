@@ -55,10 +55,12 @@ object MyPhoto {
                 "shareEmail" to shareEmail,
                 "sharePhoto" to sharePhoto
             )
-            Tasks.await(
-                FirebaseFirestore.getInstance().collection("photos").document(n)
-                    .set(data, SetOptions.merge()), 20, TimeUnit.SECONDS
-            )
+            val profileRef = FirebaseFirestore.getInstance().collection("photos").document(n)
+            Tasks.await(profileRef.set(data, SetOptions.merge()), 20, TimeUnit.SECONDS)
+            if (!sharePhoto) {
+                Tasks.await(profileRef.update("p", com.google.firebase.firestore.FieldValue.delete()), 20, TimeUnit.SECONDS)
+                sp(c).edit().putBoolean("uploaded", false).apply()
+            }
             true
         } catch (_: Exception) { false }
     }
