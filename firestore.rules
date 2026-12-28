@@ -2,9 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
     function ownsPhone(phone10) {
-      return signedIn()
-        && request.auth.token.phone_number == '+91' + phone10;
+      return signedIn() && request.auth.token.phone_number == '+91' + phone10;
     }
 
     match /photos/{phone10} {
@@ -21,26 +21,53 @@ service cloud.firestore {
     }
 
     match /caller_name_suggestions/{phone10}/items/{suggestionId} {
-      allow read: if false;
+      allow read: if isAdmin();
       allow create: if signedIn()
         && request.resource.data.reporterUid == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.suggestedName is string
         && request.resource.data.suggestedName.size() >= 2
-        && request.resource.data.suggestedName.size() <= 60;
-      allow update, delete: if false;
+        && request.resource.data.suggestedName.size() <= 60
+        && request.resource.data.keys().hasOnly(['suggestedName', 'reporterUid', 'createdAt', 'status']);
+      allow update: if isAdmin()
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'reviewedAt', 'reviewedBy'])
+        && request.resource.data.reviewedBy == request.auth.uid;
+      allow delete: if false;
     }
 
     match /caller_profile_reports/{reportId} {
-      allow read: if false;
+      allow read: if isAdmin();
       allow create: if signedIn()
         && request.resource.data.reporterUid == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.number is string
         && request.resource.data.reason in [
           'wrong_name', 'wrong_photo', 'wrong_email', 'impersonation', 'other'
-        ];
-      allow update, delete: if false;
+        ]
+        && request.resource.data.keys().hasOnly(['number', 'reason', 'reporterUid', 'createdAt', 'status']);
+      allow update: if isAdmin()
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'reviewedAt', 'reviewedBy'])
+        && request.resource.data.reviewedBy == request.auth.uid;
+      allow delete: if false;
+    }
+
+    match /spam/{numberHash} {
+      allow read: if signedIn();
+      allow write: if false;
+      match /votes/{voterUid} {
+        allow read: if false;
+        allow create: if signedIn()
+          && request.auth.uid == voterUid
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt is timestamp;
+        allow update, delete: if false;
+      }
     }
 
     match /{document=**} {
