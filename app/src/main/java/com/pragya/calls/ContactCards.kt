@@ -557,7 +557,7 @@ private fun PremiumContactTile(contact: Contact, onOpen: () -> Unit, onCall: () 
         ) {
             Box(
                 Modifier.size(94.dp).clip(CircleShape)
-                    .background(s.surfaceVariant),
+                    .background(scheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
                 if (photo != null) {
