@@ -133,6 +133,7 @@ fun CallScreen(onClose: () -> Unit) {
     var summary by remember { mutableStateOf(false) }
     var seconds by remember { mutableStateOf(0L) }
     var contactName by remember { mutableStateOf<String?>(null) }
+    var contactEmail by remember { mutableStateOf<String?>(null) }
     var lastNumber by remember { mutableStateOf("") }
     var photo by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     var byCaller by remember { mutableStateOf(false) }
@@ -140,9 +141,11 @@ fun CallScreen(onClose: () -> Unit) {
 
     LaunchedEffect(number) {
         if (number.isNotEmpty()) {
-            photo = null; contactName = null; byCaller = false
+            photo = null; contactName = null; contactEmail = null; byCaller = false
             lastNumber = number
-            contactName = withContext(Dispatchers.IO) { Util.lookupName(ctx, number) }
+            val caller = withContext(Dispatchers.IO) { Util.lookupCallerContact(ctx, number) }
+            contactName = caller?.name
+            contactEmail = caller?.emails?.firstOrNull()
             photo = withContext(Dispatchers.IO) { loadPhotoX(ctx, number) }
             byCaller = photo != null && contactName == null && withContext(Dispatchers.IO) { pragyaPhotoOnly(ctx, number) }
         }
@@ -239,6 +242,18 @@ fun CallScreen(onClose: () -> Unit) {
                 Text(title, fontSize = 36.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 1)
                 if (contactName != null) {
                     Text(lastNumber, fontSize = 14.sp, color = s.onSurfaceVariant)
+                    contactEmail?.let { email ->
+                        Text(
+                            email,
+                            fontSize = 13.sp,
+                            color = s.primary,
+                            modifier = Modifier.clickable {
+                                try {
+                                    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + android.net.Uri.encode(email))))
+                                } catch (_: Exception) { }
+                            }
+                        )
+                    }
                 }
                 Spacer(Modifier.height(4.dp))
                 if (contactName == null && lastNumber.isNotEmpty()) Text(L("\u2753 Unknown number"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = s.error)
