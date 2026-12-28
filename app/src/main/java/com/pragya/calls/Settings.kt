@@ -143,23 +143,23 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         Card(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
             shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF171923))
+            colors = CardDefaults.cardColors(containerColor = s.surfaceVariant)
         ) {
             Column(Modifier.fillMaxWidth().padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("←", fontSize = 26.sp, color = Color.White,
                         modifier = Modifier.clickable { onBack() }.padding(end = 14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("PragyaCalls", color = Color(0xFFB9A8FF), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Text(L("Settings"), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("PragyaCalls", color = s.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(L("Settings"), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = s.onSurface)
                     }
-                    Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(50), color = Color(0xFF29253A)) {
-                        Text(if (isDefault) "DEFAULT DIALER" else "APP SETTINGS", color = Color(0xFFD8C9FF), fontSize = 10.sp,
+                    Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(50), color = s.surface) {
+                        Text(if (isDefault) "DEFAULT DIALER" else "APP SETTINGS", color = s.primary, fontSize = 10.sp,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), fontWeight = FontWeight.Bold)
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("Control calls, privacy and your caller profile from one place.", color = Color(0xFFB9B7C5), fontSize = 13.sp)
+                Text("Control calls, privacy and your caller profile from one place.", color = s.onSurfaceVariant, fontSize = 13.sp)
             }
         }
         TaruTransferCard()
