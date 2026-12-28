@@ -144,8 +144,9 @@ fun CallScreen(onClose: () -> Unit) {
             photo = null; contactName = null; contactEmail = null; byCaller = false
             lastNumber = number
             val caller = withContext(Dispatchers.IO) { Util.lookupCallerContact(ctx, number) }
-            contactName = caller?.name
-            contactEmail = caller?.emails?.firstOrNull()
+            val publicProfile = withContext(Dispatchers.IO) { MyPhoto.loadCallerProfile(ctx, number) }
+            contactName = caller?.name?.takeIf { it.isNotBlank() && it != number } ?: publicProfile?.name
+            contactEmail = caller?.emails?.firstOrNull() ?: publicProfile?.email
             photo = withContext(Dispatchers.IO) { loadPhotoX(ctx, number) }
             byCaller = photo != null && contactName == null && withContext(Dispatchers.IO) { pragyaPhotoOnly(ctx, number) }
         }
