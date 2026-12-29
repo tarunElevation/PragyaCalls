@@ -395,20 +395,7 @@ fun ContactsListCards(
     }
     val current = selIdx
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp)) {
-            Text(
-                L("Contacts"), fontSize = 26.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.Center)
-            )
-            Box(
-                Modifier.align(Alignment.CenterEnd).size(40.dp).clip(PragyaThemeTokens.buttonShape)
-                    .background(s.primary).clickable { ccAddContact(ctx) },
-                contentAlignment = Alignment.Center
-            ) {
-                Text("+", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            }
-        }
-        Spacer(Modifier.height(4.dp))
+        // Contacts title and add action are in the shared top app bar.
         CcSearch(q) { q = it }
         if (shown.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
