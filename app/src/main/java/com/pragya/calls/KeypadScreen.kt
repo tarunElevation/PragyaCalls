@@ -81,7 +81,13 @@ fun KeypadTab(
 ) {
     val s = MaterialTheme.colorScheme
     val dark = isDarkNow()
-    val panel = if (dark) Color(0xFF1B1B1F) else Color(0xFF7FC4B5)
+    val panel = when (ThemePrefs.mode) {
+        "nothing" -> Color(0xFF202020)
+        "premium" -> Color(0xFF29252B)
+        "frosted" -> Color(0xCC203B4A)
+        "material" -> s.surfaceVariant
+        else -> s.primaryContainer
+    }
     val digits = number.filter { it.isDigit() }
     val shown = remember(digits, contacts) {
         if (digits.length < 2) emptyList<Contact>()
@@ -91,8 +97,18 @@ fun KeypadTab(
         }
     }
 
-    val bgTop = if (dark) Color.Black else Color(0xFFE3F3F9)
-    val bgBot = if (dark) Color.Black else Color(0xFFD5F1EE)
+    val bgTop = when (ThemePrefs.mode) {
+        "nothing" -> Color(0xFF050505)
+        "premium" -> Color(0xFF08090D)
+        "frosted" -> Color(0xFF09131C)
+        else -> s.background
+    }
+    val bgBot = when (ThemePrefs.mode) {
+        "nothing" -> Color(0xFF101010)
+        "premium" -> Color(0xFF15131B)
+        "frosted" -> Color(0xFF142431)
+        else -> s.surface
+    }
     Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(bgTop, bgBot)))) {
         Column(
             Modifier.fillMaxWidth().height(110.dp).background(if (shown.isNotEmpty()) panel else Color.Transparent)

@@ -238,7 +238,7 @@ fun CallScreen(onClose: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(if (ThemePrefs.mode == "premium") Color(0xFF050507) else s.background)
+            .background(s.background)
     ) {
         if (ThemePrefs.mode == "premium" && photo != null) {
             Image(
@@ -250,7 +250,7 @@ fun CallScreen(onClose: () -> Unit) {
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        listOf(Color(0x44000000), Color(0xEE050507), Color(0xFF050507))
+                        listOf(Color.Transparent, s.background.copy(alpha = 0.88f), s.background)
                     )
                 )
             )
@@ -629,10 +629,10 @@ fun IncomingPopup(style: Int, call: Call) {
         }
     }
     Box(
-        Modifier.fillMaxSize().background(Color(0xFF0B0F1A)).statusBarsPadding().navigationBarsPadding().padding(16.dp),
+        Modifier.fillMaxSize().background(s.background).statusBarsPadding().navigationBarsPadding().padding(16.dp),
         contentAlignment = when (style) { 1 -> Alignment.Center; 2 -> Alignment.BottomCenter; else -> Alignment.TopCenter }
     ) {
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = s.surface) {
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(PragyaThemeTokens.cardRadius), color = s.surface) {
             if (style == 3) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     face(52)

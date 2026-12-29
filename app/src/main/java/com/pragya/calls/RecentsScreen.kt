@@ -105,11 +105,11 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, isDefault: Boolean,
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
             labels.forEachIndexed { i, l ->
                 val cc = when (ThemePrefs.mode) {
-                    "nothing" -> androidx.compose.ui.graphics.Color(0xFFEAEAEA)
-                    "premium" -> androidx.compose.ui.graphics.Color(0xFFD8B875)
-                    else -> androidx.compose.ui.graphics.Color(
-                        listOf(0xFFE53935, 0xFF1E88E5, 0xFF7E57C2, 0xFF5E35B1)[i]
-                    )
+                    "nothing" -> Color(0xFFEAEAEA)
+                    "premium" -> Color(0xFFD8B875)
+                    "frosted" -> Color(0xFF8ED8FF)
+                    "material" -> s.primary
+                    else -> Color(listOf(0xFFE53935, 0xFF1E88E5, 0xFF7E57C2, 0xFF5E35B1)[i])
                 }
                 FilterChip(
                     selected = filter == i,
