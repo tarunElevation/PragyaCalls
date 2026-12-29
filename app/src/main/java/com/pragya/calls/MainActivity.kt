@@ -360,8 +360,8 @@ fun PragyaTheme(content: @Composable () -> Unit) {
             secondary = Color(0xFFC6B8FF), secondaryContainer = Color(0xFF302B49),
             onSecondaryContainer = Color(0xFFECE6FF), tertiary = Color(0xFF8FE3CE),
             background = Color(0xFF09131C), onBackground = Color(0xFFEAF6FC),
-            surface = Color(0xFF142431), onSurface = Color(0xFFEAF6FC),
-            surfaceVariant = Color(0xFF203644), onSurfaceVariant = Color(0xFFB8CBD6),
+            surface = Color(0xCC142431), onSurface = Color(0xFFEAF6FC),
+            surfaceVariant = Color(0xB3203644), onSurfaceVariant = Color(0xFFB8CBD6),
             outline = Color(0xFF496373), error = Color(0xFFFF8A9A)
         )
         "material" -> if (dark) androidx.compose.material3.darkColorScheme(
