@@ -40,7 +40,8 @@ class PragyaInCallService : InCallService() {
 
     private val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
-            if (state != Call.STATE_RINGING) CallAnnouncer.stop()
+            if (state == Call.STATE_RINGING) CallAnnouncer.start(this@PragyaInCallService, call)
+            else CallAnnouncer.stop()
             try { LocationShare.onState(this@PragyaInCallService, call, state) } catch (e: Exception) { }
             if (state == Call.STATE_ACTIVE && pendingOpen) {
                 pendingOpen = false
