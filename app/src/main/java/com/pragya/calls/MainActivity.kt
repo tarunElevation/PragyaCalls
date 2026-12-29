@@ -450,7 +450,7 @@ fun AppRoot(
                 showContacts = tab == 3,
                 onAddContact = {
                     try {
-                        startActivity(ctx, Intent(Intent.ACTION_INSERT, android.provider.ContactsContract.Contacts.CONTENT_URI))
+                        ctx.startActivity(Intent(Intent.ACTION_INSERT, android.provider.ContactsContract.Contacts.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     } catch (e: Exception) {
                         Toast.makeText(ctx, "Unable to open Contacts", Toast.LENGTH_SHORT).show()
                     }
