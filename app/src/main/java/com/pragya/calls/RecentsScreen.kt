@@ -214,7 +214,7 @@ fun RecentsTab(log: List<LogEntry>, contacts: List<Contact>, isDefault: Boolean,
                         Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp, vertical = 3.dp)
-.clip(RoundedCornerShape(20.dp))
+.clip(PragyaThemeTokens.cardShape)
 .background(s.surfaceVariant)
 .clickable { openIdx = if (openIdx == idx) -1 else idx }
 .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -372,7 +372,7 @@ fun RecentGroupCard(
     )
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)
-            .clip(RoundedCornerShape(18.dp)).background(s.surfaceVariant)
+            .clip(PragyaThemeTokens.cardShape).background(s.surfaceVariant)
     ) {
         Row(
             Modifier.fillMaxWidth().clickable { onToggle() }.padding(horizontal = 14.dp, vertical = 10.dp),

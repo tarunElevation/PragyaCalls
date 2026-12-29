@@ -158,8 +158,8 @@ fun MessagesTab() {
                 val c = catColor(m.cat)
                 Card(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { chatWith = m.sender },
-                    shape = RoundedCornerShape(if (ThemePrefs.mode == "nothing") 8.dp else 18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    shape = PragyaThemeTokens.cardShape,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = if (ThemePrefs.mode == "frosted") 0.78f else 1f))
                 ) {
                     Row(Modifier.height(IntrinsicSize.Min)) {
                         Box(Modifier.width(6.dp).fillMaxHeight().background(c))

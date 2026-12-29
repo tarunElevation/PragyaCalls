@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -33,7 +34,12 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         if (saved && !allowed) prefs.edit().putBoolean("auto_record", false).apply()
         mutableStateOf(saved && allowed)
     }
-    var announce by remember { mutableStateOf(prefs.getBoolean("announce_calls", false)) }
+    var announce by remember {
+        val allowed = ctx.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val saved = prefs.getBoolean("announce_calls", false)
+        if (saved && !allowed) prefs.edit().putBoolean("announce_calls", false).apply()
+        mutableStateOf(saved && allowed)
+    }
     var autoRedial by remember { mutableStateOf(prefs.getBoolean("auto_redial", false)) }
 
     var loc by remember {
@@ -50,6 +56,12 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
                 autoRec = allowed
                 prefs.edit().putBoolean("auto_record", allowed).apply()
                 if (!allowed) android.widget.Toast.makeText(ctx, "Microphone permission is required for call recording.", android.widget.Toast.LENGTH_LONG).show()
+            }
+            "announce" -> {
+                val allowed = result[android.Manifest.permission.READ_CONTACTS] == true
+                announce = allowed
+                prefs.edit().putBoolean("announce_calls", allowed).apply()
+                if (!allowed) android.widget.Toast.makeText(ctx, "Contacts permission is required to speak saved caller names.", android.widget.Toast.LENGTH_LONG).show()
             }
             "location" -> {
                 val allowed = result[android.Manifest.permission.ACCESS_FINE_LOCATION] == true
@@ -84,7 +96,15 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
                             ThemePrefs.setMode(ctx, key)
                             showTheme = false
                         })
-                        Spacer(Modifier.width(8.dp))
+                        val swatch = when (key) {
+                            "nothing" -> Color(0xFFEAEAEA)
+                            "premium" -> Color(0xFFD8B875)
+                            "frosted" -> Color(0xFF8ED8FF)
+                            "material" -> Color(0xFFB9C7FF)
+                            else -> Color(0xFF2E9E78)
+                        }
+                        Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(swatch))
+                        Spacer(Modifier.width(10.dp))
                         Column {
                             Text(pair.first, fontWeight = FontWeight.SemiBold)
                             Text(pair.second, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -144,7 +164,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
     ) {
         Card(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(if (ThemePrefs.mode == "nothing") 12.dp else 26.dp),
+            shape = PragyaThemeTokens.cardShape,
             colors = CardDefaults.cardColors(containerColor = s.surfaceVariant)
         ) {
             Column(Modifier.fillMaxWidth().padding(18.dp)) {
@@ -155,7 +175,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
                         Text("PragyaCalls", color = s.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Text(L("Settings"), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = s.onSurface)
                     }
-                    Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(50), color = s.surface) {
+                    Surface(shape = PragyaThemeTokens.buttonShape, color = s.surface) {
                         Text(if (isDefault) "DEFAULT DIALER" else "APP SETTINGS", color = s.primary, fontSize = 10.sp,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), fontWeight = FontWeight.Bold)
                     }
@@ -169,6 +189,8 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         SettingRow(Icons.Filled.Palette, Color(0xFFD8B875), "Interface style", when (ThemePrefs.mode) {
             "nothing" -> "Nothing Inspired"
             "premium" -> "Pragya Premium"
+            "frosted" -> "Frosted Glass"
+            "material" -> "Material You"
             else -> "Pragya Classic"
         }, onClick = { showTheme = true })
         SettingRow(Icons.Filled.DarkMode, Color(0xFF5E5CE6), "Dark mode", "", dark, onToggle)
@@ -187,9 +209,14 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
                 prefs.edit().putBoolean("auto_record", v).apply()
             }
         })
-        SettingRow(Icons.Filled.RecordVoiceOver, Color(0xFFFF9500), "Call announcer", "Speak the saved name when a call comes in", announce, { v ->
-            announce = v
-            prefs.edit().putBoolean("announce_calls", v).apply()
+        SettingRow(Icons.Filled.RecordVoiceOver, Color(0xFFFF9500), "Call announcer", "Speak only the saved caller name", announce, { v ->
+            if (v && ctx.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                pendingPermission = "announce"
+                permissionLauncher.launch(arrayOf(android.Manifest.permission.READ_CONTACTS))
+            } else {
+                announce = v
+                prefs.edit().putBoolean("announce_calls", v).apply()
+            }
         })
         SettingRow(Icons.Filled.LocationOn, Color(0xFF34C759), "Share location during call", "Only with a Pragya Calls user", loc, { v ->
             if (v && ctx.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {

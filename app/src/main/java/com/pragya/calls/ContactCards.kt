@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.luminance
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
@@ -26,6 +27,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -180,6 +182,7 @@ private fun CcSearch(q: String, onChange: (String) -> Unit) {
 @Composable
 private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Composable () -> Unit = {}, right: @Composable () -> Unit = {}) {
     val ctx = LocalContext.current
+    val s = MaterialTheme.colorScheme
     val photo by produceState<Bitmap?>(ccPhotoCache.get(c.id to ccPhotoVer.value), c.id, ccPhotoVer.value) {
         val key = c.id to ccPhotoVer.value
         val hit = ccPhotoCache.get(key)
@@ -237,7 +240,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
     val big = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     if (big.value) {
         androidx.compose.ui.window.Dialog(onDismissRequest = { big.value = false }) {
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)).clickable { big.value = false }, contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(PragyaThemeTokens.cardShape).clickable { big.value = false }, contentAlignment = Alignment.Center) {
                 val bp = photo
                 if (bp != null) Image(bp.asImageBitmap(), c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 else Avatar(c.name, 280.dp)
@@ -249,13 +252,13 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
         val pw = w * 1.5f
         androidx.compose.runtime.CompositionLocalProvider(LocalCcTile provides w) {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(ccTheme(Color(0xFF232327), Color(0xFFF1F1F5))).padding(8.dp)
+                Modifier.fillMaxWidth().clip(PragyaThemeTokens.cardShape)
+                    .background(s.surfaceVariant.copy(alpha = if (ThemePrefs.mode == "frosted") 0.76f else 1f)).padding(8.dp)
             ) {
                 Column(Modifier.width(w * 3 + 12.dp)) {
                     Row(Modifier.height(40.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            c.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ccTheme(Color.White, Color.Black),
+                            c.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = s.onSurface,
                             maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, false)
                         )
@@ -290,7 +293,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                             androidx.compose.material3.DropdownMenu(
                                 expanded = msgOpen.value,
                                 onDismissRequest = { msgOpen.value = false },
-                                modifier = Modifier.width(170.dp).background(ccTheme(Color(0xFF1E1E22), Color(0xFFFFFFFF)), RoundedCornerShape(12.dp))
+                                modifier = Modifier.width(170.dp).background(s.surface, PragyaThemeTokens.buttonShape)
                             ) {
                                 androidx.compose.material3.DropdownMenuItem(
                                     text = {
@@ -319,7 +322,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                 }
                 Spacer(Modifier.width(6.dp))
                 Box(
-                    Modifier.width(pw).height(132.dp).clip(RoundedCornerShape(14.dp))
+                    Modifier.width(pw).height(132.dp).clip(PragyaThemeTokens.cardShape)
                         .background(ccTheme(Color(0xFF333338), Color(0xFFE6E6EA))).clickable { big.value = true },
                     contentAlignment = Alignment.Center
                 ) {
@@ -332,7 +335,7 @@ private fun CcCard(c: Contact, onOpen: () -> Unit, onCall: () -> Unit, left: @Co
                 }
                 Spacer(Modifier.width(6.dp))
                 Box(
-                    Modifier.width(52.dp).height(132.dp).clip(RoundedCornerShape(12.dp))
+                    Modifier.width(52.dp).height(132.dp).clip(PragyaThemeTokens.buttonShape)
                         .background(ccTheme(Color(0xFF123018), Color(0xFFD8F2DD))).clickable { onCall() },
                     contentAlignment = Alignment.Center
                 ) {
@@ -398,8 +401,8 @@ fun ContactsListCards(
                 modifier = Modifier.align(Alignment.Center)
             )
             Box(
-                Modifier.align(Alignment.CenterEnd).size(40.dp).clip(CircleShape)
-                    .background(Color(0xFF7B4FD6)).clickable { ccAddContact(ctx) },
+                Modifier.align(Alignment.CenterEnd).size(40.dp).clip(PragyaThemeTokens.buttonShape)
+                    .background(s.primary).clickable { ccAddContact(ctx) },
                 contentAlignment = Alignment.Center
             ) {
                 Text("+", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
@@ -431,6 +434,64 @@ fun ContactsListCards(
                     )
                 }
             }
+        } else if (ThemePrefs.mode == "nothing") {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                items(shown, key = { it.id }) { item ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                            .clip(PragyaThemeTokens.cardShape)
+                            .background(s.surfaceVariant)
+                            .clickable { onOpen(item) }
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Avatar(item.name, 38.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(item.name, color = s.onSurface, fontWeight = FontWeight.Medium, maxLines = 1)
+                            Text(item.number, color = s.onSurfaceVariant, fontSize = 12.sp, maxLines = 1)
+                        }
+                        IconButton(onClick = { onCall(item.number) }) {
+                            Icon(Icons.Filled.Call, contentDescription = "Call", tint = s.onSurface)
+                        }
+                    }
+                }
+            }
+        } else if (ThemePrefs.mode == "material") {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(shown, key = { it.id }) { item ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth().clickable { onOpen(item) },
+                        shape = PragyaThemeTokens.cardShape,
+                        colors = CardDefaults.cardColors(containerColor = s.surfaceVariant)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Avatar(item.name, 46.dp)
+                            Spacer(Modifier.width(14.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(item.name, color = s.onSurface, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text(item.number, color = s.onSurfaceVariant, fontSize = 12.sp, maxLines = 1)
+                            }
+                            IconButton(onClick = { onCall(item.number) }) {
+                                Icon(Icons.Filled.Call, contentDescription = "Call", tint = s.primary)
+                            }
+                            IconButton(onClick = { onOpen(item) }) {
+                                Icon(Icons.Filled.Info, contentDescription = "Details", tint = s.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
         } else {
             val c = shown[current.coerceIn(0, shown.lastIndex)]
             val numbers = remember(c.id, contacts) {
@@ -455,8 +516,8 @@ fun ContactsListCards(
                     Row(
                         Modifier.fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 3.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (sel) Color(0xFF7B4FD6) else Color.Transparent)
+                            .clip(PragyaThemeTokens.cardShape)
+                            .background(if (sel) s.primary else s.surfaceVariant.copy(alpha = if (ThemePrefs.mode == "frosted") 0.42f else 0f))
                             .clickable { selIdx = i; scope.launch { listState.animateScrollToItem(i) } }
                             .padding(horizontal = 14.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -473,7 +534,7 @@ fun ContactsListCards(
                                 fontSize = 16.sp,
                                 maxLines = 1,
                                 fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
-                                color = if (sel) Color.White else s.onSurface
+                                color = if (sel) s.onPrimary else s.onSurface
                             )
                             Text(
                                 item.number,
@@ -547,7 +608,7 @@ private fun PremiumContactTile(contact: Contact, onOpen: () -> Unit, onCall: () 
     val scheme = MaterialTheme.colorScheme
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onOpen() },
-        shape = RoundedCornerShape(24.dp),
+        shape = PragyaThemeTokens.cardShape,
         colors = CardDefaults.cardColors(containerColor = scheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {

@@ -14,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.unit.sp
 
 @Composable
@@ -21,7 +23,11 @@ fun AnnounceSwitch() {
     val ctx = LocalContext.current
     val sc = MaterialTheme.colorScheme
     val prefs = remember { ctx.getSharedPreferences("pragya_settings", 0) }
-    var on by remember { mutableStateOf(prefs.getBoolean("announce_calls", false)) }
+    var on by remember { mutableStateOf(prefs.getBoolean("announce_calls", false) && ctx.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED) }
+    val contactsPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        on = granted
+        prefs.edit().putBoolean("announce_calls", granted).apply()
+    }
     Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -33,8 +39,12 @@ fun AnnounceSwitch() {
         Switch(
             checked = on,
             onCheckedChange = { v ->
-                on = v
-                prefs.edit().putBoolean("announce_calls", v).apply()
+                if (v && ctx.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    contactsPermission.launch(android.Manifest.permission.READ_CONTACTS)
+                } else {
+                    on = v
+                    prefs.edit().putBoolean("announce_calls", v).apply()
+                }
             }
         )
     }

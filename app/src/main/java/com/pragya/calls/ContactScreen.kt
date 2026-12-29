@@ -89,7 +89,7 @@ private fun Card(content: @Composable ColumnScope.() -> Unit) {
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 10.dp)
-            .clip(RoundedCornerShape(PragyaThemeTokens.cardRadius))
+            .clip(PragyaThemeTokens.cardShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(20.dp),
         content = content

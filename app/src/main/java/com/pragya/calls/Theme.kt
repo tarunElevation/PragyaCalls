@@ -2,6 +2,8 @@
 package com.pragya.calls
 
 import androidx.compose.material3.Typography
+import androidx.compose.material3.Shapes
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -37,15 +39,44 @@ val AmoledColors = darkColorScheme(
     surfaceVariant = Color(0xFF1B1B1F), onSurfaceVariant = Color(0xFFA9A8B3),
     outline = Color(0xFF45444D), error = Color(0xFFFFB3BA))
 
-/** Shared shape and accent tokens used by all themed Compose screens. */
+/** Shared design tokens make each interface mode visually distinct on every screen. */
 object PragyaThemeTokens {
     val cardRadius: androidx.compose.ui.unit.Dp
         @androidx.compose.runtime.Composable get() = when (ThemePrefs.mode) {
-            "nothing" -> 14.dp
-            "premium" -> 22.dp
-            "frosted" -> 28.dp
-            else -> 20.dp
+            "nothing" -> 5.dp
+            "premium" -> 24.dp
+            "frosted" -> 30.dp
+            "material" -> 28.dp
+            else -> 18.dp
+        }
+    val buttonRadius: androidx.compose.ui.unit.Dp
+        @androidx.compose.runtime.Composable get() = when (ThemePrefs.mode) {
+            "nothing" -> 3.dp
+            "premium" -> 18.dp
+            "frosted" -> 26.dp
+            "material" -> 20.dp
+            else -> 14.dp
+        }
+    val screenInset: androidx.compose.ui.unit.Dp
+        @androidx.compose.runtime.Composable get() = when (ThemePrefs.mode) {
+            "nothing" -> 10.dp
+            "premium" -> 18.dp
+            "frosted" -> 16.dp
+            "material" -> 16.dp
+            else -> 14.dp
         }
     val accent: Color
         @androidx.compose.runtime.Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.primary
+    val cardShape: androidx.compose.ui.graphics.Shape
+        @androidx.compose.runtime.Composable get() = RoundedCornerShape(cardRadius)
+    val buttonShape: androidx.compose.ui.graphics.Shape
+        @androidx.compose.runtime.Composable get() = RoundedCornerShape(buttonRadius)
 }
+val PragyaShapes: Shapes
+    @androidx.compose.runtime.Composable get() = when (ThemePrefs.mode) {
+        "nothing" -> Shapes(RoundedCornerShape(2.dp), RoundedCornerShape(4.dp), RoundedCornerShape(6.dp), RoundedCornerShape(8.dp), RoundedCornerShape(10.dp))
+        "premium" -> Shapes(RoundedCornerShape(10.dp), RoundedCornerShape(14.dp), RoundedCornerShape(18.dp), RoundedCornerShape(24.dp), RoundedCornerShape(30.dp))
+        "frosted" -> Shapes(RoundedCornerShape(12.dp), RoundedCornerShape(18.dp), RoundedCornerShape(24.dp), RoundedCornerShape(30.dp), RoundedCornerShape(36.dp))
+        "material" -> Shapes(RoundedCornerShape(8.dp), RoundedCornerShape(12.dp), RoundedCornerShape(20.dp), RoundedCornerShape(28.dp), RoundedCornerShape(32.dp))
+        else -> Shapes(RoundedCornerShape(6.dp), RoundedCornerShape(10.dp), RoundedCornerShape(16.dp), RoundedCornerShape(20.dp), RoundedCornerShape(26.dp))
+    }
