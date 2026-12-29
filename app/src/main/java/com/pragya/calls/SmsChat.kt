@@ -171,7 +171,7 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                         ) {
                             Column(
                                 Modifier.widthIn(max = 280.dp)
-                                    .background(if (m.sent) s.primaryContainer else s.surfaceVariant, RoundedCornerShape(PragyaThemeTokens.cardRadius))
+                                    .background(if (m.sent) s.primaryContainer else s.surfaceVariant, PragyaThemeTokens.cardShape)
                                     .padding(10.dp)
                             ) {
                                 Column {
@@ -204,7 +204,7 @@ if (m.body.isNotBlank()) Text(m.body, fontSize = 14.sp, color = if (m.sent) s.on
                         } else {
                             sendPerm.launch(Manifest.permission.SEND_SMS)
                         }
-                    }, shape = RoundedCornerShape(24.dp)) { Text("➤") }
+                    }, shape = PragyaThemeTokens.buttonShape) { Text("➤") }
                 }
             }
         }
