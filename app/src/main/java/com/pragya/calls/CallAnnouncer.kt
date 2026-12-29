@@ -34,13 +34,14 @@ object CallAnnouncer {
         stopLocked()
         announcedCall = call
         val request = generation
-        val engine = TextToSpeech(app) { status ->
+        lateinit var engine: TextToSpeech
+        engine = TextToSpeech(app) { status ->
             synchronized(this) {
                 if (request != generation || announcedCall !== call ||
                     call.state != Call.STATE_RINGING ||
                     !app.getSharedPreferences("pragya_settings", 0)
                         .getBoolean("announce_calls", false)) {
-                    try { engineSafeStopAndShutdown(this@CallAnnouncer.tts, null) } catch (_: Exception) { }
+                    try { engine.stop(); engine.shutdown() } catch (_: Exception) { }
                     return@synchronized
                 }
                 if (status != TextToSpeech.SUCCESS) {
@@ -78,10 +79,5 @@ object CallAnnouncer {
         tts = null
         announcedCall = null
         try { old?.stop(); old?.shutdown() } catch (_: Exception) { }
-    }
-
-    // Kept separate to safely ignore a late TTS initialization callback.
-    private fun engineSafeStopAndShutdown(engine: TextToSpeech?, unused: Nothing?) {
-        try { engine?.stop(); engine?.shutdown() } catch (_: Exception) { }
     }
 }
