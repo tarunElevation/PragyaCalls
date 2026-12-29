@@ -391,7 +391,7 @@ fun PragyaTheme(content: @Composable () -> Unit) {
             background = Color(0xFFF7F5FC), surface = Color.White,
             surfaceVariant = Color(0xFFECE8F7), onSurfaceVariant = Color(0xFF5B5870))
     }
-    MaterialTheme(typography = PragyaType, colorScheme = scheme, content = content)
+    MaterialTheme(typography = if (mode == "material") androidx.compose.material3.Typography() else PragyaType, shapes = PragyaShapes, colorScheme = scheme, content = content)
 }
 
 @Composable
