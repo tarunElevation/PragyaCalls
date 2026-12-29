@@ -458,6 +458,38 @@ fun ContactsListCards(
                     }
                 }
             }
+        } else if (ThemePrefs.mode == "material") {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(shown, key = { it.id }) { item ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth().clickable { onOpen(item) },
+                        shape = PragyaThemeTokens.cardShape,
+                        colors = CardDefaults.cardColors(containerColor = s.surfaceVariant)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Avatar(item.name, 46.dp)
+                            Spacer(Modifier.width(14.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(item.name, color = s.onSurface, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text(item.number, color = s.onSurfaceVariant, fontSize = 12.sp, maxLines = 1)
+                            }
+                            IconButton(onClick = { onCall(item.number) }) {
+                                Icon(Icons.Filled.Call, contentDescription = "Call", tint = s.primary)
+                            }
+                            IconButton(onClick = { onOpen(item) }) {
+                                Icon(Icons.Filled.Info, contentDescription = "Details", tint = s.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
         } else {
             val c = shown[current.coerceIn(0, shown.lastIndex)]
             val numbers = remember(c.id, contacts) {
