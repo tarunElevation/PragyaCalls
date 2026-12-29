@@ -34,7 +34,12 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         if (saved && !allowed) prefs.edit().putBoolean("auto_record", false).apply()
         mutableStateOf(saved && allowed)
     }
-    var announce by remember { mutableStateOf(prefs.getBoolean("announce_calls", false)) }
+    var announce by remember {
+        val allowed = ctx.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val saved = prefs.getBoolean("announce_calls", false)
+        if (saved && !allowed) prefs.edit().putBoolean("announce_calls", false).apply()
+        mutableStateOf(saved && allowed)
+    }
     var autoRedial by remember { mutableStateOf(prefs.getBoolean("auto_redial", false)) }
 
     var loc by remember {
