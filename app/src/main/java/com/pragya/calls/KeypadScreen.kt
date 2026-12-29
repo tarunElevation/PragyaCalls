@@ -97,16 +97,12 @@ fun KeypadTab(
         }
     }
 
-    val bgTop = when (ThemePrefs.mode) {
-        "nothing" -> Color(0xFF050505)
-        "premium" -> Color(0xFF08090D)
-        "frosted" -> Color(0xFF09131C)
-        else -> s.background
-    }
+    val bgTop = s.background
     val bgBot = when (ThemePrefs.mode) {
-        "nothing" -> Color(0xFF101010)
-        "premium" -> Color(0xFF15131B)
-        "frosted" -> Color(0xFF142431)
+        "nothing" -> s.surface
+        "premium" -> s.surfaceVariant
+        "frosted" -> s.surface.copy(alpha = 0.78f)
+        "material" -> s.surfaceVariant
         else -> s.surface
     }
     Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(bgTop, bgBot)))) {
@@ -178,7 +174,7 @@ fun KeypadTab(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(PragyaThemeTokens.buttonShape)
                         .background(s.tertiaryContainer)
                         .clickable { onSetDefault() }
                         .padding(8.dp),
@@ -192,7 +188,7 @@ fun KeypadTab(
                 val ctxSave = LocalContext.current
                 Row(
                     Modifier
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(PragyaThemeTokens.buttonShape)
                         .background(s.primaryContainer)
                         .clickable { saveNumber(ctxSave, number) }
                         .padding(horizontal = 16.dp, vertical = 6.dp),
@@ -230,8 +226,8 @@ fun KeypadTab(
                 Text(
                     if (number.isEmpty()) "Enter number" else number,
                     modifier = Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(if (dark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.75f))
+                        .clip(PragyaThemeTokens.cardShape)
+                        .background(if (ThemePrefs.mode == "frosted") s.surface.copy(alpha = 0.62f) else s.surfaceVariant)
                         .combinedClickable(onClick = {}, onLongClick = { numMenu = true })
                         .padding(horizontal = 12.dp, vertical = 24.dp),
                     textAlign = TextAlign.Center,
@@ -271,8 +267,8 @@ fun KeypadTab(
             Spacer(Modifier.weight(1f))
             Column(
                 Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF0183B7), Color(0xFF05B0B0))))
+                    .clip(PragyaThemeTokens.cardShape)
+                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(s.primary, s.tertiary)))
             ) {
                 KEYROWS.forEach { row ->
                     Row(Modifier.fillMaxWidth()) {
