@@ -445,7 +445,19 @@ fun AppRoot(
     MxtcPromo()
     Box(Modifier.fillMaxSize()) {
     Scaffold(
-        topBar = { TopBar { showSettings = true } },
+        topBar = {
+            TopBar(
+                showContacts = tab == 3,
+                onAddContact = {
+                    try {
+                        ctx.startActivity(Intent(Intent.ACTION_INSERT, android.provider.ContactsContract.Contacts.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (e: Exception) {
+                        Toast.makeText(ctx, "Unable to open Contacts", Toast.LENGTH_SHORT).show()
+                    }
+                },
+                onSettings = { showSettings = true }
+            )
+        },
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             val navSurface = when (ThemePrefs.mode) {
@@ -523,10 +535,14 @@ fun KeyButton(main: String, sub: String, onClick: () -> Unit, onLong: (() -> Uni
 }
 
 @Composable
-fun TopBar(onSettings: () -> Unit) {
+fun TopBar(
+    showContacts: Boolean = false,
+    onAddContact: () -> Unit = {},
+    onSettings: () -> Unit
+) {
     val s = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 2.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -537,6 +553,18 @@ fun TopBar(onSettings: () -> Unit) {
             color = s.onBackground,
             modifier = Modifier.weight(1f)
         )
+        if (showContacts) {
+            Text(
+                L("Contacts"),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = s.onBackground,
+                modifier = Modifier.padding(end = 2.dp)
+            )
+            IconButton(onClick = onAddContact) {
+                Icon(Icons.Filled.Add, contentDescription = "Add contact", tint = s.onBackground)
+            }
+        }
         IconButton(onClick = onSettings) {
             Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = s.onBackground)
         }
