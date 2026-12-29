@@ -52,6 +52,12 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
                 prefs.edit().putBoolean("auto_record", allowed).apply()
                 if (!allowed) android.widget.Toast.makeText(ctx, "Microphone permission is required for call recording.", android.widget.Toast.LENGTH_LONG).show()
             }
+            "announce" -> {
+                val allowed = result[android.Manifest.permission.READ_CONTACTS] == true
+                announce = allowed
+                prefs.edit().putBoolean("announce_calls", allowed).apply()
+                if (!allowed) android.widget.Toast.makeText(ctx, "Contacts permission is required to speak saved caller names.", android.widget.Toast.LENGTH_LONG).show()
+            }
             "location" -> {
                 val allowed = result[android.Manifest.permission.ACCESS_FINE_LOCATION] == true
                 loc = allowed
@@ -198,9 +204,14 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
                 prefs.edit().putBoolean("auto_record", v).apply()
             }
         })
-        SettingRow(Icons.Filled.RecordVoiceOver, Color(0xFFFF9500), "Call announcer", "Speak the saved name when a call comes in", announce, { v ->
-            announce = v
-            prefs.edit().putBoolean("announce_calls", v).apply()
+        SettingRow(Icons.Filled.RecordVoiceOver, Color(0xFFFF9500), "Call announcer", "Speak only the saved caller name", announce, { v ->
+            if (v && ctx.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                pendingPermission = "announce"
+                permissionLauncher.launch(arrayOf(android.Manifest.permission.READ_CONTACTS))
+            } else {
+                announce = v
+                prefs.edit().putBoolean("announce_calls", v).apply()
+            }
         })
         SettingRow(Icons.Filled.LocationOn, Color(0xFF34C759), "Share location during call", "Only with a Pragya Calls user", loc, { v ->
             if (v && ctx.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
