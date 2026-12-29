@@ -432,6 +432,32 @@ fun ContactsListCards(
                     )
                 }
             }
+        } else if (ThemePrefs.mode == "nothing") {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                items(shown, key = { it.id }) { item ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                            .clip(PragyaThemeTokens.cardShape)
+                            .background(s.surfaceVariant)
+                            .clickable { onOpen(item) }
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Avatar(item.name, 38.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(item.name, color = s.onSurface, fontWeight = FontWeight.Medium, maxLines = 1)
+                            Text(item.number, color = s.onSurfaceVariant, fontSize = 12.sp, maxLines = 1)
+                        }
+                        IconButton(onClick = { onCall(item.number) }) {
+                            Icon(Icons.Filled.Call, contentDescription = "Call", tint = s.onSurface)
+                        }
+                    }
+                }
+            }
         } else {
             val c = shown[current.coerceIn(0, shown.lastIndex)]
             val numbers = remember(c.id, contacts) {
