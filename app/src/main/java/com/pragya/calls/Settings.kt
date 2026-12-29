@@ -84,7 +84,15 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
                             ThemePrefs.setMode(ctx, key)
                             showTheme = false
                         })
-                        Spacer(Modifier.width(8.dp))
+                        val swatch = when (key) {
+                            "nothing" -> Color(0xFFEAEAEA)
+                            "premium" -> Color(0xFFD8B875)
+                            "frosted" -> Color(0xFF8ED8FF)
+                            "material" -> Color(0xFFB9C7FF)
+                            else -> Color(0xFF2E9E78)
+                        }
+                        Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(swatch))
+                        Spacer(Modifier.width(10.dp))
                         Column {
                             Text(pair.first, fontWeight = FontWeight.SemiBold)
                             Text(pair.second, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
