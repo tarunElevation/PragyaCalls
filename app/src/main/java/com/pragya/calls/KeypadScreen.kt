@@ -211,18 +211,27 @@ fun KeypadTab(
             var numMenu by remember { mutableStateOf(false) }
             val clipMgr = androidx.compose.ui.platform.LocalClipboardManager.current
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                val numberSize = when {
+                    number.length <= 10 -> 36
+                    number.length <= 14 -> 30
+                    number.length <= 18 -> 25
+                    number.length <= 24 -> 21
+                    else -> 18
+                }
                 Text(
                     if (number.isEmpty()) "Enter number" else number,
                     modifier = Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(24.dp))
                         .background(if (dark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.75f))
                         .combinedClickable(onClick = {}, onLongClick = { numMenu = true })
+                        .horizontalScroll(rememberScrollState())
                         .padding(horizontal = 12.dp, vertical = 24.dp),
                     textAlign = TextAlign.Center,
-                    fontSize = 36.sp,
+                    fontSize = numberSize.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = if (number.isEmpty()) s.onSurfaceVariant else s.onBackground,
-                    maxLines = 1
+                    maxLines = 1,
+                    softWrap = false
                 )
                 DropdownMenu(
                     expanded = numMenu,
