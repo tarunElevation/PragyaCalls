@@ -389,7 +389,7 @@ fun AppRoot(
     MxtcPromo()
     Box(Modifier.fillMaxSize()) {
     Scaffold(
-        topBar = { TopBar { showSettings = true } },
+        topBar = { TopBar(onSettings = { showSettings = true }, onSearch = { tab = 3 }, onAdd = { try { ctx.startActivity(Intent(Intent.ACTION_INSERT, android.provider.ContactsContract.Contacts.CONTENT_URI)) } catch (_: Exception) {} }) },
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             NavigationBar {
@@ -450,10 +450,10 @@ fun KeyButton(main: String, sub: String, onClick: () -> Unit, onLong: (() -> Uni
 }
 
 @Composable
-fun TopBar(onSettings: () -> Unit) {
+fun TopBar(onSettings: () -> Unit, onSearch: () -> Unit, onAdd: () -> Unit) {
     val s = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 2.dp),
+        Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -463,6 +463,12 @@ fun TopBar(onSettings: () -> Unit) {
             color = s.onBackground,
             modifier = Modifier.weight(1f)
         )
+        IconButton(onClick = onSearch) {
+            Icon(Icons.Filled.Search, contentDescription = "Search contacts", tint = s.onBackground)
+        }
+        IconButton(onClick = onAdd) {
+            Icon(Icons.Filled.Add, contentDescription = "Add contact", tint = s.primary)
+        }
         IconButton(onClick = onSettings) {
             Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = s.onBackground)
         }
