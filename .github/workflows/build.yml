@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    branches: [ main, release-fix ]
+    branches: [ main, release-fix, feature/photo-location ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
