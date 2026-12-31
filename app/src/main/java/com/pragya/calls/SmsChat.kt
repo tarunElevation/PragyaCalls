@@ -15,6 +15,9 @@ import android.provider.Telephony
 import android.telephony.SmsManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -93,7 +96,15 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
     var to by remember { mutableStateOf(address0) }
     var text by remember { mutableStateOf("") }
     var tick by remember { mutableStateOf(0) }
-    val isDef = remember(tick) { SmsStore.isDefault(ctx) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) tick++
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val isDef = SmsStore.isDefault(ctx)
     val msgs = remember(tick, to) { if (to.isBlank()) emptyList() else MmsStore.merged(ctx, to) }
     val listState = rememberLazyListState()
     val df = remember { SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()) }
@@ -115,18 +126,15 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
         }
     }
     val sendPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) doSend() }
-    val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        tick++
-        if (r.resultCode != android.app.Activity.RESULT_OK && !SmsStore.isDefault(ctx)) {
-            try { ctx.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
-        }
-    }
+    val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { tick++ }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = s.background) {
             Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
-                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = onClose) { Text("←", fontSize = 22.sp) }
+                    Box(Modifier.size(42.dp).background(s.primaryContainer, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Text("💬", fontSize = 21.sp) }
+                    Spacer(Modifier.width(10.dp))
                     if (address0.isEmpty()) {
                         OutlinedTextField(
                             to, { to = it }, label = { Text(L("To (number)")) }, singleLine = true,
@@ -134,7 +142,10 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                             modifier = Modifier.weight(1f)
                         )
                     } else {
-                        Text(to, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Column(Modifier.weight(1f)) {
+                            Text(to, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(if (isDef) L("SMS conversation") else L("Default SMS app required"), fontSize = 11.sp, color = s.onSurfaceVariant)
+                        }
                     }
                 }
                 if (!isDef) {
@@ -143,7 +154,8 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                         colors = CardDefaults.cardColors(containerColor = Color(0x33FFB74D))
                     ) {
                         Column(Modifier.padding(12.dp)) {
-                            Text(L("⚠️ Set Pragya as default SMS app to send messages"), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text(L("Set PragyaCalls as your default SMS app"), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(L("Once selected, return here and this notice will disappear automatically."), fontSize = 12.sp, color = s.onSurfaceVariant)
                             Spacer(Modifier.height(6.dp))
                             Button(onClick = {
                                 try {
@@ -171,7 +183,7 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
                         ) {
                             Column(
                                 Modifier.widthIn(max = 280.dp)
-                                    .background(if (m.sent) s.primaryContainer else s.surfaceVariant, PragyaThemeTokens.cardShape)
+                                    .background(if (m.sent) Color(0xFF1B5E20) else s.surfaceVariant, RoundedCornerShape(16.dp))
                                     .padding(10.dp)
                             ) {
                                 Column {
@@ -179,21 +191,21 @@ if (m.img != null) {
 val bmp = remember(m.img) { loadMmsImg(ctx, m.img) }
 if (bmp != null) androidx.compose.foundation.Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.width(200.dp))
 }
-if (m.body.isNotBlank()) Text(m.body, fontSize = 14.sp, color = if (m.sent) s.onPrimaryContainer else s.onSurfaceVariant)
+if (m.body.isNotBlank()) Text(m.body, fontSize = 14.sp, color = if (m.sent) Color.White else s.onSurfaceVariant)
 }
                                 Text(
                                     df.format(Date(m.date)), fontSize = 10.sp,
-                                    color = if (m.sent) s.onPrimaryContainer.copy(alpha = 0.72f) else s.onSurfaceVariant.copy(alpha = 0.7f)
+                                    color = if (m.sent) Color(0xFFB9F6CA) else s.onSurfaceVariant.copy(alpha = 0.7f)
                                 )
                             }
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.Bottom) {
+                Row(Modifier.fillMaxWidth().padding(8.dp).background(s.surfaceVariant, RoundedCornerShape(24.dp)).padding(horizontal = 4.dp, vertical = 3.dp), verticalAlignment = Alignment.Bottom) {
                     IconButton(onClick = { imgPick.launch("image/*") }) { Icon(Icons.Filled.AttachFile, L("Attach photo"), tint = if (pendingImg != null) s.primary else s.onSurfaceVariant) }
                     OutlinedTextField(
                         text, { text = it }, placeholder = { Text(L("Message")) },
-                        modifier = Modifier.weight(1f), maxLines = 4
+                        modifier = Modifier.weight(1f), maxLines = 4, shape = RoundedCornerShape(20.dp)
                     )
                     Spacer(Modifier.width(8.dp))
                     Button(onClick = {
