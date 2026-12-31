@@ -400,7 +400,7 @@ fun ContactsListCards(
             Modifier.fillMaxWidth().padding(top = 1.dp, start = 12.dp, end = 12.dp, bottom = 2.dp)
                 .height(42.dp).clip(RoundedCornerShape(14.dp))
                 .background(
-                    Brush.horizontalGradient(
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(
                         colors = listOf(Color(0xFF31204F), Color(0xFF7B4FD6), Color(0xFF1B7F82)),
                         startX = barShift * 260f, endX = barShift * 260f + 520f
                     )
