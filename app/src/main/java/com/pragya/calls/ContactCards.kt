@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -389,20 +390,31 @@ fun ContactsListCards(
     }
     val current = selIdx
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp)) {
-            Text(
-                L("Contacts"), fontSize = 26.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.Center)
-            )
+        val barMotion = rememberInfiniteTransition(label = "contactsAccent")
+        val barShift by barMotion.animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing), RepeatMode.Reverse),
+            label = "contactsAccentShift"
+        )
+        Row(
+            Modifier.fillMaxWidth().padding(top = 1.dp, start = 12.dp, end = 12.dp, bottom = 2.dp)
+                .height(42.dp).clip(RoundedCornerShape(14.dp))
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(Color(0xFF31204F), Color(0xFF7B4FD6), Color(0xFF1B7F82)),
+                        startX = barShift * 260f, endX = barShift * 260f + 520f
+                    )
+                ).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(L("Contacts"), fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                color = Color.White, modifier = Modifier.weight(1f))
             Box(
-                Modifier.align(Alignment.CenterEnd).size(40.dp).clip(CircleShape)
-                    .background(Color(0xFF7B4FD6)).clickable { ccAddContact(ctx) },
+                Modifier.size(36.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f))
+                    .clickable { ccAddContact(ctx) },
                 contentAlignment = Alignment.Center
-            ) {
-                Text("+", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            }
+            ) { Text("+", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White) }
         }
-        Spacer(Modifier.height(4.dp))
         CcSearch(q) { q = it }
         if (shown.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
@@ -418,13 +430,13 @@ fun ContactsListCards(
                 val l = contacts.filter { it.id == c.id }.map { it.number }.distinct()
                 if (l.isEmpty()) listOf(c.number) else l
             }
-            Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 2.dp)) {
                 CcCard(c, { onOpen(c) }, { onCall(c.number) },
                     left = { key(c.id) { ContactActionsRow(c, numbers, { onReload() }, 3, { onReload() }) } },
                     right = { key(c.id) { ContactActionsRow(c, numbers, { onReload() }, 4, { onReload() }) } })
             }
             
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(2.dp))
             LazyColumn(
                 state = listState,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.40f).dp),
