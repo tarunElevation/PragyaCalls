@@ -3,7 +3,15 @@ package com.pragya.calls
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.app.role.RoleManager
+import android.content.Intent
+import android.os.Build
+import android.provider.Telephony
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -99,84 +107,177 @@ fun catIcon(c: String) = when (c) {
 @Composable
 fun MessagesTab() {
     val ctx = LocalContext.current
-    var granted by remember {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var roleTick by remember { mutableStateOf(0) }
+    val isDefaultSms = remember(roleTick) { SmsStore.isDefault(ctx) }
+    var granted by remember(roleTick) {
         mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED)
     }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted = it[Manifest.permission.READ_SMS] == true }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) roleTick++
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        granted = ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
+        roleTick++
+    }
+    val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        roleTick++
+    }
+    fun requestSmsRole() {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                val rm = ctx.getSystemService(RoleManager::class.java)
+                if (rm.isRoleAvailable(RoleManager.ROLE_SMS)) {
+                    roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_SMS))
+                }
+            } else {
+                roleLauncher.launch(
+                    Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
+                        .putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, ctx.packageName)
+                )
+            }
+        } catch (_: Exception) {
+            Toast.makeText(ctx, L("Could not open SMS app selection"), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    if (!isDefaultSms) {
+        Column(
+            Modifier.fillMaxSize().padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                Modifier.size(76.dp).background(Color(0xFF30204C), RoundedCornerShape(24.dp)),
+                contentAlignment = Alignment.Center
+            ) { Text("💬", fontSize = 38.sp) }
+            Spacer(Modifier.height(18.dp))
+            Text(L("Make Pragya your messaging app"), fontWeight = FontWeight.Bold, fontSize = 21.sp)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                L("Choose PragyaCalls as the default SMS app to view and manage your messages here."),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 14.sp
+            )
+            Spacer(Modifier.height(18.dp))
+            Button(onClick = { requestSmsRole() }, shape = RoundedCornerShape(16.dp)) {
+                Text(L("Set as default SMS app"))
+            }
+            TextButton(onClick = { roleTick++ }) { Text(L("Check again")) }
+        }
+        return
+    }
+
     if (!granted) {
         Column(
             Modifier.fillMaxSize().padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("💬", fontSize = 48.sp)
+            Text("🔐", fontSize = 42.sp)
             Spacer(Modifier.height(12.dp))
-            Text(L("Allow access to view messages"), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(L("Allow access to view messages"), fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Spacer(Modifier.height(8.dp))
+            Text(L("SMS access is requested only after PragyaCalls is selected as your default messaging app."),
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             Spacer(Modifier.height(16.dp))
-            Button(onClick = { launcher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS)) }) { Text(L("Allow SMS access")) }
+            Button(onClick = {
+                permissionLauncher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS))
+            }) { Text(L("Allow SMS access")) }
         }
         return
     }
 
     var all by remember { mutableStateOf<List<PmMsg>?>(null) }
     var filter by remember { mutableStateOf("All") }
-    LaunchedEffect(granted) { all = withContext(Dispatchers.IO) { loadSms(ctx) } }
+    var query by remember { mutableStateOf("") }
+    var showSettings by remember { mutableStateOf(false) }
+    var chatWith by remember { mutableStateOf<String?>(null) }
+    if (showSettings) MessageSettingsDialog { showSettings = false }
+    chatWith?.let { SmsChatDialog(it) { chatWith = null; roleTick++ } }
+    LaunchedEffect(granted, roleTick) { all = withContext(Dispatchers.IO) { loadSms(ctx) } }
     val list = all
-    if (list == null) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        return
-    }
-    val counts = list.groupingBy { it.cat }.eachCount()
-    val shown = if (filter == "All") list.filter { it.cat != "Spam" } else list.filter { it.cat == filter }
     val df = remember { SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()) }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        var showSettings by remember { mutableStateOf(false) }
-        if (showSettings) MessageSettingsDialog { showSettings = false }
-        var chatWith by remember { mutableStateOf<String?>(null) }
-        chatWith?.let { SmsChatDialog(it) { chatWith = null } }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(L("Messages"), fontSize = if (ThemePrefs.mode == "nothing") 23.sp else 22.sp, fontWeight = FontWeight.Bold, letterSpacing = if (ThemePrefs.mode == "nothing") 0.8.sp else 0.sp, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
-            TextButton(onClick = { showSettings = true }) { Text("⚙️", fontSize = 20.sp) }
-            TextButton(onClick = { chatWith = "" }) { Text("✏️", fontSize = 20.sp) }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(L("Messages"), fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Text(L("Your conversations, in one place"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = { roleTick++ }) { Text("↻", fontSize = 23.sp) }
+            IconButton(onClick = { showSettings = true }) { Text("⚙", fontSize = 21.sp) }
+            IconButton(onClick = { chatWith = "" }) { Text("＋", fontSize = 25.sp, color = MaterialTheme.colorScheme.primary) }
         }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = query, onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(L("Search messages or numbers")) },
+            leadingIcon = { Text("⌕", fontSize = 22.sp) },
+            singleLine = true,
+            shape = RoundedCornerShape(18.dp)
+        )
+        Spacer(Modifier.height(8.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            val counts = list.orEmpty().groupingBy { it.cat }.eachCount()
             items(listOf("All", "Bank", "Govt", "OTP", "Fraud", "Other", "Spam")) { f ->
-                val n = if (f == "All") list.count { it.cat != "Spam" } else (counts[f] ?: 0)
-                FilterChip(
-                    selected = filter == f,
-                    onClick = { filter = f },
-                    label = { Text(catIcon(f) + " " + f + " (" + n + ")") }
-                )
+                val n = if (f == "All") list.orEmpty().count { it.cat != "Spam" } else (counts[f] ?: 0)
+                FilterChip(selected = filter == f, onClick = { filter = f },
+                    label = { Text(catIcon(f) + " " + f + " · " + n) })
             }
         }
         Spacer(Modifier.height(6.dp))
-        if (shown.isEmpty()) Text(L("No messages"), modifier = Modifier.padding(16.dp))
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(shown, key = { it.id }) { m ->
-                var open by remember { mutableStateOf(false) }
-                val c = catColor(m.cat)
-                Card(
-                    Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { chatWith = m.sender },
-                    shape = PragyaThemeTokens.cardShape,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = if (ThemePrefs.mode == "frosted") 0.78f else 1f))
-                ) {
-                    Row(Modifier.height(IntrinsicSize.Min)) {
-                        Box(Modifier.width(6.dp).fillMaxHeight().background(c))
-                        Column(Modifier.padding(12.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    m.sender, fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis
-                                )
-                                Text(catIcon(m.cat) + " " + m.cat, color = c, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        if (list == null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        } else {
+            val shown = list.filter { m ->
+                (filter == "All" && m.cat != "Spam" || filter == m.cat) &&
+                    (query.isBlank() || m.sender.contains(query, true) || m.body.contains(query, true))
+            }
+            if (shown.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(if (query.isBlank()) "✉" else "⌕", fontSize = 42.sp)
+                        Text(if (query.isBlank()) L("No messages yet") else L("No matching messages"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            } else {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 12.dp)) {
+                    items(shown, key = { it.id }) { m ->
+                        val color = catColor(m.cat)
+                        Card(
+                            Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { chatWith = m.sender },
+                            shape = PragyaThemeTokens.cardShape,
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = if (ThemePrefs.mode == "frosted") 0.78f else 1f))
+                        ) {
+                            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    Modifier.size(46.dp).background(color.copy(alpha = 0.16f), RoundedCornerShape(15.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) { Text(catIcon(m.cat), fontSize = 22.sp) }
+                                Spacer(Modifier.width(11.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(m.sender, fontWeight = FontWeight.Bold, maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                        Text(df.format(Date(m.date)), fontSize = 10.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(m.body, fontSize = 13.sp, maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Spacer(Modifier.height(5.dp))
+                                    Text(m.cat, color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                }
                             }
-                            Text(df.format(Date(m.date)), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                m.body, fontSize = 13.sp,
-                                maxLines = if (open) 30 else 3, overflow = TextOverflow.Ellipsis
-                            )
                         }
                     }
                 }
