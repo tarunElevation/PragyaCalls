@@ -93,6 +93,9 @@ object SmsStore {
 fun SmsChatDialog(address0: String, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val s = MaterialTheme.colorScheme
+    var to by remember { mutableStateOf(address0) }
+    var text by remember { mutableStateOf("") }
+    var tick by remember { mutableStateOf(0) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -101,9 +104,6 @@ fun SmsChatDialog(address0: String, onClose: () -> Unit) {
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    var to by remember { mutableStateOf(address0) }
-    var text by remember { mutableStateOf("") }
-    var tick by remember { mutableStateOf(0) }
     val isDef = SmsStore.isDefault(ctx)
     val msgs = remember(tick, to) { if (to.isBlank()) emptyList() else MmsStore.merged(ctx, to) }
     val listState = rememberLazyListState()
