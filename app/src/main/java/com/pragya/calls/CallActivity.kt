@@ -281,7 +281,18 @@ fun CallScreen(onClose: () -> Unit) {
                 ) { ContactPhoto(photo, title, 96.dp, Modifier.scale(scale)) }
                 if (byCaller) Text(L("Photo set by caller"), fontSize = 11.sp, color = s.onSurfaceVariant)
                 Spacer(Modifier.height(14.dp))
-                Text(title, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, color = s.onBackground, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(
+                    title,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    fontSize = if (title.length > 28) 24.sp else if (title.length > 18) 27.sp else 30.sp,
+                    lineHeight = if (title.length > 28) 29.sp else 35.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = s.onBackground,
+                    softWrap = true,
+                    maxLines = 6,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
                 if (contactName != null) {
                     Text(lastNumber, fontSize = 14.sp, color = s.onSurfaceVariant)
                     contactEmail?.let { email ->
@@ -648,7 +659,7 @@ fun IncomingPopup(style: Int, call: Call) {
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     face(if (style == 1) 120 else 80)
                     Spacer(Modifier.height(12.dp))
-                    Text(name, modifier = Modifier.fillMaxWidth(), fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, color = s.onSurface, maxLines = 3, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = androidx.compose.ui.text.style.TextOverflow.Clip)
+                    Text(name, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp), fontSize = if (name.length > 28) 20.sp else 24.sp, lineHeight = if (name.length > 28) 25.sp else 30.sp, fontWeight = FontWeight.Bold, color = s.onSurface, maxLines = 6, softWrap = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = androidx.compose.ui.text.style.TextOverflow.Clip)
                     Text(number, fontSize = 15.sp, color = s.onSurface)
                     Spacer(Modifier.height(24.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
