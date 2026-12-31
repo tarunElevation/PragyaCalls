@@ -236,7 +236,18 @@ fun CallScreen(onClose: () -> Unit) {
                 ) { ContactPhoto(photo, title, 96.dp, Modifier.scale(scale)) }
                 if (byCaller) Text(L("Photo set by caller"), fontSize = 11.sp, color = s.onSurfaceVariant)
                 Spacer(Modifier.height(14.dp))
-                Text(title, fontSize = 36.sp, fontWeight = FontWeight.Bold, color = s.onBackground, maxLines = 1)
+                Text(
+                    title,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    fontSize = if (title.length > 24) 25.sp else if (title.length > 16) 30.sp else 36.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = s.onBackground,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 3,
+                    softWrap = true,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    lineHeight = 34.sp
+                )
                 if (contactName != null) {
                     Text(lastNumber, fontSize = 14.sp, color = s.onSurfaceVariant)
                 }
