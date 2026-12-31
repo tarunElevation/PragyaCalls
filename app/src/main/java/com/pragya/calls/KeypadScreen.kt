@@ -217,7 +217,17 @@ fun KeypadTab(
                 Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     ContactPhoto(dialPhoto, dn, 48.dp)
                     Spacer(Modifier.width(10.dp))
-                    Text(dn, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = s.onBackground)
+                    Text(
+                        dn,
+                        modifier = Modifier.weight(1f),
+                        fontSize = 17.sp,
+                        lineHeight = 21.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = s.onBackground,
+                        maxLines = 3,
+                        softWrap = true,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
                 }
             }
             var numMenu by remember { mutableStateOf(false) }
@@ -231,10 +241,18 @@ fun KeypadTab(
                         .combinedClickable(onClick = {}, onLongClick = { numMenu = true })
                         .padding(horizontal = 12.dp, vertical = 24.dp),
                     textAlign = TextAlign.Center,
-                    fontSize = 36.sp,
+                    fontSize = when {
+                        number.length <= 10 -> 36.sp
+                        number.length <= 13 -> 30.sp
+                        number.length <= 16 -> 25.sp
+                        number.length <= 20 -> 21.sp
+                        else -> 18.sp
+                    },
                     fontWeight = FontWeight.SemiBold,
                     color = if (number.isEmpty()) s.onSurfaceVariant else s.onBackground,
-                    maxLines = 1
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Clip
                 )
                 DropdownMenu(
                     expanded = numMenu,
