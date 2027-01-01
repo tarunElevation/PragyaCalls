@@ -27,7 +27,7 @@ import kotlinx.coroutines.withContext
 private fun vcfEscape(value: String): String =
     value.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
-private fun createContactsVcf(contacts: List<Contact>): String {
+private fun createContactsVcf(context: Context, contacts: List<Contact>): String {
     return contacts.filter { it.id != 0L }.groupBy { it.id }.values.joinToString("\n") { rows ->
         val first = rows.first()
         buildString {
@@ -105,6 +105,7 @@ fun BulkContactsManagerButton(contacts: List<Contact>, onReload: () -> Unit) {
     var pendingIds by remember { mutableStateOf(emptySet<Long>()) }
     var backupReady by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var backupOnly by remember { mutableStateOf(false) }
     var showDuplicates by remember { mutableStateOf(false) }
     val duplicates = remember(grouped) { duplicateContactGroups(grouped) }
 
@@ -137,14 +138,19 @@ fun BulkContactsManagerButton(contacts: List<Contact>, onReload: () -> Unit) {
             Toast.makeText(context, "Backup cancelled. No contacts were deleted.", Toast.LENGTH_LONG).show()
         } else {
             val toBackup = grouped.filter { it.id in selectedIds }
-            val vcf = createContactsVcf(contacts.filter { c -> toBackup.any { it.id == c.id } })
+            val vcf = createContactsVcf(context, contacts.filter { c -> toBackup.any { it.id == c.id } })
             val saved = runCatching {
                 context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(vcf) }
                     ?: error("Could not open the backup file")
             }
             saved.onSuccess {
-                pendingIds = toBackup.map { it.id }.toSet()
-                backupReady = true
+                if (backupOnly) {
+                    backupOnly = false
+                    Toast.makeText(context, "Contact backup exported successfully.", Toast.LENGTH_LONG).show()
+                } else {
+                    pendingIds = toBackup.map { it.id }.toSet()
+                    backupReady = true
+                }
             }.onFailure {
                 Toast.makeText(context, "Backup failed. Nothing was deleted: ${it.message}", Toast.LENGTH_LONG).show()
             }
@@ -204,7 +210,7 @@ fun BulkContactsManagerButton(contacts: List<Contact>, onReload: () -> Unit) {
                 TextButton(
                     enabled = selectedIds.isNotEmpty() && !busy,
                     onClick = {
-                        val count = selectedIds.size
+                        backupOnly = false
                         saveBackup.launch("PragyaCalls-Contacts-Backup.vcf")
                     }
                 ) { Text(if (busy) "Working…" else "Backup & delete selected") }
@@ -212,6 +218,14 @@ fun BulkContactsManagerButton(contacts: List<Contact>, onReload: () -> Unit) {
             dismissButton = {
                 Row {
                     TextButton(onClick = { showDuplicates = true }) { Text("Find duplicates") }
+                    TextButton(
+                        enabled = grouped.isNotEmpty(),
+                        onClick = {
+                            selectedIds = grouped.map { it.id }.toSet()
+                            backupOnly = true
+                            saveBackup.launch("PragyaCalls-Contacts-Backup.vcf")
+                        }
+                    ) { Text("Export all") }
                     TextButton(onClick = { showManager = false }) { Text("Close") }
                 }
             }
