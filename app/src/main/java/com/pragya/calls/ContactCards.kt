@@ -395,13 +395,17 @@ fun ContactsListCards(
     }
     val current = selIdx
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
                 L("Contacts"), fontSize = 26.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.Center)
+                modifier = Modifier.weight(1f)
             )
+            BulkContactsManagerButton(contacts, onReload)
             Box(
-                Modifier.align(Alignment.CenterEnd).size(40.dp).clip(PragyaThemeTokens.buttonShape)
+                Modifier.size(40.dp).clip(PragyaThemeTokens.buttonShape)
                     .background(s.primary).clickable { ccAddContact(ctx) },
                 contentAlignment = Alignment.Center
             ) {
