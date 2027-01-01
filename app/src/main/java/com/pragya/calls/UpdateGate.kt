@@ -39,18 +39,6 @@ private data class UpdateCheck(
     val error: String? = null
 )
 
-private const val UPDATE_PREFS = "pragya_update_gate"
-private const val DEFERRED_VERSION = "deferred_version_code"
-
-private fun deferUpdate(ctx: android.content.Context, code: Long) {
-    ctx.getSharedPreferences(UPDATE_PREFS, android.content.Context.MODE_PRIVATE)
-        .edit().putLong(DEFERRED_VERSION, code).apply()
-}
-
-private fun isDeferred(ctx: android.content.Context, code: Long): Boolean =
-    ctx.getSharedPreferences(UPDATE_PREFS, android.content.Context.MODE_PRIVATE)
-        .getLong(DEFERRED_VERSION, 0L) >= code
-
 private val gateInfo = mutableStateOf<UpdateInfo?>(null)
 private val gateMessage = mutableStateOf<String?>(null)
 private val gateBusy = mutableStateOf(false)
@@ -169,17 +157,11 @@ fun UpdateGate() {
                 val result = withContext(Dispatchers.IO) { fetchUpdate(appCtx) }
                 val update = result.update
                 if (update != null) {
-                    if (isDeferred(appCtx, update.code)) {
-                        gateInfo.value = null
-                        gateMessage.value = null
-                        gateDismissed.value = true
-                    } else {
-                        if (gateInfo.value?.code != update.code) {
-                            gateDismissed.value = false
-                        }
-                        gateInfo.value = update
-                        gateMessage.value = null
+                    if (gateInfo.value?.code != update.code) {
+                        gateDismissed.value = false
                     }
+                    gateInfo.value = update
+                    gateMessage.value = null
                 } else if (result.error != null) {
                     gateInfo.value = null
                     gateMessage.value = "Update check failed: ${result.error}"
@@ -201,7 +183,7 @@ fun UpdateGate() {
         val busy = gateBusy.value
         val progress = gateProgress.intValue
         AlertDialog(
-            onDismissRequest = { if (!busy) { deferUpdate(appCtx, update.code); gateDismissed.value = true } },
+            onDismissRequest = { if (!busy) gateDismissed.value = true },
             title = { Text(L("NEW UPDATE AVAILABLE") + " · v${update.name}") },
             text = {
                 Column {
@@ -245,7 +227,6 @@ fun UpdateGate() {
             },
             dismissButton = {
                 TextButton(enabled = !busy, onClick = {
-                    deferUpdate(appCtx, update.code)
                     gateDismissed.value = true
                 }) {
                     Text(L("Later"))
