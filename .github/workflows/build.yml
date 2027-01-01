@@ -32,6 +32,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
+      - name: Check Cloud Functions JavaScript syntax
+        run: node --check functions/index.js
       - name: Build debug APK
         env:
           VC: ${{ github.run_number }}
