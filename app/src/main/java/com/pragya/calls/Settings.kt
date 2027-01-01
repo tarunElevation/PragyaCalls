@@ -172,7 +172,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
                     Text("←", fontSize = 26.sp, color = s.onSurface,
                         modifier = Modifier.clickable { onBack() }.padding(end = 14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("PragyaCalls", color = s.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("प्रज्ञा एआई", color = s.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Text(L("Settings"), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = s.onSurface)
                     }
                     Surface(shape = PragyaThemeTokens.buttonShape, color = s.surface) {
@@ -247,7 +247,7 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
         SettingSection("Tools")
         SettingRow(Icons.Filled.Dialpad, Color(0xFF34C759), "USSD codes", "Balance, IMEI, call forwarding", onClick = { showUssd = true })
         SettingSection("About")
-        SettingRow(Icons.Filled.Info, Color(0xFF0A84FF), "About PragyaCalls", "TARU Transfer, Telegram, USSD codes", onClick = { showAbout = true })
+        SettingRow(Icons.Filled.Info, Color(0xFF0A84FF), "About प्रज्ञा एआई", "TARU Transfer, Telegram, USSD codes", onClick = { showAbout = true })
         SettingSection("Help")
         SettingRow(Icons.Filled.PlayArrow, Color(0xFFFF0000), "Help videos", "Watch guides on YouTube", onClick = {
             try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://youtube.com/@tarunchauhan-q5k?si=tiy6xdLKQvp-_P1F")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
