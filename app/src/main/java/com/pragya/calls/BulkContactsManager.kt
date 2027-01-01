@@ -66,12 +66,15 @@ private fun linkDuplicateContacts(context: Context, group: List<Contact>): Int {
     val raw = ids.flatMap(::rawIds).distinct()
     if (raw.size < 2) return 0
     val anchor = raw.first()
-    val ops = raw.drop(1).map { other ->
-        ContentProviderOperation.newInsert(ContactsContract.AggregationExceptions.CONTENT_URI)
-            .withValue(ContactsContract.AggregationExceptions.TYPE, ContactsContract.AggregationExceptions.TYPE_KEEP_TOGETHER)
-            .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID1, anchor)
-            .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID2, other)
-            .build()
+    val ops = ArrayList<ContentProviderOperation>()
+    raw.drop(1).forEach { other ->
+        ops.add(
+            ContentProviderOperation.newInsert(ContactsContract.AggregationExceptions.CONTENT_URI)
+                .withValue(ContactsContract.AggregationExceptions.TYPE, ContactsContract.AggregationExceptions.TYPE_KEEP_TOGETHER)
+                .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID1, anchor)
+                .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID2, other)
+                .build()
+        )
     }
     context.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
     return ids.size
