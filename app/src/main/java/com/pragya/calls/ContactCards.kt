@@ -404,6 +404,7 @@ fun ContactsListCards(
                 modifier = Modifier.weight(1f)
             )
             BulkContactsManagerButton(contacts, onReload)
+            LocalContactGroupsButton(contacts)
             Box(
                 Modifier.size(40.dp).clip(PragyaThemeTokens.buttonShape)
                     .background(s.primary).clickable { ccAddContact(ctx) },
