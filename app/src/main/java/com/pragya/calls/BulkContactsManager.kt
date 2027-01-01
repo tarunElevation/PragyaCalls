@@ -41,6 +41,42 @@ private fun createContactsVcf(contacts: List<Contact>): String {
     }
 }
 
+
+private fun duplicateContactGroups(contacts: List<Contact>): List<List<Contact>> {
+    return contacts.filter { it.id > 0L && it.number.isNotBlank() }
+        .groupBy { it.number.filter(Char::isDigit).takeLast(10) }
+        .filter { (key, rows) -> key.length >= 7 && rows.map { it.id }.distinct().size > 1 }
+        .values.map { rows -> rows.distinctBy { it.id } }
+}
+
+private fun linkDuplicateContacts(context: Context, group: List<Contact>): Int {
+    val ids = group.map { it.id }.filter { it > 0L }.distinct()
+    if (ids.size < 2) return 0
+    fun rawIds(contactId: Long): List<Long> {
+        val out = mutableListOf<Long>()
+        context.contentResolver.query(
+            ContactsContract.RawContacts.CONTENT_URI,
+            arrayOf(ContactsContract.RawContacts._ID),
+            ContactsContract.RawContacts.CONTACT_ID + " = ?",
+            arrayOf(contactId.toString()),
+            null
+        )?.use { cursor -> while (cursor.moveToNext()) out += cursor.getLong(0) }
+        return out
+    }
+    val raw = ids.flatMap(::rawIds).distinct()
+    if (raw.size < 2) return 0
+    val anchor = raw.first()
+    val ops = raw.drop(1).map { other ->
+        ContentProviderOperation.newInsert(ContactsContract.AggregationExceptions.CONTENT_URI)
+            .withValue(ContactsContract.AggregationExceptions.TYPE, ContactsContract.AggregationExceptions.TYPE_KEEP_TOGETHER)
+            .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID1, anchor)
+            .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID2, other)
+            .build()
+    }
+    context.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+    return ids.size
+}
+
 private fun deleteContactsInBatches(context: Context, ids: Set<Long>): Int {
     var removed = 0
     ids.filter { it > 0L }.distinct().chunked(80).forEach { batch ->
@@ -69,6 +105,8 @@ fun BulkContactsManagerButton(contacts: List<Contact>, onReload: () -> Unit) {
     var pendingIds by remember { mutableStateOf(emptySet<Long>()) }
     var backupReady by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var showDuplicates by remember { mutableStateOf(false) }
+    val duplicates = remember(grouped) { duplicateContactGroups(grouped) }
 
     val writePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) {
@@ -172,8 +210,63 @@ fun BulkContactsManagerButton(contacts: List<Contact>, onReload: () -> Unit) {
                 ) { Text(if (busy) "Working…" else "Backup & delete selected") }
             },
             dismissButton = {
-                TextButton(onClick = { showManager = false }) { Text("Close") }
+                Row {
+                    TextButton(onClick = { showDuplicates = true }) { Text("Find duplicates") }
+                    TextButton(onClick = { showManager = false }) { Text("Close") }
+                }
             }
+        )
+    }
+
+    if (showDuplicates) {
+        AlertDialog(
+            onDismissRequest = { showDuplicates = false },
+            title = { Text("Possible duplicate contacts") },
+            text = {
+                Column {
+                    if (duplicates.isEmpty()) {
+                        Text("No contacts with the same phone number were found.")
+                    } else {
+                        Text("${duplicates.size} possible duplicate group(s) found. Review each group before linking.")
+                        LazyColumn(Modifier.heightIn(max = 300.dp)) {
+                            items(duplicates) { group ->
+                                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                                    group.forEach { contact ->
+                                        Text("${contact.name} · ${contact.number}", fontSize = 13.sp)
+                                    }
+                                    TextButton(
+                                        enabled = !busy,
+                                        onClick = {
+                                            scope.launch {
+                                                busy = true
+                                                val result = withContext(Dispatchers.IO) {
+                                                    runCatching { linkDuplicateContacts(context, group) }
+                                                }
+                                                busy = false
+                                                result.onSuccess {
+                                                    Toast.makeText(context, "Linked duplicate records. Check the contact details.", Toast.LENGTH_LONG).show()
+                                                    showDuplicates = false
+                                                    showManager = false
+                                                    onReload()
+                                                }.onFailure {
+                                                    Toast.makeText(context, "Could not link: ${it.message}", Toast.LENGTH_LONG).show()
+                                                }
+                                            }
+                                        }
+                                    ) { Text("Link these records") }
+                                }
+                                HorizontalDivider()
+                            }
+                        }
+                    }
+                    Text(
+                        "Linking combines records in the Contacts app; it does not erase either number. Only link records you recognize as the same person.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { showDuplicates = false }) { Text("Done") } }
         )
     }
 
