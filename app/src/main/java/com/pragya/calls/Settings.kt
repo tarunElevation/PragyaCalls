@@ -117,6 +117,8 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
     )
     var showLang by remember { mutableStateOf(false) }
     var showMsg by remember { mutableStateOf(false) }
+    var showPragyaAi by remember { mutableStateOf(false) }
+    if (showPragyaAi) PragyaAiChatDialog { showPragyaAi = false }
     var showAbout by remember { mutableStateOf(false) }
     var showPhoto by remember { mutableStateOf(false) }
     var showPhotoInfo by remember { mutableStateOf(false) }
@@ -228,6 +230,8 @@ fun SettingsScreen(dark: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, 
             }
         })
         LockPopupRowV2()
+        SettingSection("Pragya AI")
+        SettingRow(Icons.Filled.AutoAwesome, Color(0xFFD8B875), "AI Assistant", "Hindi / English chat · cloud use requires consent", onClick = { showPragyaAi = true })
         SettingSection("Messages")
         SettingRow(Icons.Filled.Sms, Color(0xFF30B0C7), "Message settings", "OTP popup, auto-hide old OTPs", onClick = { showMsg = true })
         SettingSection("Profile")
